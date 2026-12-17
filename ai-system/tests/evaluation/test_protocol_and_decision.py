@@ -1,0 +1,157 @@
+"""Tests du protocole de phase (verrou, composite, garde-fous) et de la règle de gel."""
+
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from aiact.evaluation.decision import CandidateOutcome, NoEligibleCandidateError, decide
+from aiact.evaluation.protocol import (
+    DecisionRule,
+    Guardrail,
+    ProtocolChangedError,
+    ProtocolError,
+    check_guardrails,
+    composite_score,
+    lock_protocol,
+    parse_phase,
+)
+
+RAW = {
+    "phase": "phase_test",
+    "split": "dev",
+    "composite": {"weights": {"article_recall@3": 0.6, "article_ndcg@10": 0.4}},
+    "guardrails": [{"metric": "article_recall@5", "min": 0.5}],
+    "decision": {"alpha": 0.05, "n_resamples": 500, "seed": 1, "max_finalists": 2},
+    "candidates": [{"name": "a", "params": {"k": 1}}, {"name": "b"}],
+}
+
+
+class TestParse:
+    def test_valid(self) -> None:
+        spec = parse_phase(RAW)
+        assert spec.decision.max_finalists == 2
+        assert [c.name for c in spec.candidates] == ["a", "b"]
+        assert spec.candidates[0].config_hash != spec.candidates[1].config_hash
+
+    @pytest.mark.parametrize(
+        "patch",
+        [
+            {"composite": {"weights": {"x": 0.5, "y": 0.4}}},
+            {"composite": {"weights": {"x": 1.5, "y": -0.5}}},
+            {"split": "train"},
+            {"candidates": []},
+            {"candidates": [{"name": "a"}, {"name": "a"}]},
+            {"guardrails": [{"metric": "x"}]},
+            {"decision": {"alpha": 2}},
+            {"repetitions": 0},
+        ],
+    )
+    def test_invalid(self, patch: dict) -> None:
+        with pytest.raises(ProtocolError):
+            parse_phase({**RAW, **patch})
+
+    def test_missing_key(self) -> None:
+        with pytest.raises(ProtocolError):
+            parse_phase({k: v for k, v in RAW.items() if k != "composite"})
+
+
+class TestLock:
+    def test_lock_then_refuse_changes(self, tmp_path: Path) -> None:
+        spec = parse_phase(RAW)
+        lock_protocol(spec, tmp_path, gold_hash="g1")
+        lock_protocol(spec, tmp_path, gold_hash="g1")  # identique : accepté
+
+        # Ajouter un candidat n'est pas une modification du protocole.
+        more = parse_phase({**RAW, "candidates": [*RAW["candidates"], {"name": "c"}]})
+        lock_protocol(more, tmp_path, gold_hash="g1")
+
+        changed = parse_phase({**RAW, "composite": {"weights": {"article_recall@3": 1.0}}})
+        with pytest.raises(ProtocolChangedError, match="protocole"):
+            lock_protocol(changed, tmp_path, gold_hash="g1")
+        with pytest.raises(ProtocolChangedError, match="jeu de test"):
+            lock_protocol(spec, tmp_path, gold_hash="g2")
+
+
+class TestCompositeAndGuardrails:
+    W = {"a": 0.5, "b": 0.3, "c": 0.2}
+
+    def test_weighted(self) -> None:
+        assert composite_score({"a": 1.0, "b": 0.0, "c": 0.5}, self.W) == pytest.approx(0.6)
+
+    def test_renormalises_none(self) -> None:
+        assert composite_score({"a": 1.0, "b": None, "c": 0.0}, self.W) == pytest.approx(0.5 / 0.7)
+        assert composite_score({"a": None, "b": None, "c": None}, self.W) is None
+
+    def test_missing_metric_is_an_error(self) -> None:
+        with pytest.raises(ProtocolError):
+            composite_score({"a": 1.0}, self.W)
+
+    def test_guardrails(self) -> None:
+        rails = (Guardrail("r", min=0.8), Guardrail("lat", max=2.0))
+        assert check_guardrails({"r": 0.9, "lat": 1.0}, rails) == []
+        assert len(check_guardrails({"r": 0.7, "lat": 3.0}, rails)) == 2
+        assert check_guardrails({"lat": 1.0}, rails) == ["r indisponible"]
+
+
+def _outcome(name: str, scores: np.ndarray, cost: float, **kw: object) -> CandidateOutcome:
+    return CandidateOutcome(name=name, composite=list(scores), cost=cost, latency=1.0, **kw)
+
+
+class TestDecide:
+    rng = np.random.default_rng(0)
+    strong = rng.uniform(0.7, 1.0, 60)
+    tie = np.clip(strong + rng.normal(0, 0.05, 60), 0, 1)  # même niveau, bruit seul
+    weak = rng.uniform(0.0, 0.3, 60)
+    rule = DecisionRule(n_resamples=500, seed=1)
+
+    def test_cheaper_wins_when_not_significant(self) -> None:
+        d = decide([_outcome("strong", self.strong, 10), _outcome("cheap", self.tie, 1)], self.rule)
+        assert set(d.tied) == {"strong", "cheap"}
+        assert d.winner == "cheap"
+
+    def test_reason_explains_cheaper_choice(self) -> None:
+        # Scores 0/1 : `cheap` perd 6 questions et en gagne 5 → moyenne un peu plus basse,
+        # écart non significatif.
+        strong = np.array([1.0, 1.0, 1.0, 0.0] * 15)
+        cheap = strong.copy()
+        cheap[[0, 4, 8, 12, 16, 20]] = 0.0
+        cheap[[3, 7, 11, 15, 19]] = 1.0
+        d = decide([_outcome("strong", strong, 10), _outcome("cheap", cheap, 1)], self.rule)
+        assert (d.best, d.winner) == ("strong", "cheap")
+        assert "non significatif" in d.reason
+
+    def test_best_wins_when_cheaper_is_significantly_worse(self) -> None:
+        d = decide(
+            [_outcome("strong", self.strong, 10), _outcome("cheap", self.weak, 1)], self.rule
+        )
+        assert d.winner == d.best == "strong"
+        assert d.tied == ("strong",)
+
+    def test_guardrail_excludes(self) -> None:
+        d = decide(
+            [
+                _outcome("strong", self.strong, 10, violations=("recall trop bas",)),
+                _outcome("weak", self.weak, 1),
+            ],
+            self.rule,
+        )
+        assert d.winner == "weak"
+        assert d.excluded == {"strong": ("recall trop bas",)}
+
+    def test_no_eligible(self) -> None:
+        with pytest.raises(NoEligibleCandidateError):
+            decide([_outcome("a", self.weak, 1, violations=("x",))], self.rule)
+
+    def test_two_finalists_when_tied(self) -> None:
+        rule = DecisionRule(n_resamples=500, seed=1, max_finalists=2)
+        d = decide(
+            [
+                _outcome("strong", self.strong, 5),
+                _outcome("tie", self.tie, 5),
+                _outcome("weak", self.weak, 5),
+            ],
+            rule,
+        )
+        assert set(d.finalists) == {"strong", "tie"}
+        assert d.finalists[0] == d.winner

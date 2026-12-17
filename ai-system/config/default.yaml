@@ -38,3 +38,20 @@ database:
 observability:
   # Texte brut (questions, réponses, passages) dans les journaux : développement local uniquement.
   log_raw_text: false
+
+# Modèles locaux (embeddings, rerankers). max_vram_gb = machine FINALE
+# (GTX 1050 Ti 4 Go), pas la machine de développement.
+hardware:
+  device: auto          # auto | cpu | cuda
+  batch_size: 16
+  precision: fp16       # fp16 | fp32
+  max_vram_gb: 4.0
+
+cache:
+  root: .cache          # relatif à ai-system/ ; copiable d'une machine à l'autre
+
+tracking:
+  # Relatifs à ai-system/ ; ignorés par git.
+  db: mlflow.db
+  artifacts: mlruns
+  runs_dir: eval/runs

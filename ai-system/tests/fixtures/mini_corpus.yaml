@@ -1,0 +1,13 @@
+# Corpus FACTICE pour tester le cadre d'évaluation (textes inventés et abrégés,
+# identifiants d'unités réalistes). Ne sert à aucune conclusion.
+chunks:
+  - {id: aia-art5-1, units: ["AIA:art5(1)"], text: "pratiques interdites techniques subliminales manipulation comportement"}
+  - {id: aia-art5-2, units: ["AIA:art5(2)"], text: "notation sociale interdite autorités publiques évaluation personnes"}
+  - {id: aia-art6-1, units: ["AIA:art6(1)", "AIA:art6(2)"], text: "classification systèmes haut risque composant sécurité produit annexe"}
+  - {id: aia-art50-1, units: ["AIA:art50(1)"], text: "transparence informer personnes interaction chatbot système IA"}
+  - {id: aia-art52-1, units: ["AIA:art52(1)"], text: "modèles usage général fournisseurs notification commission risque systémique"}
+  - {id: aia-ann3-4, units: ["AIA:annIII(4)"], text: "emploi recrutement sélection candidats haut risque annexe"}
+  - {id: aia-rec26, units: ["AIA:rec26"], text: "considérant approche fondée sur les risques proportionnalité"}
+  - {id: rgpd-art4-11, units: ["RGPD:art4(11)"], text: "consentement manifestation volonté libre spécifique éclairée univoque"}
+  - {id: rgpd-art22-1, units: ["RGPD:art22(1)"], text: "décision individuelle automatisée profilage effets juridiques"}
+  - {id: rgpd-art35-1, units: ["RGPD:art35(1)"], text: "analyse impact protection données risque élevé traitement"}

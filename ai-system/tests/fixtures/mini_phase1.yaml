@@ -1,0 +1,21 @@
+# Protocole FACTICE (format d'un fichier de phase), pour tester le lanceur.
+phase: mini_phase1_retrieval
+description: "Test du cadre : trois retrievers factices sur le mini jeu."
+split: dev
+repetitions: 1
+composite:
+  weights:
+    article_recall@3: 0.5
+    article_ndcg@5: 0.3
+    paragraph_recall@3: 0.2
+guardrails:
+  - {metric: article_recall@5, min: 0.3}
+decision:
+  alpha: 0.05
+  n_resamples: 1000
+  seed: 2026
+  max_finalists: 2
+candidates:
+  - {name: overlap, params: {ranking: overlap, latency: 0.02}}
+  - {name: overlap_fast, params: {ranking: overlap, latency: 0.01, variant: fast}}
+  - {name: reverse, params: {ranking: reverse, latency: 0.001}}

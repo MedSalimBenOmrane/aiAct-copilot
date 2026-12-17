@@ -19,3 +19,24 @@ uv run pytest                        # tests unitaires et d'intégration
 uv run pytest -m "not integration"   # sans base de données
 uv run ruff check . && uv run ruff format --check .
 ```
+
+## Cadre d'évaluation (`src/aiact/evaluation/`)
+
+| Module | Rôle |
+|---|---|
+| `gold.py` | Jeu de test : format YAML, validation (`uv run python -m aiact.evaluation.gold <fichier>`), empreinte, split dev/test figé et stratifié |
+| `metrics.py` | Métriques par question aux niveaux article (primaire) et paragraphe : recall@k, recall à budget de tokens, MRR, nDCG ; contexte ; refus ; vérification des citations |
+| `stats.py` | Bootstrap (IC 95 %), bootstrap apparié, Wilcoxon apparié, Holm ; chaque candidat comparé au meilleur |
+| `protocol.py` | Fichier de phase : poids du composite, garde-fous, règle de décision, candidats ; verrou `protocol.lock.json` |
+| `decision.py` | Règle de gel : meilleur composite éligible, le moins cher si l'écart n'est pas significatif, finalistes |
+| `runner.py` | Lanceur de phase : point de contrôle, empreintes, décision, phase close après `decision.json` |
+| `retrieval_eval.py` | Évaluateur de la phase 1 (recherche seule, résultats en cache) |
+| `judge.py` | Juge LLM (fidélité, exactitude), kappa de Cohen, alerte « même famille » |
+| `tracking.py` | MLflow local (SQLite + artefacts sur disque) |
+
+Caches portables dans `.cache/` (`aiact.cache` : JSON et `.npy` float32, clés sans chemin absolu) ; réglages matériels dans `hardware:` de `config/default.yaml`.
+
+```bash
+uv run streamlit run eval/dashboard.py   # tableau de bord (lit mlflow.db)
+uv run mlflow ui --backend-store-uri sqlite:///mlflow.db   # interface MLflow brute
+```

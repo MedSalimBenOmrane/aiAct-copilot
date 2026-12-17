@@ -18,6 +18,14 @@ dev = [
     "pytest-cov>=6.0",
     "ruff>=0.8",
 ]
+eval = [
+    "mlflow>=3.0",
+    "scipy>=1.14",
+    "streamlit>=1.40",
+]
+
+[tool.uv]
+default-groups = ["dev", "eval"]  # la CI et `uv sync` installent aussi l'évaluation
 
 [build-system]
 requires = ["hatchling"]
@@ -29,6 +37,10 @@ packages = ["src/aiact"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+filterwarnings = [
+    # Avertissement interne de MLflow 3 (SQLAlchemy), sans effet sur nos tests.
+    "ignore:The ``noload`` loader strategy is deprecated:DeprecationWarning",
+]
 markers = [
     "integration: nécessite PostgreSQL + pgvector (docker compose up -d)",
 ]
