@@ -1,0 +1,32 @@
+# Dépôt de référence, cloné en lecture seule (supprimé à l'étape 7)
+_reference/
+
+# Python
+__pycache__/
+*.py[oc]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+
+# Secrets
+.env
+*.env.local
+
+# Données, caches et résultats d'expériences (jamais versionnés)
+ai-system/data/
+ai-system/.cache/
+ai-system/mlruns/
+ai-system/mlflow.db
+ai-system/eval/runs/
+
+# Divers
+*.log
+.claude/settings.local.json
+.claude/claude-security-guidance.local.md
+.idea/
+.vscode/

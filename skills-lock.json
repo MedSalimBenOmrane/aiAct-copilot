@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "fastapi": {
+      "commit": "cb3ccf4a4070ad807617340d098487e07f96414f",
+      "computedHash": "c7352a891661cb363b34efb64ff6d5156dec150f3959f52d6582f054e1502cec",
+      "installMode": "copy",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "supabase-postgres-best-practices": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "installMode": "copy",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

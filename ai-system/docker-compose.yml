@@ -1,0 +1,23 @@
+# PostgreSQL + pgvector pour le développement local et les tests d'intégration.
+# Identifiants de développement uniquement : surchargez-les via ai-system/.env (non versionné).
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.0-pg17
+    container_name: aiact-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aiact}
+      POSTGRES_USER: ${POSTGRES_USER:-aiact}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aiact}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

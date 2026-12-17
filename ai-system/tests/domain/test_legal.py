@@ -1,0 +1,80 @@
+"""Tests des identifiants canoniques d'unités juridiques (nouveau module)."""
+
+import pytest
+
+from aiact.domain.legal import InvalidLegalUnitError, LegalUnitId, project_units
+
+
+class TestParseAndFormat:
+    @pytest.mark.parametrize(
+        "text",
+        ["AIA:art6", "AIA:art6(1)", "AIA:rec26", "AIA:annIII", "AIA:annIII(1)", "RGPD:art4(11)"],
+    )
+    def test_round_trip(self, text: str) -> None:
+        assert str(LegalUnitId.parse(text)) == text
+
+    def test_fields(self) -> None:
+        unit = LegalUnitId.parse("AIA:art6(2)")
+        assert (unit.act, unit.kind, unit.number, unit.part) == ("AIA", "art", "6", "2")
+        assert unit.celex == "32024R1689"
+        assert LegalUnitId.parse("RGPD:art9").celex == "32016R0679"
+
+    def test_surrounding_whitespace_is_ignored(self) -> None:
+        assert str(LegalUnitId.parse("  AIA:art5(1) ")) == "AIA:art5(1)"
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "art6(1)",  # acte manquant
+            "XYZ:art6",  # acte inconnu
+            "AIA:article6",  # type inconnu
+            "AIA:artVI",  # article en chiffres romains
+            "AIA:ann3",  # annexe en chiffres arabes
+            "AIA:rec26(1)",  # un considérant n'a pas de paragraphe
+            "AIA:art6(1)(a)",  # sous-point : hors du niveau d'annotation
+        ],
+    )
+    def test_rejects_invalid(self, text: str) -> None:
+        with pytest.raises(InvalidLegalUnitError):
+            LegalUnitId.parse(text)
+
+    def test_constructor_validates_too(self) -> None:
+        with pytest.raises(InvalidLegalUnitError):
+            LegalUnitId("AIA", "rec", "26", "1")
+
+
+class TestLevels:
+    def test_article_level_drops_paragraph(self) -> None:
+        assert str(LegalUnitId.parse("AIA:art6(1)").at_level("article")) == "AIA:art6"
+
+    def test_article_level_of_annex_point_is_annex(self) -> None:
+        assert str(LegalUnitId.parse("AIA:annIII(4)").at_level("article")) == "AIA:annIII"
+
+    def test_recital_is_its_own_article_level(self) -> None:
+        assert str(LegalUnitId.parse("AIA:rec26").at_level("article")) == "AIA:rec26"
+
+    def test_paragraph_level_is_identity(self) -> None:
+        unit = LegalUnitId.parse("RGPD:art6(1)")
+        assert unit.at_level("paragraph") == unit
+
+    def test_unknown_level_raises(self) -> None:
+        with pytest.raises(ValueError):
+            LegalUnitId.parse("AIA:art6").at_level("chapter")  # type: ignore[arg-type]
+
+    def test_same_number_in_two_acts_stays_distinct(self) -> None:
+        assert LegalUnitId.parse("AIA:art6") != LegalUnitId.parse("RGPD:art6")
+
+
+class TestProjectUnits:
+    def test_dedup_at_article_level_keeps_first_rank(self) -> None:
+        units = ["AIA:art6(2)", "AIA:annIII(1)", "AIA:art6(1)", "RGPD:art22(1)"]
+        assert project_units(units, "article") == ["AIA:art6", "AIA:annIII", "RGPD:art22"]
+
+    def test_paragraph_level_only_dedups(self) -> None:
+        units = ["AIA:art6(1)", "AIA:art6(1)", "AIA:art6(2)"]
+        assert project_units(units, "paragraph") == ["AIA:art6(1)", "AIA:art6(2)"]
+
+    def test_invalid_unit_raises(self) -> None:
+        with pytest.raises(InvalidLegalUnitError):
+            project_units(["AIA:art6", "nonsense"], "article")

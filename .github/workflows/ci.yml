@@ -1,0 +1,41 @@
+name: ai-system CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["ai-system/**", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["ai-system/**", ".github/workflows/ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-system
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.0-pg17
+        env:
+          POSTGRES_DB: aiact
+          POSTGRES_USER: aiact
+          POSTGRES_PASSWORD: aiact
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aiact -d aiact"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      AIACT_DATABASE_URL: postgresql://aiact:aiact@localhost:5432/aiact
+      AIACT_REQUIRE_DB: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.11"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest --cov=aiact --cov-report=term-missing

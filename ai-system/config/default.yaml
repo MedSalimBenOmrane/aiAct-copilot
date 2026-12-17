@@ -1,0 +1,36 @@
+# Configuration par défaut du service IA.
+# Les choix de découpage, d'embedding, de recherche, de reranker et de LLM ne
+# figurent PAS ici : ils seront fixés par les phases 1 à 3 (un YAML par phase,
+# config/phase{1,2,3}_*.yaml, candidats fournis au début de chaque phase).
+
+pipeline:
+  retrieve_k: 20        # très inférieur à la taille du corpus (plusieurs milliers de passages)
+  rerank_top_n: 10
+
+# Provisoire : un article comme l'art. 5 de l'AI Act dépasse à lui seul 1024 tokens.
+# Valeurs à confirmer dans config/phase3_generation.yaml.
+budget:
+  total: 6000
+  reserve_answer: 800
+
+guardrails:
+  input:
+    max_length: 2000    # caractères
+  output:
+    max_length: 8000    # caractères
+
+selection:
+  strategy: relative_threshold
+  relative_threshold:
+    min_abs_score: 0.001
+    log_margin: 1.5
+    drop_ratio: 0.20
+    max_chunks: 8
+    min_chunks: 1
+
+token_counter:
+  encoding: o200k_base
+
+database:
+  # Écrasé par la variable d'environnement AIACT_DATABASE_URL.
+  url: postgresql://aiact:aiact@localhost:5432/aiact
