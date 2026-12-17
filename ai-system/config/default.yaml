@@ -34,3 +34,7 @@ token_counter:
 database:
   # Écrasé par la variable d'environnement AIACT_DATABASE_URL.
   url: postgresql://aiact:aiact@localhost:5432/aiact
+
+observability:
+  # Texte brut (questions, réponses, passages) dans les journaux : développement local uniquement.
+  log_raw_text: false
