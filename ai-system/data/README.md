@@ -4,8 +4,9 @@
 | --- | --- | --- |
 | `raw/` | Documents EUR-Lex tels que servis (XHTML, français) + `manifest.json` | `python -m aiact.ingestion.download` |
 | `processed/` | `units.jsonl` (unités juridiques) + `corpus_manifest.json` | `python -m aiact.ingestion.build` |
+| `reports/` | `corpus_v1_report.md` : comptes, unités connues, tirage de 10 unités avec URL, unités modifiées par 2026/1744 | `python -m aiact.ingestion.report` |
 
-Les sources sont déclarées dans `config/corpus.yaml`. Les deux dossiers sont versionnés ;
+Les sources sont déclarées dans `config/corpus.yaml`. Ces dossiers sont versionnés ;
 les fichiers de `raw/` sont gardés octet pour octet (`.gitattributes`) pour que les
 empreintes SHA-256 du manifeste restent vérifiables (`download --offline`).
 

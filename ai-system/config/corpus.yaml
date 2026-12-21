@@ -6,6 +6,7 @@
 language: fra
 raw_dir: data/raw
 processed_dir: data/processed
+report_file: data/reports/corpus_v1_report.md  # python -m aiact.ingestion.report
 
 sources:
   # AI Act consolidé au 27/07/2026 : articles et annexes, intègre l'Omnibus

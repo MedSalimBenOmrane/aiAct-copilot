@@ -95,3 +95,9 @@ def test_rebuild_from_raw_is_identical(tmp_path: Path) -> None:
     build_corpus(load_sources(), RAW, tmp_path, expected_counts=CONFIG["expected_counts"])
     for name in (UNITS_FILE, MANIFEST_FILE):
         assert (tmp_path / name).read_bytes() == (PROCESSED / name).read_bytes(), name
+
+
+def test_committed_report_is_up_to_date(manifest: dict) -> None:
+    from aiact.ingestion.report import REPORT_PATH, build_report
+
+    assert REPORT_PATH.read_text(encoding="utf-8") == build_report()

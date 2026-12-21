@@ -28,7 +28,7 @@ Sources et comptes attendus dans `config/corpus.yaml` ; détails et avis EUR-Lex
 ```bash
 uv run python -m aiact.ingestion.download   # une fois ; idempotent, prévient si une source change
 uv run python -m aiact.ingestion.build      # data/processed/units.jsonl + corpus_manifest.json
-uv run python -m aiact.ingestion.report     # comptes, unités connues, tirage avec URL, unités modifiées
+uv run python -m aiact.ingestion.report     # data/reports/corpus_v1_report.md (tirage + unités modifiées)
 ```
 
 Identifiants : `AIA:art5(1)`, `AIA:art4a` (4 bis), `AIA:art6(1a)` (1 bis), `AIA:annIII(1)`,

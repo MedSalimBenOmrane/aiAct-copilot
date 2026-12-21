@@ -46,3 +46,35 @@ def test_modified_by() -> None:
     units[1]["modified_by"] = ["32026R1744"]
     units[2]["modified_by"] = ["32024R1689R(01)", "32026R1744"]
     assert [u["id"] for u in modified_by(units, "32026R1744")] == ["AIA:rec2", "AIA:rec3"]
+
+
+def test_render_report_markdown() -> None:
+    from aiact.ingestion.report import render_report
+
+    units = [
+        {
+            "id": f"AIA:rec{i}",
+            "type": "considerant",
+            "title": f"Considérant {i}",
+            "text": f"Texte {i}.",
+            "modified_by": ["32026R1744"] if i == 2 else [],
+        }
+        for i in range(1, 4)
+    ]
+    manifest = {
+        **MANIFEST,
+        "corpus_version": "abc",
+        "total": 3,
+        "counts": {"AIA": {"considerant": 3}},
+    }
+    text = render_report(units, manifest, n=2, seed=1, celex="32026R1744", known=("AIA:rec1",))
+    assert text.startswith("# Rapport de contrôle du corpus\n")
+    assert "`abc`" in text
+    assert "| AIA | 0 | 0 | 0 | 3 | 0 | 0 | 3 |" in text
+    assert "## 2 unités tirées au hasard (graine 1)" in text
+    assert "## Unités modifiées par 32026R1744 (1)" in text
+    assert f"[EUR-Lex]({BASE}32024R1689#rct_2)" in text
+    assert text == render_report(
+        units, manifest, n=2, seed=1, celex="32026R1744", known=("AIA:rec1",)
+    )  # déterministe : pas d'horodatage
+    assert text.endswith("\n") and "\r" not in text
