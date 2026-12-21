@@ -20,6 +20,21 @@ uv run pytest -m "not integration"   # sans base de données
 uv run ruff check . && uv run ruff format --check .
 ```
 
+## Corpus (`src/aiact/ingestion/`, `data/`)
+
+Sources et comptes attendus dans `config/corpus.yaml` ; détails et avis EUR-Lex dans
+`data/README.md`.
+
+```bash
+uv run python -m aiact.ingestion.download   # une fois ; idempotent, prévient si une source change
+uv run python -m aiact.ingestion.build      # data/processed/units.jsonl + corpus_manifest.json
+uv run python -m aiact.ingestion.report     # comptes, unités connues, tirage avec URL, unités modifiées
+```
+
+Identifiants : `AIA:art5(1)`, `AIA:art4a` (4 bis), `AIA:art6(1a)` (1 bis), `AIA:annIII(1)`,
+`AIA:annVIII(A.1)` (numérotation reprise par section), `RGPD:rec26`. Le build échoue si les
+comptes diffèrent de la table des matières.
+
 ## Cadre d'évaluation (`src/aiact/evaluation/`)
 
 | Module | Rôle |

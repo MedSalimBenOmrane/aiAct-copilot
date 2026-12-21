@@ -1,0 +1,47 @@
+{
+  "corpus_version": "540e47e8843a13b71dc688d35f62feed486aaaaf92029fc96c16fbccc388c561",
+  "units_file": "units.jsonl",
+  "sources": [
+    {
+      "celex": "02024R1689-20260727",
+      "act": "AIA",
+      "role": "consolidated",
+      "sha256": "248c47ff5dd6583d98711347541047e7a2b83d5122174312558a8a17d90b81f8"
+    },
+    {
+      "celex": "32024R1689",
+      "act": "AIA",
+      "role": "original",
+      "sha256": "d8b1a7775f597dc8d49a2bdc91af0dca3bc12ac558b97504685f9534660bb44e"
+    },
+    {
+      "celex": "02016R0679-20160504",
+      "act": "RGPD",
+      "role": "consolidated",
+      "sha256": "fa7661d464cb4f3f9b4c62ae742c82ec6208b7bd0b8a07b21da2830a13f44a78"
+    },
+    {
+      "celex": "32016R0679",
+      "act": "RGPD",
+      "role": "original",
+      "sha256": "27a2248cf0cf7c79a3ec7eae30b6e871817230d9f577632fed915181642144c2"
+    }
+  ],
+  "counts": {
+    "AIA": {
+      "article": 119,
+      "paragraphe": 552,
+      "point": 110,
+      "considerant": 180,
+      "annexe": 14,
+      "point_annexe": 109
+    },
+    "RGPD": {
+      "article": 99,
+      "paragraphe": 372,
+      "point": 30,
+      "considerant": 173
+    }
+  },
+  "total": 1758
+}
