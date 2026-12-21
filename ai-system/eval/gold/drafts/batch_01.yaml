@@ -1,0 +1,496 @@
+# Lot 1 du jeu de test gold-v1 (ticket T-11) : 20 brouillons, statut draft.
+# 6 classification, 6 factual, 3 definition, 5 multi_article ; 4 en anglais.
+# Relecture : python -m aiact.evaluation.review drafts/batch_01.yaml
+# Règles : eval/gold/ANNOTATION_GUIDE.md
+version: 1
+questions:
+- id: g001
+  status: draft
+  type: classification
+  lang: fr
+  difficulty: medium
+  question: Notre commune veut attribuer à chaque habitant un indice de « fiabilité » calculé à partir
+    de retards à la médiathèque, de sacs-poubelle sortis le mauvais jour ou d'un faible engagement associatif
+    ; les moins bien classés perdraient certaines aides municipales. Avons-nous le droit de mettre cet
+    outil en place ?
+  units:
+  - AIA:art5(1)
+  key_points:
+  - Il s'agit d'une notation sociale fondée sur le comportement social des personnes sur une période donnée.
+  - La notation sociale est interdite lorsqu'elle entraîne un traitement préjudiciable dans des contextes
+    sans lien avec celui où les données ont été collectées.
+  - Elle est aussi interdite lorsque le traitement défavorable est injustifié ou disproportionné par rapport
+    au comportement en cause.
+  - 'Supprimer des aides pour des incivilités mineures relève de ces deux cas : la pratique est interdite.'
+  reference_answer: Non. Un système qui évalue les habitants d'après leur comportement social et dont
+    la note conduit à leur retirer des aides relève de la notation sociale interdite par l'article 5,
+    paragraphe 1, point c), du règlement sur l'IA (AIA:art5(1)). Le traitement défavorable intervient
+    dans des contextes sans lien avec ceux où les données ont été recueillies et il est disproportionné
+    au regard d'incivilités mineures.
+  source: Lignes directrices art. 5 (prohibited-practices), p. 72, cas prohibited-practices#5
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g002
+  status: draft
+  type: classification
+  lang: fr
+  difficulty: hard
+  question: Une université surveille ses partiels à distance avec un logiciel qui suit le regard des candidats
+    par la webcam pour repérer les antisèches. Est-ce interdit, et que changerait l'ajout d'un module
+    qui repère le stress ou l'anxiété des étudiants ?
+  units:
+  - AIA:art5(1)
+  - AIA:annIII(3)
+  - AIA:art6(2)
+  key_points:
+  - 'Le suivi oculaire seul n''infère pas d''émotions : il n''est pas visé par l''interdiction de l''article
+    5, paragraphe 1, point f).'
+  - Inférer les émotions de personnes dans un établissement d'enseignement est interdit, sauf raisons
+    médicales ou de sécurité.
+  - Un module détectant le stress ou l'anxiété ferait donc tomber le système sous l'interdiction.
+  - Sans ce module, un système destiné à détecter des comportements interdits lors d'examens figure à
+    l'annexe III, point 3 d).
+  - Les systèmes de l'annexe III sont considérés comme à haut risque (article 6, paragraphe 2).
+  reference_answer: Le suivi du regard pour détecter la fraude n'est pas interdit, car il ne déduit aucune
+    émotion (AIA:art5(1), point f)) ; il relève en revanche des systèmes à haut risque de l'annexe III,
+    point 3 d), qui vise la détection de comportements interdits pendant les examens (AIA:annIII(3), AIA:art6(2)).
+    Si le logiciel détectait aussi le stress ou l'anxiété, il inférerait des émotions dans un établissement
+    d'enseignement et deviendrait une pratique interdite, faute de finalité médicale ou de sécurité (AIA:art5(1)).
+  source: Lignes directrices art. 5 (prohibited-practices), p. 104, cas prohibited-practices#28
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g003
+  status: draft
+  type: classification
+  lang: en
+  difficulty: medium
+  question: We are building a tool that rates SMEs' ability to repay business loans using their balance
+    sheets and accounts only, never the founders' personal finances. Does it fall into the high-risk category
+    of the EU AI Act?
+  units:
+  - AIA:annIII(5)
+  - AIA:art6(2)
+  key_points:
+  - Annex III, point 5(b) covers AI systems intended to evaluate the creditworthiness of natural persons
+    or establish their credit score.
+  - Systems listed in Annex III are considered high-risk under Article 6(2).
+  - A tool that only assesses companies' data does not evaluate natural persons.
+  - It is therefore not high-risk under point 5(b), as long as it is not used on individuals' personal
+    finances.
+  reference_answer: No, not under the credit-scoring use case. Annex III, point 5(b) only targets systems
+    that evaluate the creditworthiness or credit score of natural persons (AIA:annIII(5)), and only Annex
+    III systems are high-risk under Article 6(2) (AIA:art6(2)). A tool relying solely on company data
+    does not evaluate natural persons, so it stays outside that category unless it is used to assess individuals'
+    personal finances.
+  source: Draft guidelines high-risk, Annex III (draft-high-risk-annex-iii), p. 7, case draft-high-risk-annex-iii#2
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g004
+  status: draft
+  type: classification
+  lang: fr
+  difficulty: medium
+  question: Un cabinet d'expertise comptable utilise un outil d'IA pour repérer les opérations suspectes
+    de blanchiment chez ses clients, afin de respecter ses propres obligations de vigilance. Cet outil
+    est-il un système à haut risque du domaine « répression » ?
+  units:
+  - AIA:annIII(6)
+  - AIA:art6(2)
+  key_points:
+  - Le domaine « répression » de l'annexe III, point 6, vise des systèmes utilisés par les autorités répressives,
+    en leur nom ou en leur soutien.
+  - Un cabinet qui remplit ses propres obligations anti-blanchiment agit pour son propre compte, pas au
+    nom d'une autorité répressive.
+  - L'outil n'est donc pas à haut risque au titre de l'annexe III, point 6.
+  - Seuls les systèmes de l'annexe III sont réputés à haut risque par l'article 6, paragraphe 2.
+  reference_answer: Non, pas au titre de la répression. L'annexe III, point 6, ne vise que les systèmes
+    utilisés par les autorités répressives ou en leur nom ou soutien (AIA:annIII(6)) ; un cabinet qui
+    respecte ses propres obligations anti-blanchiment agit pour son compte. L'outil n'entre donc pas dans
+    ce cas d'usage et n'est pas réputé à haut risque à ce titre (AIA:art6(2)).
+  source: Draft guidelines high-risk, Annex III (draft-high-risk-annex-iii), p. 8, cas draft-high-risk-annex-iii#3
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g005
+  status: draft
+  type: classification
+  lang: fr
+  difficulty: medium
+  question: Notre start-up a entraîné un modèle de dictée vocale (voix vers texte) avec environ 10^24
+    opérations de calcul ; il ne sait rien faire d'autre que transcrire. Sommes-nous fournisseurs d'un
+    modèle d'IA à usage général ?
+  units:
+  - AIA:art3(63)
+  key_points:
+  - Un modèle d'IA à usage général présente une généralité significative.
+  - Il doit être capable d'exécuter de manière compétente un large éventail de tâches distinctes.
+  - Un modèle qui n'accomplit qu'une tâche restreinte, comme la transcription, ne remplit pas ce critère.
+  - 'Le volume de calcul seul ne suffit donc pas : ce modèle n''est pas véritablement à usage général.'
+  reference_answer: Probablement pas. La définition exige une généralité significative et la capacité
+    d'exécuter de manière compétente un large éventail de tâches distinctes (AIA:art3(63)). Un modèle
+    limité à la transcription de la parole, même entraîné avec beaucoup de calcul, ne présente pas cette
+    généralité ; la Commission y voit un modèle qui n'est pas véritablement à usage général.
+  source: Lignes directrices GPAI (gpai-obligations), p. 9, cas gpai-obligations#3
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g006
+  status: draft
+  type: classification
+  lang: fr
+  difficulty: easy
+  question: Une boutique en ligne ajoute à son site un assistant conversationnel qui répond aux réclamations
+    des clients. Que doit prévoir l'éditeur de cet assistant vis-à-vis des internautes qui discutent avec
+    lui ?
+  units:
+  - AIA:art50(1)
+  key_points:
+  - Un dialogueur destiné à interagir directement avec des personnes est visé par l'article 50, paragraphe
+    1.
+  - Le fournisseur doit le concevoir de sorte que les personnes sachent qu'elles interagissent avec un
+    système d'IA.
+  - Cette information n'est pas due si c'est évident pour une personne normalement informée et attentive,
+    vu le contexte.
+  - L'exception pour la détection des infractions pénales ne s'applique pas à un service client.
+  reference_answer: Le fournisseur de l'assistant doit le concevoir de manière que les clients soient
+    informés qu'ils échangent avec un système d'IA (AIA:art50(1)). Cette obligation ne tombe que si le
+    caractère artificiel est évident pour une personne normalement informée et raisonnablement attentive,
+    compte tenu du contexte. Les exceptions prévues pour la répression des infractions ne concernent pas
+    un service client.
+  source: Lignes directrices art. 50 (transparency-art50), p. 16, cas transparency-art50#4
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g007
+  status: draft
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Lundi matin, notre équipe sécurité découvre qu'une base clients a été copiée par un pirate.
+    De combien de temps disposons-nous pour prévenir la CNIL ?
+  units:
+  - RGPD:art33(1)
+  key_points:
+  - Le responsable du traitement notifie la violation à l'autorité de contrôle compétente.
+  - La notification se fait dans les meilleurs délais et si possible au plus tard 72 heures après en avoir
+    pris connaissance.
+  - Au-delà de 72 heures, la notification doit être accompagnée des motifs du retard.
+  - Aucune notification n'est requise si la violation n'est pas susceptible d'engendrer un risque pour
+    les droits et libertés.
+  reference_answer: Vous devez notifier la violation à l'autorité de contrôle dans les meilleurs délais
+    et, si possible, dans les 72 heures après en avoir eu connaissance (RGPD:art33(1)). Une notification
+    tardive doit expliquer les raisons du retard. Seule une violation sans risque pour les droits et libertés
+    des personnes échappe à cette obligation.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g008
+  status: draft
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Quel est le plafond de l'amende qu'encourt une grande entreprise qui déploie malgré tout un
+    outil d'IA figurant parmi les usages bannis par le règlement européen ?
+  units:
+  - AIA:art99(3)
+  key_points:
+  - Le non-respect des interdictions de l'article 5 est sanctionné par des amendes administratives.
+  - L'amende peut atteindre 35 000 000 EUR.
+  - Pour une entreprise, elle peut atteindre 7 % du chiffre d'affaires annuel mondial de l'exercice précédent.
+  - Le montant le plus élevé des deux est retenu.
+  reference_answer: L'amende peut aller jusqu'à 35 millions d'euros ou, pour une entreprise, jusqu'à 7
+    % de son chiffre d'affaires annuel mondial de l'exercice précédent, le montant le plus élevé étant
+    retenu (AIA:art99(3)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g009
+  status: draft
+  type: factual
+  lang: en
+  difficulty: easy
+  question: Our hospital runs a high-risk AI triage tool supplied by a vendor. For how long must we keep
+    the logs the tool records automatically?
+  units:
+  - AIA:art26(6)
+  key_points:
+  - Deployers of high-risk AI systems keep the automatically generated logs that are under their control.
+  - The retention period must be appropriate to the system's intended purpose.
+  - It must be at least six months, unless Union or national law provides otherwise.
+  - Data protection law in particular may require a different period.
+  reference_answer: As a deployer, you must keep the automatically generated logs under your control for
+    a period appropriate to the system's intended purpose and of at least six months (AIA:art26(6)). Union
+    or national law, notably data protection law, may set a different period.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g010
+  status: draft
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Nous publions un grand modèle de langage que d'autres sociétés intègrent dans leurs produits.
+    Quels documents et quelles politiques devons-nous préparer en tant qu'éditeur de ce modèle ?
+  units:
+  - AIA:art53(1)
+  key_points:
+  - Tenir à jour une documentation technique du modèle (entraînement, essais, évaluation), au minimum
+    selon l'annexe XI.
+  - Fournir aux intégrateurs en aval des informations sur les capacités et les limites du modèle, au minimum
+    selon l'annexe XII.
+  - Mettre en place une politique de respect du droit d'auteur, y compris des réservations de droits.
+  - Publier un résumé suffisamment détaillé des contenus d'entraînement selon le modèle du Bureau de l'IA.
+  reference_answer: En tant que fournisseur d'un modèle d'IA à usage général, vous devez tenir une documentation
+    technique pour les autorités et une documentation destinée aux fournisseurs qui intègrent le modèle
+    (AIA:art53(1), points a) et b)). Vous devez aussi adopter une politique de respect du droit d'auteur
+    et publier un résumé suffisamment détaillé des contenus d'entraînement (AIA:art53(1), points c) et
+    d)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g011
+  status: draft
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Une ancienne cliente a retiré son accord et nous demande de supprimer tout ce que nous savons
+    d'elle. Dans quels cas sommes-nous tenus de le faire ?
+  units:
+  - RGPD:art17(1)
+  key_points:
+  - La personne a droit à l'effacement de ses données dans les meilleurs délais lorsqu'un des motifs prévus
+    s'applique.
+  - Le retrait du consentement est un motif lorsqu'il n'existe pas d'autre fondement juridique au traitement.
+  - Les données plus nécessaires aux finalités ou traitées illicitement doivent aussi être effacées.
+  - L'opposition au traitement sans motif légitime impérieux et une obligation légale sont d'autres motifs.
+  reference_answer: Vous devez effacer ses données dans les meilleurs délais si l'un des motifs de l'article
+    17 s'applique (RGPD:art17(1)). Le retrait du consentement en est un, à condition que le traitement
+    ne repose sur aucun autre fondement juridique ; il en va de même si les données ne sont plus nécessaires,
+    ont été traitées illicitement ou doivent être effacées en vertu d'une obligation légale.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g012
+  status: draft
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Notre PME vient d'équiper ses commerciaux d'un assistant de rédaction à base d'IA. Le règlement
+    nous impose-t-il de former nos salariés, et à quel niveau ?
+  units:
+  - AIA:art4(1)
+  key_points:
+  - Fournisseurs et déployeurs prennent des mesures pour favoriser la maîtrise de l'IA de leur personnel.
+  - Ces mesures tiennent compte des connaissances, de l'expérience, de l'éducation et de la formation
+    des personnes.
+  - Elles tiennent compte aussi du contexte d'utilisation et des personnes visées par les systèmes.
+  - Aucun niveau spécifique de maîtrise de l'IA n'est exigé pour chaque individu.
+  reference_answer: Oui, en tant que déployeur vous devez prendre des mesures pour favoriser la maîtrise
+    de l'IA par votre personnel, adaptées à ses connaissances, à son expérience et au contexte d'utilisation
+    (AIA:art4(1)). Le texte ne fixe toutefois aucun niveau précis à garantir pour chaque salarié.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g013
+  status: draft
+  type: definition
+  lang: fr
+  difficulty: easy
+  question: Dans notre entrepôt de données, les noms des patients sont remplacés par un code et la table
+    de correspondance est stockée sur un autre serveur. Comment le RGPD qualifie-t-il ce procédé ?
+  units:
+  - RGPD:art4(5)
+  key_points:
+  - Il s'agit d'une pseudonymisation.
+  - Les données ne peuvent plus être attribuées à une personne précise sans informations supplémentaires.
+  - Ces informations supplémentaires doivent être conservées séparément.
+  - Elles doivent être protégées par des mesures techniques et organisationnelles.
+  reference_answer: 'C''est une pseudonymisation : les données ne peuvent plus être rattachées à un patient
+    sans informations supplémentaires, conservées à part et protégées par des mesures techniques et organisationnelles
+    (RGPD:art4(5)). Les données restent donc des données personnelles.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g014
+  status: draft
+  type: definition
+  lang: en
+  difficulty: easy
+  question: I use a chatbot at home to plan my holidays, and my employer uses the same chatbot to screen
+    supplier offers. Which of us counts as a 'deployer' under the AI Act?
+  units:
+  - AIA:art3(4)
+  key_points:
+  - A deployer is a natural or legal person, public authority, agency or other body using an AI system
+    under its authority.
+  - Use in the course of a personal non-professional activity is excluded.
+  - The employer using the chatbot for business purposes is a deployer.
+  - The individual planning holidays at home is not a deployer.
+  reference_answer: Only your employer. A deployer is a person or body using an AI system under its own
+    authority, except where the system is used in a personal non-professional activity (AIA:art3(4)).
+    Your holiday planning is personal use, whereas screening supplier offers is a professional use.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g015
+  status: draft
+  type: definition
+  lang: fr
+  difficulty: easy
+  question: Une agence fabrique avec une IA une fausse vidéo où un ministre semble annoncer une mesure
+    qu'il n'a jamais prise. Quel nom le règlement européen donne-t-il à ce type de contenu ?
+  units:
+  - AIA:art3(60)
+  key_points:
+  - Ce contenu est un hypertrucage.
+  - Il s'agit d'une image ou d'un contenu audio ou vidéo généré ou manipulé par l'IA.
+  - Il ressemble à des personnes, lieux ou événements existants.
+  - Il peut être perçu à tort comme authentique ou véridique.
+  reference_answer: 'C''est un hypertrucage : un contenu vidéo, audio ou une image généré ou manipulé
+    par l''IA, qui ressemble à des personnes ou événements existants et peut être pris à tort pour authentique
+    (AIA:art3(60)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g016
+  status: draft
+  type: multi_article
+  lang: fr
+  difficulty: medium
+  question: Notre logiciel de recrutement se contente de reformater les CV reçus dans un modèle commun
+    avant que le recruteur ne les lise. Peut-il échapper à la catégorie « haut risque », et dans quel
+    cas cela deviendrait-il impossible ?
+  units:
+  - AIA:art6(2)
+  - AIA:art6(3)
+  - AIA:annIII(4)
+  key_points:
+  - Les systèmes de recrutement et de tri des candidatures figurent à l'annexe III, point 4 a).
+  - Les systèmes de l'annexe III sont en principe à haut risque.
+  - Un système de l'annexe III n'est pas à haut risque s'il ne présente pas de risque important, par exemple
+    s'il accomplit une tâche procédurale étroite.
+  - Un système de l'annexe III qui effectue un profilage de personnes physiques reste toujours à haut
+    risque.
+  reference_answer: Le recrutement relève de l'annexe III, point 4 a), donc en principe du haut risque
+    (AIA:annIII(4), AIA:art6(2)). Un outil qui ne fait que reformater des CV peut toutefois relever de
+    la dérogation pour tâche procédurale étroite, faute de risque important (AIA:art6(3)). Cette dérogation
+    tombe dès que le système effectue un profilage des candidats (AIA:art6(3)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g017
+  status: draft
+  type: multi_article
+  lang: fr
+  difficulty: medium
+  question: Nous allons commercialiser un outil qui note les copies d'examen dans les lycées. Avant la
+    sortie, devons-nous le déclarer quelque part, et pourquoi ?
+  units:
+  - AIA:annIII(3)
+  - AIA:art6(2)
+  - AIA:art49(1)
+  key_points:
+  - Un système destiné à évaluer les acquis d'apprentissage figure à l'annexe III, point 3 b).
+  - Les systèmes de l'annexe III sont considérés comme à haut risque.
+  - Avant la mise sur le marché, le fournisseur d'un système à haut risque de l'annexe III s'enregistre
+    dans la base de données de l'UE.
+  - Il y enregistre aussi son système (sauf systèmes de l'annexe III, point 2).
+  reference_answer: Oui. Évaluer les acquis d'apprentissage relève de l'annexe III, point 3 b), donc du
+    haut risque (AIA:annIII(3), AIA:art6(2)). Avant la mise sur le marché, vous devez vous enregistrer,
+    ainsi que votre système, dans la base de données de l'UE prévue à l'article 71 (AIA:art49(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g018
+  status: draft
+  type: multi_article
+  lang: en
+  difficulty: medium
+  question: A bank using a high-risk AI system notices it caused a serious incident. Who must the bank
+    alert, in which order, and who then reports to the market surveillance authorities?
+  units:
+  - AIA:art26(5)
+  - AIA:art73(1)
+  key_points:
+  - A deployer that detects a serious incident immediately informs the provider first.
+  - It then informs the importer or distributor and the relevant market surveillance authorities.
+  - If the deployer cannot reach the provider, Article 73 applies to it mutatis mutandis.
+  - Providers report serious incidents to the market surveillance authorities of the Member States where
+    they occurred.
+  reference_answer: The bank, as deployer, must immediately inform the provider first, then the importer
+    or distributor and the relevant market surveillance authorities (AIA:art26(5)). The provider must
+    report the serious incident to the market surveillance authorities of the Member States where it occurred
+    (AIA:art73(1)); if the provider cannot be reached, that reporting duty applies to the bank itself
+    (AIA:art26(5)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g019
+  status: draft
+  type: multi_article
+  lang: fr
+  difficulty: medium
+  question: Notre laboratoire a dépensé plus de 10^25 FLOP pour entraîner son nouveau modèle généraliste.
+    Qu'est-ce que ce seuil change pour nous, au-delà des obligations habituelles des éditeurs de tels
+    modèles ?
+  units:
+  - AIA:art51(2)
+  - AIA:art55(1)
+  key_points:
+  - Au-delà de 10^25 opérations en virgule flottante, le modèle est présumé avoir des capacités à fort
+    impact.
+  - Il est alors classé comme modèle d'IA à usage général présentant un risque systémique.
+  - Le fournisseur évalue le modèle, y compris par des essais contradictoires, et atténue les risques
+    systémiques.
+  - Il signale les incidents graves au Bureau de l'IA et assure un niveau approprié de cybersécurité.
+  reference_answer: Au-delà de 10^25 FLOP, le modèle est présumé avoir des capacités à fort impact, donc
+    présenter un risque systémique (AIA:art51(2)). En plus des obligations des articles 53 et 54, vous
+    devez évaluer le modèle avec des essais contradictoires, évaluer et atténuer les risques systémiques,
+    signaler les incidents graves au Bureau de l'IA et garantir la cybersécurité du modèle (AIA:art55(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+- id: g020
+  status: draft
+  type: multi_article
+  lang: fr
+  difficulty: hard
+  question: Un assureur veut refuser automatiquement certains contrats à partir d'un score de risque calculé
+    sur le profil des demandeurs. Doit-il mener une étude d'impact sur la vie privée et, le cas échéant,
+    consulter la CNIL ?
+  units:
+  - RGPD:art35(1)
+  - RGPD:art35(3)
+  - RGPD:art36(1)
+  key_points:
+  - Une analyse d'impact est requise avant un traitement susceptible d'engendrer un risque élevé.
+  - Elle est notamment requise pour une évaluation systématique d'aspects personnels fondée sur un traitement
+    automatisé, y compris le profilage, servant de base à des décisions aux effets juridiques ou similaires.
+  - Refuser des contrats sur la base d'un score de profil entre dans ce cas.
+  - Si l'analyse montre un risque élevé faute de mesures d'atténuation, le responsable consulte l'autorité
+    de contrôle avant le traitement.
+  reference_answer: Oui. Une évaluation systématique d'aspects personnels fondée sur un traitement automatisé,
+    y compris le profilage, qui fonde des décisions produisant des effets juridiques ou similaires exige
+    une analyse d'impact préalable (RGPD:art35(1), RGPD:art35(3), point a)). Si cette analyse conclut
+    à un risque élevé que l'assureur ne peut atténuer, il doit consulter l'autorité de contrôle avant
+    de commencer le traitement (RGPD:art36(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null

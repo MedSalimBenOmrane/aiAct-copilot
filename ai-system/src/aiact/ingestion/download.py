@@ -107,44 +107,54 @@ def source_url(celex: str) -> str:
     return CELLAR_CELEX_URL + quote(celex, safe="")
 
 
-def check_url(url: str) -> None:
+def check_url(url: str, allowed_hosts: frozenset[str] = ALLOWED_HOSTS) -> None:
     """Vérifie qu'une URL pointe vers un domaine autorisé.
 
     Raises:
         DisallowedSourceError: Schéma autre que http(s) ou domaine non autorisé.
     """
     parts = urlsplit(url)
-    if parts.scheme not in ("http", "https") or parts.hostname not in ALLOWED_HOSTS:
+    if parts.scheme not in ("http", "https") or parts.hostname not in allowed_hosts:
         raise DisallowedSourceError(f"source non autorisée : {url!r}")
 
 
 class _CheckedRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Refuse toute redirection hors des domaines autorisés."""
 
+    def __init__(self, allowed_hosts: frozenset[str]) -> None:
+        super().__init__()
+        self.allowed_hosts = allowed_hosts
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
-        check_url(newurl)
+        check_url(newurl, self.allowed_hosts)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch_http(url: str, *, language: str = "fra") -> bytes:
+def fetch_http(
+    url: str,
+    *,
+    language: str = "fra",
+    accept: str = "application/xhtml+xml",
+    allowed_hosts: frozenset[str] = ALLOWED_HOSTS,
+) -> bytes:
     """Télécharge un document Cellar en XHTML, dans la langue demandée.
 
     Cellar redirige vers ``http://publications.europa.eu/resource/cellar/…`` :
     l'URL finale est vérifiée à son tour, et l'intégrité est assurée par le
     SHA-256 du manifeste.
     """
-    check_url(url)
+    check_url(url, allowed_hosts)
     request = urllib.request.Request(
         url,
         headers={
-            "Accept": "application/xhtml+xml",
+            "Accept": accept,
             "Accept-Language": language,
             "User-Agent": "aiact-corpus/0.1",
         },
     )
-    opener = urllib.request.build_opener(_CheckedRedirectHandler)
+    opener = urllib.request.build_opener(_CheckedRedirectHandler(allowed_hosts))
     with opener.open(request, timeout=TIMEOUT_S) as response:
-        check_url(response.geturl())
+        check_url(response.geturl(), allowed_hosts)
         if response.status != 200:
             raise RuntimeError(f"{url} : statut HTTP {response.status}")
         data = response.read(MAX_BYTES + 1)

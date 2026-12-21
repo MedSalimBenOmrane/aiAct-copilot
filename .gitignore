@@ -23,6 +23,7 @@ ai-system/data/*
 !ai-system/data/raw/
 !ai-system/data/processed/
 !ai-system/data/reports/
+!ai-system/data/guidelines/
 !ai-system/data/README.md
 ai-system/.cache/
 ai-system/mlruns/

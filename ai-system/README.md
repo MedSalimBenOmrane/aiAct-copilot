@@ -35,11 +35,24 @@ Identifiants : `AIA:art5(1)`, `AIA:art4a` (4 bis), `AIA:art6(1a)` (1 bis), `AIA:
 `AIA:annVIII(A.1)` (numérotation reprise par section), `RGPD:rec26`. Le build échoue si les
 comptes diffèrent de la table des matières.
 
+## Jeu de test gold-v1 (`eval/gold/`)
+
+Règles d'annotation dans `eval/gold/ANNOTATION_GUIDE.md`, quotas (120 questions,
+≈ 80 % fr / 20 % en par type) dans `eval/gold/quotas.yaml`. Seules les questions
+`validated` entrent dans le jeu de test et le split dev/test.
+
+```bash
+uv run python -m aiact.ingestion.guidelines          # lignes directrices + data/guidelines/cases.md
+uv run python -m aiact.evaluation.gold --status      # comptes par type, langue, statut ; écart aux quotas ; recopie
+uv run python -m aiact.evaluation.review drafts/batch_01.yaml   # relecture : valider, modifier, rejeter
+```
+
 ## Cadre d'évaluation (`src/aiact/evaluation/`)
 
 | Module | Rôle |
 |---|---|
-| `gold.py` | Jeu de test : format YAML, validation (`uv run python -m aiact.evaluation.gold <fichier>`), empreinte, split dev/test figé et stratifié |
+| `gold.py` | Jeu de test : format YAML, statuts draft/validated/rejected, validation (`uv run python -m aiact.evaluation.gold <fichier>`), bilan `--status`, contrôle de recopie, empreinte, split dev/test figé et stratifié |
+| `review.py` | Relecture interactive des brouillons, décision écrite dans le fichier (statut, notes, date) |
 | `metrics.py` | Métriques par question aux niveaux article (primaire) et paragraphe : recall@k, recall à budget de tokens, MRR, nDCG ; contexte ; refus ; vérification des citations |
 | `stats.py` | Bootstrap (IC 95 %), bootstrap apparié, Wilcoxon apparié, Holm ; chaque candidat comparé au meilleur |
 | `protocol.py` | Fichier de phase : poids du composite, garde-fous, règle de décision, candidats ; verrou `protocol.lock.json` |

@@ -1,0 +1,140 @@
+"""Tests de l'outil de relecture des brouillons (python -m aiact.evaluation.review)."""
+
+import io
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+import yaml
+
+from aiact.evaluation.gold import GoldQuestion, dump_gold, load_gold
+from aiact.evaluation.review import render_question, review_file
+
+UNITS = {
+    "AIA:art5(1)": {
+        "id": "AIA:art5(1)",
+        "title": "Article 5 — Pratiques interdites",
+        "text": "1. Les pratiques suivantes sont interdites:\na) la notation sociale.",
+    },
+    "AIA:art6(1)": {
+        "id": "AIA:art6(1)",
+        "title": "Article 6 — Classification",
+        "text": "1. Un système est à haut risque si…",
+    },
+}
+MANIFEST = {
+    "sources": [
+        {"celex": "02024R1689-20260727", "act": "AIA", "role": "consolidated"},
+        {"celex": "32024R1689", "act": "AIA", "role": "original"},
+    ]
+}
+
+
+def _q(qid: str, **kw: object) -> GoldQuestion:
+    base = {
+        "id": qid,
+        "question": f"Une mairie note ses habitants ({qid}) : est-ce permis ?",
+        "lang": "fr",
+        "type": "factual",
+        "units": ("AIA:art5(1)",),
+        "key_points": ("a", "b", "c"),
+        "reference_answer": "Non (AIA:art5(1)).",
+        "difficulty": "easy",
+        "status": "draft",
+    }
+    base.update(kw)
+    return GoldQuestion(**base)  # type: ignore[arg-type]
+
+
+@pytest.fixture
+def batch(tmp_path: Path) -> Path:
+    path = tmp_path / "batch.yaml"
+    dump_gold(
+        [_q("g1"), _q("g2"), _q("g3", key_points=("a", "b")), _q("g4", status="validated")],
+        path,
+        header="Lot de test",
+    )
+    return path
+
+
+def _answers(*values: str) -> tuple[list[str], object]:
+    prompts: list[str] = []
+    it: Iterator[str] = iter(values)
+
+    def ask(prompt: str) -> str:
+        prompts.append(prompt)
+        return next(it)
+
+    return prompts, ask
+
+
+def _edit_question(text: str) -> str:
+    data = yaml.safe_load(text)
+    data["question"] = "Une commune classe ses administrés selon leur civisme : est-ce permis ?"
+    return yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
+
+
+def _review(path: Path, *answers: str, edit=_edit_question) -> tuple[str, object]:
+    out = io.StringIO()
+    _, ask = _answers(*answers)
+    counts = review_file(
+        path,
+        units=UNITS,
+        corpus_manifest=MANIFEST,
+        ask=ask,
+        edit=edit,
+        out=out,
+        now=lambda: "2026-12-21T12:00:00Z",
+    )
+    return out.getvalue(), counts
+
+
+def test_render_shows_full_units_with_links() -> None:
+    text = render_question(_q("g1"), units=UNITS, corpus_manifest=MANIFEST)
+    assert "Une mairie note ses habitants (g1)" in text
+    assert "a) la notation sociale." in text  # texte complet de l'unité
+    assert "CELEX:02024R1689-20260727#art_5" in text
+    assert "Non (AIA:art5(1))." in text
+    assert "1. a" in text and "3. c" in text  # key_points numérotés
+
+
+def test_validate_modify_reject_and_invalid(batch: Path) -> None:
+    output, counts = _review(
+        batch,
+        "v", "relu, ok",              # g1 : validée avec une note
+        "m", "r", "doublon de g1",    # g2 : modifiée puis rejetée
+        "v", "s",                     # g3 : validation refusée (2 key_points), on passe
+    )  # fmt: skip
+    questions = {q.id: q for q in load_gold(batch)}
+    g1, g2, g3, g4 = (questions[k] for k in ("g1", "g2", "g3", "g4"))
+    assert (g1.status, g1.notes) == ("validated", "relu, ok")
+    assert g1.reviewed_at == "2026-12-21T12:00:00Z"
+    assert g2.status == "rejected" and g2.notes == "doublon de g1"
+    assert g2.question.startswith("Une commune classe ses administrés")
+    assert g3.status == "draft" and "3 à 5 key_points" in output
+    assert g4.status == "validated" and "(g4)" not in output  # déjà relue : non proposée
+    assert counts == {"validated": 1, "rejected": 1, "skipped": 1}
+    assert batch.read_text(encoding="utf-8").startswith("# Lot de test\n")
+
+
+def test_each_decision_is_saved_immediately(batch: Path) -> None:
+    _review(batch, "v", "", "q")  # on quitte après la première décision
+    questions = {q.id: q for q in load_gold(batch)}
+    assert questions["g1"].status == "validated"
+    assert questions["g2"].status == "draft"
+
+
+def test_rejection_requires_a_reason(batch: Path) -> None:
+    _review(batch, "r", "", "motif", "q")
+    assert {q.id: q for q in load_gold(batch)}["g1"].notes == "motif"
+
+
+def test_edit_cannot_change_the_id(batch: Path) -> None:
+    def change_id(text: str) -> str:
+        data = yaml.safe_load(text)
+        data["id"] = "autre"
+        return yaml.safe_dump(data, allow_unicode=True)
+
+    output, _ = _review(batch, "m", "q", edit=change_id)
+    assert "id" in output and "inchangé" in output
+    assert [q.id for q in load_gold(batch)] == ["g1", "g2", "g3", "g4"]

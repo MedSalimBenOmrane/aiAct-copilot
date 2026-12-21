@@ -1,0 +1,88 @@
+{
+  "documents": {
+    "definition-ai-system": {
+      "title": "Lignes directrices relatives à la définition d'un système d'intelligence artificielle établie par le règlement (UE) 2024/1689",
+      "topic": "définition du système d'IA (art. 3, point 1)",
+      "date": "2025-07-29",
+      "language": "fra",
+      "page_url": "https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118623",
+      "file": "definition-ai-system.pdf",
+      "pages": 16,
+      "downloaded_at": "2026-12-21T16:18:47Z",
+      "sha256": "5d5aaf696174cdf642186fc3c2e943554881ac3c5a38e3112ea23b1bf4dffef3"
+    },
+    "draft-high-risk-annex-i": {
+      "title": "Draft Guidelines on the classification of high-risk AI systems: Annex I of AI Act",
+      "topic": "classification à haut risque (art. 6, paragraphe 1, annexe I), projet",
+      "date": "2026-05-19",
+      "language": "eng",
+      "page_url": "https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/128560",
+      "file": "draft-high-risk-annex-i.pdf",
+      "pages": 13,
+      "downloaded_at": "2026-12-21T16:19:02Z",
+      "sha256": "10f1302c9090d2bcfdb8eacd2b36ff7a09860fc7909f7c1c4b42cc3b9bed3b50"
+    },
+    "draft-high-risk-annex-iii": {
+      "title": "Draft Guidelines on the classification of high-risk AI systems: Annex III of AI Act",
+      "topic": "classification à haut risque (art. 6, paragraphe 2, annexe III), projet",
+      "date": "2026-05-19",
+      "language": "eng",
+      "page_url": "https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/128561",
+      "file": "draft-high-risk-annex-iii.pdf",
+      "pages": 148,
+      "downloaded_at": "2026-12-21T16:19:14Z",
+      "sha256": "b1df0ffb30310e126c7e060e03c9b5aab97c0a2ab61a2f3e3e00ede3655e2792"
+    },
+    "draft-high-risk-general": {
+      "title": "Draft Guidelines on the classification of high-risk AI systems: General principles",
+      "topic": "classification à haut risque (art. 6), projet",
+      "date": "2026-05-19",
+      "language": "eng",
+      "page_url": "https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/128559",
+      "file": "draft-high-risk-general.pdf",
+      "pages": 6,
+      "downloaded_at": "2026-12-21T16:19:00Z",
+      "sha256": "b127bbdc50b1741bb2d97e8aff5839cccd1a4484445be4e8cca246c12541fc42"
+    },
+    "gpai-obligations": {
+      "title": "Lignes directrices sur la portée des obligations applicables aux modèles d'IA à usage général",
+      "topic": "modèles d'IA à usage général (art. 51 à 56)",
+      "date": "2025-11-19",
+      "language": "fra",
+      "page_url": "https://digital-strategy.ec.europa.eu/en/library/guidelines-scope-obligations-providers-general-purpose-ai-models-under-ai-act",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/127081",
+      "file": "gpai-obligations.pdf",
+      "pages": 42,
+      "downloaded_at": "2026-12-21T16:18:59Z",
+      "sha256": "92a12b58ff8eaa2589f86c9d17c5f47450430fb9a0f851575c877ba5900ba4f0"
+    },
+    "prohibited-practices": {
+      "title": "Lignes directrices relatives aux pratiques interdites en matière d'intelligence artificielle établies par le règlement (UE) 2024/1689",
+      "topic": "pratiques interdites (art. 5)",
+      "date": "2025-07-29",
+      "language": "fra",
+      "page_url": "https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118657",
+      "file": "prohibited-practices.pdf",
+      "pages": 160,
+      "downloaded_at": "2026-12-21T16:18:56Z",
+      "sha256": "660a0e93f970e4b65b5a878a36dd29853cd13f66b254788e893b2b2900264613"
+    },
+    "transparency-art50": {
+      "title": "Lignes directrices sur la mise en œuvre des obligations de transparence applicables à certains systèmes d'IA (article 50)",
+      "topic": "transparence (art. 50)",
+      "date": "2026-11-05",
+      "language": "fra",
+      "page_url": "https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems",
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/134801",
+      "file": "transparency-art50.pdf",
+      "pages": 62,
+      "downloaded_at": "2026-12-21T16:19:18Z",
+      "sha256": "fc68715839e88fdd0dd262580c2a1ee1a3750440420dee1650b574189ae4b90e"
+    }
+  }
+}

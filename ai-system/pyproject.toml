@@ -21,6 +21,7 @@ dev = [
 ]
 eval = [
     "mlflow>=3.0",
+    "pypdf>=5.0",
     "scipy>=1.14",
     "streamlit>=1.40",
 ]

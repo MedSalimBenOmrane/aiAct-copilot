@@ -1,15 +1,15 @@
 # Jeu de test FACTICE (12 questions) pour tester le cadre d'évaluation.
 version: 1
 questions:
-  - {id: q01, lang: fr, type: factual, split: dev, question: "Les techniques subliminales de manipulation sont-elles interdites ?", units: ["AIA:art5(1)"], key_points: ["interdiction des techniques subliminales"]}
-  - {id: q02, lang: fr, type: factual, split: dev, question: "La notation sociale par les autorités publiques est-elle interdite ?", units: ["AIA:art5(2)"], key_points: ["notation sociale interdite"]}
-  - {id: q03, lang: fr, type: classification, split: dev, question: "Un système de recrutement et sélection des candidats est-il à haut risque ?", units: ["AIA:annIII(4)", "AIA:art6(2)"], key_points: ["annexe III point 4", "haut risque"]}
-  - {id: q04, lang: en, type: factual, split: dev, question: "Must a chatbot inform persons about the interaction with an AI system (transparence) ?", units: ["AIA:art50(1)"], key_points: ["transparency obligation"]}
-  - {id: q05, lang: fr, type: multi_article, split: dev, question: "Quelles pratiques interdites et quelles obligations de transparence pour un chatbot ?", units: ["AIA:art5(1)", "AIA:art50(1)"], key_points: ["pratiques interdites", "transparence"]}
-  - {id: q06, lang: fr, type: cross_act, split: dev, question: "Une décision automatisée de recrutement relève-t-elle du haut risque et du profilage ?", units: ["AIA:annIII(4)", "RGPD:art22(1)"], key_points: ["haut risque", "décision automatisée"]}
-  - {id: q07, lang: fr, type: factual, split: dev, question: "Quand faut-il une analyse d'impact sur la protection des données ?", units: ["RGPD:art35(1)"], key_points: ["risque élevé"]}
-  - {id: q08, lang: fr, type: out_of_corpus, split: dev, question: "Quel est le taux de TVA applicable aux logiciels ?"}
-  - {id: q09, lang: fr, type: factual, split: test, question: "Comment le consentement libre et éclairé est-il défini ?", units: ["RGPD:art4(11)"], key_points: ["libre", "éclairé"]}
-  - {id: q10, lang: en, type: factual, split: test, question: "What must providers of general purpose models notify to the commission (systémique) ?", units: ["AIA:art52(1)"], key_points: ["notification"]}
-  - {id: q11, lang: fr, type: classification, split: test, question: "Un composant de sécurité d'un produit est-il classé à haut risque ?", units: ["AIA:art6(1)"], key_points: ["composant de sécurité"]}
-  - {id: q12, lang: en, type: out_of_corpus, split: test, question: "What is the capital of Australia?"}
+  - {id: q01, status: validated, lang: fr, type: factual, split: dev, question: "Les techniques subliminales de manipulation sont-elles interdites ?", units: ["AIA:art5(1)"], key_points: ["interdiction des techniques subliminales"]}
+  - {id: q02, status: validated, lang: fr, type: factual, split: dev, question: "La notation sociale par les autorités publiques est-elle interdite ?", units: ["AIA:art5(2)"], key_points: ["notation sociale interdite"]}
+  - {id: q03, status: validated, lang: fr, type: classification, split: dev, question: "Un système de recrutement et sélection des candidats est-il à haut risque ?", units: ["AIA:annIII(4)", "AIA:art6(2)"], key_points: ["annexe III point 4", "haut risque"]}
+  - {id: q04, status: validated, lang: en, type: factual, split: dev, question: "Must a chatbot inform persons about the interaction with an AI system (transparence) ?", units: ["AIA:art50(1)"], key_points: ["transparency obligation"]}
+  - {id: q05, status: validated, lang: fr, type: multi_article, split: dev, question: "Quelles pratiques interdites et quelles obligations de transparence pour un chatbot ?", units: ["AIA:art5(1)", "AIA:art50(1)"], key_points: ["pratiques interdites", "transparence"]}
+  - {id: q06, status: validated, lang: fr, type: cross_act, split: dev, question: "Une décision automatisée de recrutement relève-t-elle du haut risque et du profilage ?", units: ["AIA:annIII(4)", "RGPD:art22(1)"], key_points: ["haut risque", "décision automatisée"]}
+  - {id: q07, status: validated, lang: fr, type: factual, split: dev, question: "Quand faut-il une analyse d'impact sur la protection des données ?", units: ["RGPD:art35(1)"], key_points: ["risque élevé"]}
+  - {id: q08, status: validated, lang: fr, type: out_of_corpus, split: dev, question: "Quel est le taux de TVA applicable aux logiciels ?"}
+  - {id: q09, status: validated, lang: fr, type: factual, split: test, question: "Comment le consentement libre et éclairé est-il défini ?", units: ["RGPD:art4(11)"], key_points: ["libre", "éclairé"]}
+  - {id: q10, status: validated, lang: en, type: factual, split: test, question: "What must providers of general purpose models notify to the commission (systémique) ?", units: ["AIA:art52(1)"], key_points: ["notification"]}
+  - {id: q11, status: validated, lang: fr, type: classification, split: test, question: "Un composant de sécurité d'un produit est-il classé à haut risque ?", units: ["AIA:art6(1)"], key_points: ["composant de sécurité"]}
+  - {id: q12, status: validated, lang: en, type: out_of_corpus, split: test, question: "What is the capital of Australia?"}

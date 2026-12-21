@@ -35,6 +35,7 @@ def _q(**kw: object) -> GoldQuestion:
         "type": "factual",
         "units": ("AIA:art5(1)",),
         "key_points": ("k",),
+        "status": "validated",
     }
     base.update(kw)
     return GoldQuestion(**base)  # type: ignore[arg-type]
@@ -112,6 +113,7 @@ class TestSplit:
                     type=t,
                     units=units,
                     key_points=() if t == "out_of_corpus" else ("k",),
+                    status="validated",
                 )
             )
         return out
@@ -143,3 +145,162 @@ class TestSplit:
         assert len(select_split(mini, "test")) == 4
         with pytest.raises(ValueError):
             select_split(mini, "train")
+
+
+# --------------------------------------------------------------------------- gold-v1
+
+
+def _strict(**kw: object) -> GoldQuestion:
+    base = {
+        "units": ("AIA:art5(1)",),
+        "key_points": ("a", "b", "c"),
+        "reference_answer": "Réponse (AIA:art5(1)).",
+        "difficulty": "easy",
+    }
+    base.update(kw)
+    return _q(**base)
+
+
+class TestStatus:
+    def test_default_status_is_draft(self) -> None:
+        assert GoldQuestion(id="x", question="q", lang="fr", type="factual").status == "draft"
+
+    @pytest.mark.parametrize(
+        ("kw", "fragment"),
+        [
+            ({"status": "done"}, "status"),
+            ({"difficulty": "trivial"}, "difficulty"),
+            ({"type": "definition", "units": ()}, "sans unité"),
+        ],
+    )
+    def test_invalid_values(self, kw: dict, fragment: str) -> None:
+        errors = validate_gold([_q(**kw)])
+        assert any(fragment in e for e in errors), errors
+
+    def test_only_validated_questions_are_split(self) -> None:
+        qs = [_q(id=f"v{i}", question=f"v {i}") for i in range(6)]
+        qs += [_q(id="d1", question="d", status="draft")]
+        qs += [_q(id="r1", question="r", status="rejected")]
+        split = {q.id: q.split for q in assign_split(qs, test_fraction=1 / 3, seed=0)}
+        assert split["d1"] is None and split["r1"] is None
+        validated = sorted(s for k, s in split.items() if k.startswith("v"))
+        assert validated == ["dev"] * 4 + ["test"] * 2
+
+    def test_select_split_ignores_unvalidated(self) -> None:
+        qs = [_q(id="a", split="test"), _q(id="b", question="b", split="test", status="draft")]
+        assert [q.id for q in select_split(qs, "test")] == ["a"]
+
+    def test_new_fields_round_trip(self, tmp_path: Path) -> None:
+        q = _strict(notes="à revoir", reviewed_at="2026-12-21T10:00:00Z", source="doc, p. 3")
+        dump_gold([q], tmp_path / "g.yaml")
+        assert load_gold(tmp_path / "g.yaml") == [q]
+
+
+class TestStrictRules:
+    KNOWN = frozenset({"AIA:art5(1)", "AIA:art6(1)", "AIA:rec26", "RGPD:art4(11)"})
+
+    def _errors(self, **kw: object) -> list[str]:
+        return validate_gold([_strict(**kw)], strict=True, known_units=self.KNOWN)
+
+    def test_complete_question_passes(self) -> None:
+        assert self._errors() == []
+
+    @pytest.mark.parametrize(
+        ("kw", "fragment"),
+        [
+            ({"key_points": ("a", "b")}, "3 à 5 key_points"),
+            ({"key_points": ("a", "b", "c", "d", "e", "f")}, "3 à 5 key_points"),
+            ({"reference_answer": ""}, "réponse de référence"),
+            ({"difficulty": None}, "difficulty"),
+            ({"units": ("AIA:art99(1)",)}, "absente de units.jsonl"),
+            ({"units": ("AIA:rec26",)}, "considérant seul"),
+            ({"type": "classification", "units": ("AIA:rec26",)}, "considérant seul"),
+        ],
+    )
+    def test_rules(self, kw: dict, fragment: str) -> None:
+        errors = self._errors(**kw)
+        assert any(fragment in e for e in errors), errors
+
+    def test_recital_with_article_is_fine(self) -> None:
+        assert self._errors(units=("AIA:art6(1)", "AIA:rec26")) == []
+
+    def test_out_of_corpus_needs_no_key_points(self) -> None:
+        q = _q(
+            type="out_of_corpus",
+            units=(),
+            key_points=(),
+            reference_answer="Refus motivé.",
+            difficulty="easy",
+        )
+        assert validate_gold([q], strict=True, known_units=self.KNOWN) == []
+
+    def test_empty_templates_are_skipped(self) -> None:
+        template = _q(id="oc01", question="", type="out_of_corpus", units=(), key_points=())
+        assert validate_gold([_strict(), template], strict=True, known_units=self.KNOWN) == []
+
+
+class TestCopyOverlap:
+    def test_content_words(self) -> None:
+        from aiact.evaluation.gold import content_words
+
+        assert content_words("L'article 5 des systèmes d'IA, et le déployeur.") == {
+            "article",
+            "systèmes",
+            "ia",
+            "déployeur",
+        }
+
+    def test_overlap(self) -> None:
+        from aiact.evaluation.gold import copy_overlap
+
+        text = "Les pratiques de notation sociale par les autorités publiques sont interdites."
+        # pluriels ramenés au singulier : publique ~ publiques, interdite ~ interdites
+        assert copy_overlap("Notation sociale publique interdite ?", [text]) == 1.0
+        assert copy_overlap("Notation sociale d'une mairie ?", [text]) == pytest.approx(2 / 3)
+        assert copy_overlap("Une mairie classe ses habitants selon leur civisme", [text]) == 0
+        assert copy_overlap("", [text]) == 0
+
+
+class TestStatusReport:
+    def test_report(self, tmp_path: Path) -> None:
+        from aiact.evaluation.gold import load_quotas, status_report
+
+        drafts = tmp_path / "drafts"
+        drafts.mkdir()
+        dump_gold(
+            [
+                _strict(id="g1", question="Une mairie classe ses habitants ?", status="draft"),
+                _strict(id="g2", question="Un chatbot ?", lang="en", type="definition"),
+                _q(id="oc01", question="", type="out_of_corpus", units=(), key_points=()),
+            ],
+            drafts / "batch.yaml",
+        )
+        quotas_file = tmp_path / "quotas.yaml"
+        quotas_file.write_text(
+            "total: 3\nfiles: [drafts/*.yaml]\ncopy_threshold: 0.35\n"
+            "quotas:\n  factual: {fr: 2, en: 0}\n  definition: {fr: 0, en: 1}\n",
+            encoding="utf-8",
+        )
+        quotas = load_quotas(quotas_file)
+        text = status_report(quotas, root=tmp_path, unit_texts={"AIA:art5(1)": "x"})
+        assert "factual" in text and "definition" in text
+        assert "| factual | fr | 2 | 1 | 0 | 0 | -2 |" in text  # quota, brouillons, validées…
+        assert "| definition | en | 1 | 0 | 1 | 0 | 0 |" in text
+        assert "Modèles vides : 1" in text
+
+    def test_project_quotas(self) -> None:
+        from aiact.evaluation.gold import QUOTAS_PATH, load_quotas
+
+        quotas = load_quotas(QUOTAS_PATH)
+        assert quotas.total == 120
+        per_type = {t: sum(v.values()) for t, v in quotas.quotas.items()}
+        assert per_type == {
+            "factual": 25,
+            "definition": 10,
+            "multi_article": 20,
+            "classification": 25,
+            "cross_act": 20,
+            "out_of_corpus": 20,
+        }
+        en = sum(v["en"] for v in quotas.quotas.values())
+        assert en == 24  # 20 %

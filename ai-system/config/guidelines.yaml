@@ -1,0 +1,56 @@
+# Lignes directrices de la Commission (chantier B, ticket T-11).
+# Elles servent UNIQUEMENT à écrire des cas pratiques pour le jeu de test :
+# elles n'entrent JAMAIS dans units.jsonl ni dans un index (test dédié).
+# Version française quand elle existe, sinon anglaise.
+# Téléchargement : python -m aiact.ingestion.guidelines
+dir: data/guidelines
+
+documents:
+  - key: definition-ai-system
+    title: "Lignes directrices relatives à la définition d'un système d'intelligence artificielle établie par le règlement (UE) 2024/1689"
+    topic: "définition du système d'IA (art. 3, point 1)"
+    language: fra
+    page_url: https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application
+    url: https://ec.europa.eu/newsroom/dae/redirection/document/118623
+  - key: prohibited-practices
+    title: "Lignes directrices relatives aux pratiques interdites en matière d'intelligence artificielle établies par le règlement (UE) 2024/1689"
+    topic: "pratiques interdites (art. 5)"
+    language: fra
+    page_url: https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act
+    url: https://ec.europa.eu/newsroom/dae/redirection/document/118657
+  - key: gpai-obligations
+    title: "Lignes directrices sur la portée des obligations applicables aux modèles d'IA à usage général"
+    topic: "modèles d'IA à usage général (art. 51 à 56)"
+    language: fra
+    page_url: https://digital-strategy.ec.europa.eu/en/library/guidelines-scope-obligations-providers-general-purpose-ai-models-under-ai-act
+    url: https://ec.europa.eu/newsroom/dae/redirection/document/127081
+  # Projet (19.5.2026), publié en anglais seulement, en trois parties.
+  - key: draft-high-risk-general
+    date: "2026-05-19"   # le PDF du projet n'est pas daté (« XXX »)
+    title: "Draft Guidelines on the classification of high-risk AI systems: General principles"
+    topic: "classification à haut risque (art. 6), projet"
+    language: eng
+    page_url: https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems
+    url: https://ec.europa.eu/newsroom/dae/redirection/document/128559
+  - key: draft-high-risk-annex-i
+    date: "2026-05-19"   # le PDF du projet n'est pas daté (« XXX »)
+    title: "Draft Guidelines on the classification of high-risk AI systems: Annex I of AI Act"
+    topic: "classification à haut risque (art. 6, paragraphe 1, annexe I), projet"
+    language: eng
+    page_url: https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems
+    url: https://ec.europa.eu/newsroom/dae/redirection/document/128560
+  - key: draft-high-risk-annex-iii
+    date: "2026-05-19"   # le PDF du projet n'est pas daté (« XXX »)
+    title: "Draft Guidelines on the classification of high-risk AI systems: Annex III of AI Act"
+    topic: "classification à haut risque (art. 6, paragraphe 2, annexe III), projet"
+    language: eng
+    page_url: https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems
+    url: https://ec.europa.eu/newsroom/dae/redirection/document/128561
+  # Article 50 : le projet du 8.5.2026 a été remplacé par la version définitive
+  # (adoptée en juillet 2026) ; on garde la version définitive, en français.
+  - key: transparency-art50
+    title: "Lignes directrices sur la mise en œuvre des obligations de transparence applicables à certains systèmes d'IA (article 50)"
+    topic: "transparence (art. 50)"
+    language: fra
+    page_url: https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems
+    url: https://ec.europa.eu/newsroom/dae/redirection/document/134801

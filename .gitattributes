@@ -3,3 +3,4 @@
 *.png binary
 # Sources EUR-Lex : octets conservés tels quels (le manifeste vérifie leur SHA-256)
 ai-system/data/raw/*.html binary
+*.pdf binary

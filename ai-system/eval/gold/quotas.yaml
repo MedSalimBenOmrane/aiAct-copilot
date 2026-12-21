@@ -1,0 +1,14 @@
+# Quotas du jeu de test gold-v1 (ticket T-11) : 120 questions, environ 80 % FR / 20 % EN
+# dans chaque type. Bilan : python -m aiact.evaluation.gold --status
+total: 120
+copy_threshold: 0.35   # part maximale des mots pleins de la question repris des unités
+files:                 # relatifs à eval/gold/
+  - gold_v1.yaml
+  - drafts/*.yaml
+quotas:
+  factual:        {fr: 20, en: 5}
+  definition:     {fr: 8, en: 2}
+  multi_article:  {fr: 16, en: 4}
+  classification: {fr: 20, en: 5}
+  cross_act:      {fr: 16, en: 4}
+  out_of_corpus:  {fr: 16, en: 4}
