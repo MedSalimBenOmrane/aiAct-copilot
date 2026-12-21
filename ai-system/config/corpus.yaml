@@ -1,0 +1,47 @@
+# Corpus V1 : AI Act consolidé + RGPD, en français (chantier A).
+# Les textes viennent des données ouvertes de l'Office des publications (Cellar),
+# en HTML structuré d'EUR-Lex ; jamais le PDF. Les lignes directrices de la
+# Commission ne font pas partie du corpus V1.
+
+language: fra
+raw_dir: data/raw
+processed_dir: data/processed
+
+sources:
+  # AI Act consolidé au 27/07/2026 : articles et annexes, intègre l'Omnibus
+  # (règlement (UE) 2026/1744, marqueurs ►M1) et un rectificatif (►C1).
+  # Version validée par l'utilisateur (date égale à la borne du 27/07/2026).
+  - celex: "02024R1689-20260727"
+    act: AIA
+    role: consolidated
+    require_amended_by: ["32026R1744"]
+  # Texte d'origine (JO) : seule source des considérants, que les versions
+  # consolidées ne reprennent pas.
+  - celex: "32024R1689"
+    act: AIA
+    role: original
+  # RGPD consolidé : une seule version existe, elle intègre le rectificatif
+  # du JO L 127 du 23.5.2018 (►C1).
+  - celex: "02016R0679-20160504"
+    act: RGPD
+    role: consolidated
+    require_amended_by: ["32016R0679R(02)"]
+  - celex: "32016R0679"
+    act: RGPD
+    role: original
+  # Omnibus numérique : téléchargé pour contrôle seulement, jamais indexé.
+  - celex: "32026R1744"
+    act: OMNIBUS
+    role: control
+
+# Comptes attendus. « La table des matières fait foi » : ces valeurs sont
+# celles de la table des matières des versions ci-dessus (articles insérés
+# compris), et le build échoue si le corpus produit diffère.
+expected_counts:
+  AIA:
+    article: 119      # 113 articles d'origine + 4 bis, 60 bis, 75 bis à 75 quinquies
+    considerant: 180
+    annexe: 14        # 13 annexes d'origine + annexe XIV (insérée par 2026/1744)
+  RGPD:
+    article: 99
+    considerant: 173

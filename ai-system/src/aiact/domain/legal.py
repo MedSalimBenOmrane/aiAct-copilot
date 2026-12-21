@@ -13,6 +13,13 @@ Forme canonique : ``<ACTE>:<type><numéro>[(<partie>)]``
     AIA:annIII      annexe III
     AIA:annIII(1)   annexe III, point 1
     RGPD:art4(11)   RGPD, article 4, point/paragraphe 11
+    AIA:art4a       article 4 bis (inséré par un acte modificatif)
+    AIA:art6(1a)    article 6, paragraphe 1 bis
+    AIA:annVIII(A.1) annexe VIII, section A, point 1 (numérotation reprise
+                    à chaque section)
+
+Les numéros insérés (bis, ter, quater…) deviennent une lettre : bis -> a,
+ter -> b, etc. (`normalize_number`).
 
 Les sous-points (a), (b)… ne sont pas représentés : l'annotation la plus fine
 est le paragraphe (ou le point d'annexe), conformément au cahier des charges.
@@ -32,11 +39,27 @@ ACTS: dict[str, str] = {
 _KINDS = ("art", "rec", "ann")
 _ROMAN_RE = re.compile(r"^[IVXLC]+$")
 _DIGITS_RE = re.compile(r"^[0-9]+$")
+_ARTICLE_NUMBER_RE = re.compile(r"^[0-9]+[a-z]?$")
 _PART_RE = re.compile(r"^[0-9]+[a-z]?$|^[a-z]$")
+_ANNEX_SECTION_PART_RE = re.compile(r"^[A-Z0-9]+\.[0-9]+[a-z]?$")
 _UNIT_RE = re.compile(
-    r"^(?P<act>[A-Z]+):(?P<kind>art|rec|ann)(?P<number>[0-9]+|[IVXLC]+)"
-    r"(?:\((?P<part>[0-9a-z]+)\))?$"
+    r"^(?P<act>[A-Z]+):(?P<kind>art|rec|ann)(?P<number>[0-9]+[a-z]?|[IVXLC]+)"
+    r"(?:\((?P<part>[0-9A-Za-z.]+)\))?$"
 )
+
+# Adverbes latins des numéros insérés, dans l'ordre (bis = 2e, ter = 3e...).
+_LATIN_SUFFIXES = (
+    "bis",
+    "ter",
+    "quater",
+    "quinquies",
+    "sexies",
+    "septies",
+    "octies",
+    "novies",
+    "decies",
+)
+_LABEL_RE = re.compile(r"^(?P<digits>[0-9]+)(?:\s+(?P<suffix>[a-z]+))?$")
 
 
 class InvalidLegalUnitError(ValueError):
@@ -71,11 +94,16 @@ class LegalUnitId:
                 raise InvalidLegalUnitError(
                     f"annexe en chiffres romains attendue : {self.number!r}"
                 )
-        elif not _DIGITS_RE.match(self.number):
+        elif self.kind == "rec" and not _DIGITS_RE.match(self.number):
+            raise InvalidLegalUnitError(f"numéro de considérant invalide : {self.number!r}")
+        elif not _ARTICLE_NUMBER_RE.match(self.number):
             raise InvalidLegalUnitError(f"numéro d'{self.kind} invalide : {self.number!r}")
         if self.kind == "rec" and self.part is not None:
             raise InvalidLegalUnitError("un considérant n'a pas de paragraphe")
-        if self.part is not None and not _PART_RE.match(self.part):
+        if self.part is not None and not (
+            _PART_RE.match(self.part)
+            or (self.kind == "ann" and _ANNEX_SECTION_PART_RE.match(self.part))
+        ):
             raise InvalidLegalUnitError(f"partie invalide : {self.part!r}")
 
     @classmethod
@@ -111,6 +139,29 @@ class LegalUnitId:
     def __str__(self) -> str:
         suffix = f"({self.part})" if self.part is not None else ""
         return f"{self.act}:{self.kind}{self.number}{suffix}"
+
+
+def normalize_number(label: str) -> str:
+    """Convertit un numéro d'article ou de paragraphe en forme canonique.
+
+    ``"4"`` -> ``"4"``, ``"4 bis"`` -> ``"4a"``, ``"75 quinquies"`` -> ``"75d"``,
+    ``"premier"`` -> ``"1"`` (« Article premier »).
+
+    Raises:
+        InvalidLegalUnitError: Si le libellé n'est pas un numéro reconnu.
+    """
+    text = " ".join(label.split()).lower()
+    if text == "premier":
+        return "1"
+    match = _LABEL_RE.match(text)
+    if not match:
+        raise InvalidLegalUnitError(f"numéro invalide : {label!r}")
+    suffix = match["suffix"]
+    if suffix is None:
+        return match["digits"]
+    if suffix not in _LATIN_SUFFIXES:
+        raise InvalidLegalUnitError(f"suffixe d'insertion inconnu : {suffix!r}")
+    return match["digits"] + chr(ord("a") + _LATIN_SUFFIXES.index(suffix))
 
 
 def project_units(units: list[str] | tuple[str, ...], level: Level) -> list[str]:

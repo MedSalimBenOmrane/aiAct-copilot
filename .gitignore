@@ -17,8 +17,12 @@ coverage.xml
 .env
 *.env.local
 
-# Données, caches et résultats d'expériences (jamais versionnés)
-ai-system/data/
+# Données, caches et résultats d'expériences (jamais versionnés),
+# sauf le corpus : sources brutes et unités produites (chantier A)
+ai-system/data/*
+!ai-system/data/raw/
+!ai-system/data/processed/
+!ai-system/data/README.md
 ai-system/.cache/
 ai-system/mlruns/
 ai-system/mlflow.db

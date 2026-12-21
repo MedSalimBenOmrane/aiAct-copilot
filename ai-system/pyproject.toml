@@ -5,6 +5,7 @@ description = "AI Act Copilot : service IA (RAG et évaluation) sur l'AI Act et 
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "lxml>=5.3",
     "numpy>=2.0",
     "pgvector>=0.3.6",
     "psycopg[binary]>=3.2",

@@ -2,7 +2,12 @@
 
 import pytest
 
-from aiact.domain.legal import InvalidLegalUnitError, LegalUnitId, project_units
+from aiact.domain.legal import (
+    InvalidLegalUnitError,
+    LegalUnitId,
+    normalize_number,
+    project_units,
+)
 
 
 class TestParseAndFormat:
@@ -78,3 +83,51 @@ class TestProjectUnits:
     def test_invalid_unit_raises(self) -> None:
         with pytest.raises(InvalidLegalUnitError):
             project_units(["AIA:art6", "nonsense"], "article")
+
+
+class TestInsertedNumbers:
+    """Articles et paragraphes insérés par un acte modificatif (« 4 bis » -> 4a)."""
+
+    @pytest.mark.parametrize(
+        ("label", "expected"),
+        [
+            ("4", "4"),
+            ("4 bis", "4a"),
+            ("75 ter", "75b"),
+            ("75 quater", "75c"),
+            ("75 quinquies", "75d"),
+            ("1 sexies", "1e"),
+            ("premier", "1"),
+            ("  6  bis ", "6a"),
+        ],
+    )
+    def test_normalize_number(self, label: str, expected: str) -> None:
+        assert normalize_number(label) == expected
+
+    @pytest.mark.parametrize("label", ["", "bis", "4 zeta", "IV"])
+    def test_normalize_number_rejects(self, label: str) -> None:
+        with pytest.raises(InvalidLegalUnitError):
+            normalize_number(label)
+
+    @pytest.mark.parametrize("text", ["AIA:art4a", "AIA:art75d", "AIA:art6(1c)", "AIA:art4a(2)"])
+    def test_inserted_units_round_trip(self, text: str) -> None:
+        assert str(LegalUnitId.parse(text)) == text
+
+    def test_inserted_article_projects_to_itself(self) -> None:
+        assert str(LegalUnitId.parse("AIA:art4a(1)").at_level("article")) == "AIA:art4a"
+
+
+class TestAnnexSectionPoints:
+    """Points d'annexe dont la numérotation recommence à chaque section."""
+
+    @pytest.mark.parametrize("text", ["AIA:annVIII(A.1)", "AIA:annXI(2.3)", "AIA:annXIII(a)"])
+    def test_round_trip(self, text: str) -> None:
+        assert str(LegalUnitId.parse(text)) == text
+
+    def test_projects_to_annex(self) -> None:
+        assert str(LegalUnitId.parse("AIA:annVIII(B.6)").at_level("article")) == "AIA:annVIII"
+
+    @pytest.mark.parametrize("text", ["AIA:art6(A.1)", "AIA:annVIII(A.)", "AIA:annVIII(.1)"])
+    def test_section_point_only_in_annexes(self, text: str) -> None:
+        with pytest.raises(InvalidLegalUnitError):
+            LegalUnitId.parse(text)
