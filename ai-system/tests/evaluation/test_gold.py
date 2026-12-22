@@ -222,7 +222,8 @@ class TestStrictRules:
         assert any(fragment in e for e in errors), errors
 
     def test_recital_with_article_is_fine(self) -> None:
-        assert self._errors(units=("AIA:art6(1)", "AIA:rec26")) == []
+        answer = "Réponse (AIA:art6(1), AIA:rec26)."
+        assert self._errors(units=("AIA:art6(1)", "AIA:rec26"), reference_answer=answer) == []
 
     def test_out_of_corpus_needs_no_key_points(self) -> None:
         q = _q(
@@ -304,3 +305,132 @@ class TestStatusReport:
         }
         en = sum(v["en"] for v in quotas.quotas.values())
         assert en == 24  # 20 %
+
+
+class TestPointRule:
+    """Réponse fondée sur un point précis : l'unité attendue est le point."""
+
+    KNOWN = frozenset({"AIA:art5(1)", "AIA:art5(1)(f)", "RGPD:art35(3)", "RGPD:art35(3)(a)"})
+
+    def _errors(self, **kw: object) -> list[str]:
+        return validate_gold([_strict(**kw)], strict=True, known_units=self.KNOWN)
+
+    def test_point_unit_is_accepted(self) -> None:
+        kw = {"units": ("AIA:art5(1)(f)",), "reference_answer": "Interdit (AIA:art5(1)(f))."}
+        assert self._errors(**kw) == []
+
+    @pytest.mark.parametrize(
+        "answer",
+        [
+            "Interdit (AIA:art5(1), point f)).",
+            "Requise (RGPD:art35(3), points a) et b)).",
+        ],
+    )
+    def test_citing_a_point_of_a_paragraph_is_refused(self, answer: str) -> None:
+        units = ("AIA:art5(1)", "RGPD:art35(3)")
+        errors = self._errors(units=units, reference_answer=answer)
+        assert any("citer le point" in e for e in errors), errors
+
+    def test_cited_unit_must_be_expected(self) -> None:
+        errors = self._errors(reference_answer="Voir (AIA:art5(1)) et (RGPD:art35(3)(a)).")
+        assert any("RGPD:art35(3)(a) citée" in e for e in errors), errors
+
+    def test_unknown_point(self) -> None:
+        errors = self._errors(units=("AIA:art5(1)(z)",), reference_answer="(AIA:art5(1)(z))")
+        assert any("absente de units.jsonl" in e for e in errors), errors
+
+    def test_unit_texts_include_points(self, tmp_path: Path) -> None:
+        from aiact.evaluation.gold import load_unit_texts
+
+        path = tmp_path / "units.jsonl"
+        path.write_text(
+            '{"id": "AIA:art5(1)", "text": "1. Interdits:\\na) un;\\nb) deux."}\n',
+            encoding="utf-8",
+        )
+        texts = load_unit_texts(path)
+        assert texts["AIA:art5(1)(b)"] == "b) deux."
+
+
+class TestRiskLevel:
+    def _errors(self, **kw: object) -> list[str]:
+        known = frozenset({"AIA:art5(1)"})
+        return validate_gold([_strict(**kw)], strict=True, known_units=known)
+
+    def test_classification_needs_a_risk_level(self) -> None:
+        assert any("risk_level" in e for e in self._errors(type="classification"))
+        assert self._errors(type="classification", risk_level="prohibited") == []
+
+    def test_unknown_risk_level(self) -> None:
+        errors = self._errors(type="classification", risk_level="medium")
+        assert any("risk_level 'medium'" in e for e in errors), errors
+
+    def test_only_classification_has_one(self) -> None:
+        assert any("risk_level" in e for e in self._errors(risk_level="prohibited"))
+
+    def test_round_trip(self, tmp_path: Path) -> None:
+        q = _strict(type="classification", risk_level="gpai")
+        dump_gold([q], tmp_path / "g.yaml")
+        assert load_gold(tmp_path / "g.yaml")[0].risk_level == "gpai"
+
+    def test_project_risk_quotas(self) -> None:
+        from aiact.evaluation.gold import QUOTAS_PATH, load_quotas
+
+        assert load_quotas(QUOTAS_PATH).risk_levels == {
+            "prohibited": 5,
+            "high_risk_annex_iii": 6,
+            "high_risk_annex_i": 3,
+            "art6_3_exception": 4,
+            "transparency": 4,
+            "gpai": 2,
+            "minimal": 1,
+        }
+
+    def test_risk_quotas_must_sum_to_classification(self, tmp_path: Path) -> None:
+        from aiact.evaluation.gold import load_quotas
+
+        path = tmp_path / "quotas.yaml"
+        path.write_text(
+            "total: 2\nfiles: []\ncopy_threshold: 0.35\n"
+            "quotas:\n  classification: {fr: 2, en: 0}\n"
+            "risk_levels: {prohibited: 1}\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(ValueError, match="risk_levels"):
+            load_quotas(path)
+
+
+class TestStatusRiskAndLanguage:
+    def _report(self, tmp_path: Path, questions: list[GoldQuestion]) -> str:
+        from aiact.evaluation.gold import load_quotas, status_report
+
+        (tmp_path / "drafts").mkdir()
+        dump_gold(questions, tmp_path / "drafts" / "b.yaml")
+        (tmp_path / "quotas.yaml").write_text(
+            "total: 2\nfiles: [drafts/*.yaml]\ncopy_threshold: 0.35\n"
+            "quotas:\n  classification: {fr: 1, en: 1}\n"
+            "risk_levels: {prohibited: 1, gpai: 1}\n",
+            encoding="utf-8",
+        )
+        quotas = load_quotas(tmp_path / "quotas.yaml")
+        return status_report(quotas, root=tmp_path, unit_texts={"AIA:art5(1)": "notation sociale"})
+
+    def test_risk_table(self, tmp_path: Path) -> None:
+        text = self._report(
+            tmp_path,
+            [_strict(id="c1", type="classification", risk_level="prohibited", status="draft")],
+        )
+        assert "| prohibited | 1 | 1 | 0 | 0 | -1 |" in text
+        assert "| gpai | 1 | 0 | 0 | 0 | -1 |" in text
+
+    def test_english_questions_are_not_copy_checked(self, tmp_path: Path) -> None:
+        text = self._report(
+            tmp_path,
+            [
+                _strict(id="f1", question="Notation sociale ?", type="classification",
+                        risk_level="prohibited"),
+                _strict(id="e1", question="Notation sociale publique ?", lang="en",
+                        type="classification", risk_level="gpai"),
+            ],
+        )  # fmt: skip
+        assert "[f1] 1.00" in text and "[e1]" not in text
+        assert "relecture manuelle" in text

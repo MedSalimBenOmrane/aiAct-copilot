@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 from aiact.evaluation.gold import GoldQuestion, dump_gold, load_gold
-from aiact.evaluation.review import render_question, review_file
+from aiact.evaluation.review import render_question, review_file, units_with_points
 
 UNITS = {
     "AIA:art5(1)": {
@@ -138,3 +138,19 @@ def test_edit_cannot_change_the_id(batch: Path) -> None:
     output, _ = _review(batch, "m", "q", edit=change_id)
     assert "id" in output and "inchangé" in output
     assert [q.id for q in load_gold(batch)] == ["g1", "g2", "g3", "g4"]
+
+
+def test_point_units_show_only_the_point() -> None:
+    units = units_with_points(UNITS)
+    q = _q("g1", units=("AIA:art5(1)(a)",), reference_answer="Non (AIA:art5(1)(a)).")
+    text = render_question(q, units=units, corpus_manifest=MANIFEST)
+    assert "■ AIA:art5(1)(a) — Article 5 — Pratiques interdites, point a)" in text
+    assert "  a) la notation sociale." in text
+    assert "sont interdites" not in text  # pas le paragraphe entier
+    assert "CELEX:02024R1689-20260727#art_5" in text
+
+
+def test_english_questions_have_no_copy_score() -> None:
+    q = _q("g1", lang="en", question="Is social scoring banned?")
+    text = render_question(q, units=UNITS, corpus_manifest=MANIFEST)
+    assert "Recopie : non mesurée (EN, relecture manuelle)" in text

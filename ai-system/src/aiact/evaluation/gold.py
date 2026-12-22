@@ -51,7 +51,7 @@ import yaml
 
 from aiact.cache import canonical_json
 from aiact.config import AI_SYSTEM_ROOT
-from aiact.domain.legal import InvalidLegalUnitError, LegalUnitId
+from aiact.domain.legal import InvalidLegalUnitError, LegalUnitId, expand_points
 
 QUESTION_TYPES = frozenset(
     {"factual", "definition", "multi_article", "classification", "cross_act", "out_of_corpus"}
@@ -61,6 +61,24 @@ SPLITS = frozenset({"dev", "test"})
 STATUSES = ("draft", "validated", "rejected")
 DIFFICULTIES = frozenset({"easy", "medium", "hard"})
 KEY_POINTS_RANGE = (3, 5)
+# Niveau de risque d'une question de classification : le régime sur lequel la
+# réponse se joue, même si elle est négative (cas limite hors annexe III ->
+# high_risk_annex_iii). minimal = aucune obligation propre, sans cas limite.
+RISK_LEVELS = (
+    "prohibited",
+    "high_risk_annex_iii",
+    "high_risk_annex_i",
+    "art6_3_exception",
+    "transparency",
+    "gpai",
+    "minimal",
+)
+# Citation d'un point par le paragraphe : « AIA:art5(1), point f) ».
+_POINT_CITATION_RE = re.compile(
+    r"(?P<unit>(?:AIA|RGPD):(?:art|ann)[0-9IVXLC]+[a-z]?\([0-9A-Za-z.]+\))\)?,\s+points?\s+"
+    r"(?P<point>[a-z])(?:\s+(?:bis|ter))?\)"
+)
+_CITED_UNIT_RE = re.compile(r"(?:AIA|RGPD):(?:art|ann|rec)[0-9IVXLC]+[a-z]?(?:\([^()\s]+\))*")
 # Types pour lesquels un considérant seul ne suffit jamais (obligations).
 NO_RECITAL_ALONE = frozenset({"factual", "classification"})
 
@@ -84,6 +102,7 @@ class GoldQuestion:
     status: str = "draft"
     notes: str = ""
     reviewed_at: str | None = None
+    risk_level: str | None = None
 
     @property
     def is_template(self) -> bool:
@@ -124,6 +143,7 @@ def _question_from_dict(raw: dict[str, Any]) -> GoldQuestion:
         status=str(raw.get("status") or "draft"),
         notes=str(raw.get("notes") or ""),
         reviewed_at=raw.get("reviewed_at"),
+        risk_level=raw.get("risk_level"),
     )
 
 
@@ -139,6 +159,7 @@ _FIELD_ORDER = (
     "id",
     "status",
     "type",
+    "risk_level",
     "lang",
     "difficulty",
     "question",
@@ -251,6 +272,21 @@ def validate_gold(
 
 def _strict_errors(q: GoldQuestion, where: str) -> list[str]:
     errors = []
+    if q.type == "classification" and q.risk_level is None:
+        errors.append(f"{where} risk_level manquant (classification)")
+    elif q.risk_level is not None and q.risk_level not in RISK_LEVELS:
+        errors.append(f"{where} risk_level {q.risk_level!r} hors de {list(RISK_LEVELS)}")
+    elif q.type != "classification" and q.risk_level is not None:
+        errors.append(f"{where} risk_level réservé aux questions classification")
+    for match in _POINT_CITATION_RE.finditer(q.reference_answer):
+        unit, point = match["unit"], match["point"]
+        errors.append(
+            f"{where} la réponse cite {match.group(0)!r} : citer le point {unit}({point}) "
+            "et l'attendre comme unité"
+        )
+    for cited in dict.fromkeys(_CITED_UNIT_RE.findall(q.reference_answer)):
+        if cited not in q.units:
+            errors.append(f"{where} unité {cited} citée par la réponse mais non attendue")
     lo, hi = KEY_POINTS_RANGE
     if q.in_corpus and not lo <= len(q.key_points) <= hi:
         errors.append(f"{where} {lo} à {hi} key_points attendus ({len(q.key_points)})")
@@ -345,181 +381,19 @@ def select_split(questions: Sequence[GoldQuestion], split: str) -> list[GoldQues
 # ------------------------------------------------------------- contrôle de recopie
 
 _WORD_RE = re.compile(r"[^\W\d_]+", re.UNICODE)
-STOPWORDS = frozenset(
-    [
-        "le",
-        "la",
-        "les",
-        "l",
-        "un",
-        "une",
-        "des",
-        "de",
-        "du",
-        "d",
-        "et",
-        "ou",
-        "à",
-        "au",
-        "aux",
-        "en",
-        "dans",
-        "par",
-        "pour",
-        "sur",
-        "sous",
-        "avec",
-        "sans",
-        "entre",
-        "vers",
-        "chez",
-        "ce",
-        "cet",
-        "cette",
-        "ces",
-        "c",
-        "se",
-        "s",
-        "sa",
-        "son",
-        "ses",
-        "leur",
-        "leurs",
-        "lui",
-        "y",
-        "qui",
-        "que",
-        "qu",
-        "quoi",
-        "dont",
-        "où",
-        "est",
-        "sont",
-        "être",
-        "été",
-        "a",
-        "ont",
-        "avoir",
-        "il",
-        "elle",
-        "ils",
-        "elles",
-        "on",
-        "nous",
-        "vous",
-        "je",
-        "j",
-        "tu",
-        "me",
-        "m",
-        "te",
-        "t",
-        "ne",
-        "n",
-        "pas",
-        "plus",
-        "moins",
-        "très",
-        "tout",
-        "tous",
-        "toute",
-        "toutes",
-        "quel",
-        "quelle",
-        "quels",
-        "quelles",
-        "lorsque",
-        "quand",
-        "si",
-        "comme",
-        "mais",
-        "donc",
-        "or",
-        "ni",
-        "car",
-        "selon",
-        "doit",
-        "doivent",
-        "peut",
-        "peuvent",
-        "faut",
-        "fait",
-        "elle",
-        "même",
-        "aussi",
-        "alors",
-        "the",
-        "a",
-        "an",
-        "of",
-        "to",
-        "in",
-        "on",
-        "for",
-        "and",
-        "or",
-        "is",
-        "are",
-        "was",
-        "were",
-        "be",
-        "been",
-        "being",
-        "with",
-        "by",
-        "as",
-        "at",
-        "from",
-        "that",
-        "this",
-        "these",
-        "those",
-        "it",
-        "its",
-        "what",
-        "which",
-        "who",
-        "whom",
-        "whose",
-        "does",
-        "do",
-        "did",
-        "must",
-        "can",
-        "could",
-        "should",
-        "would",
-        "may",
-        "might",
-        "has",
-        "have",
-        "had",
-        "how",
-        "when",
-        "where",
-        "if",
-        "any",
-        "our",
-        "we",
-        "my",
-        "i",
-        "they",
-        "their",
-        "them",
-        "not",
-        "no",
-        "there",
-        "than",
-        "then",
-        "so",
-        "such",
-        "into",
-        "about",
-        "under",
-        "over",
-        "also",
-    ]
-)
+_STOPWORDS_TEXT = """
+    le la les l un une des de du d et ou à au aux en dans par pour sur sous avec
+    sans entre vers chez ce cet cette ces c se s sa son ses leur leurs lui y qui que
+    qu quoi dont où est sont être été a ont avoir il elle ils elles on nous vous je
+    j tu me m te t ne n pas plus moins très tout tous toute toutes quel quelle quels
+    quelles lorsque quand si comme mais donc or ni car selon doit doivent peut
+    peuvent faut fait même aussi alors
+    the a an of to in on for and or is are was were be been being with by as at from
+    that this these those it its what which who whom whose does do did must can
+    could should would may might has have had how when where if any our we my i they
+    their them not no there than then so such into about under over also
+"""
+STOPWORDS = frozenset(_STOPWORDS_TEXT.split())
 
 
 def content_words(text: str) -> set[str]:
@@ -558,6 +432,7 @@ class Quotas:
     copy_threshold: float
     files: tuple[str, ...]
     quotas: dict[str, dict[str, int]] = field(default_factory=dict)
+    risk_levels: dict[str, int] = field(default_factory=dict)
 
 
 def load_quotas(path: Path = QUOTAS_PATH) -> Quotas:
@@ -569,18 +444,30 @@ def load_quotas(path: Path = QUOTAS_PATH) -> Quotas:
     total = sum(sum(v.values()) for v in quotas.values())
     if total != raw["total"]:
         raise ValueError(f"{path} : la somme des quotas ({total}) diffère de total")
+    risk_levels = {k: int(n) for k, n in (raw.get("risk_levels") or {}).items()}
+    if risk_levels:
+        unknown = set(risk_levels) - set(RISK_LEVELS)
+        if unknown:
+            raise ValueError(f"{path} : risk_levels inconnus : {sorted(unknown)}")
+        expected = sum(quotas.get("classification", {}).values())
+        if sum(risk_levels.values()) != expected:
+            raise ValueError(
+                f"{path} : la somme des risk_levels ({sum(risk_levels.values())}) "
+                f"diffère du quota classification ({expected})"
+            )
     return Quotas(
         total=int(raw["total"]),
         copy_threshold=float(raw["copy_threshold"]),
         files=tuple(raw["files"]),
         quotas=quotas,
+        risk_levels=risk_levels,
     )
 
 
 def load_unit_texts(path: Path = UNITS_PATH) -> dict[str, str]:
-    """Texte de chaque unité de ``units.jsonl``, par identifiant."""
+    """Texte de chaque unité de ``units.jsonl`` et de chacun de ses points, par identifiant."""
     with path.open(encoding="utf-8") as f:
-        return {u["id"]: u["text"] for u in map(json.loads, f) if u}
+        return expand_points({u["id"]: u["text"] for u in map(json.loads, f) if u})
 
 
 def gold_files(quotas: Quotas, root: Path = GOLD_DIR) -> list[Path]:
@@ -624,6 +511,25 @@ def status_report(quotas: Quotas, *, root: Path = GOLD_DIR, unit_texts: Mapping[
         f"{totals['rejected']} | {totals['validated'] - totals['quota']} |"
     )
 
+    if quotas.risk_levels:
+        risk = Counter((q.risk_level, q.status) for _, q in filled if q.type == "classification")
+        lines += [
+            "",
+            "## Classification par niveau de risque",
+            "",
+            "| risk_level | quota | brouillons | validées | rejetées | écart |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+        levels: list[str | None] = [*quotas.risk_levels]
+        levels += sorted({lvl for lvl, _ in risk if lvl not in quotas.risk_levels}, key=str)
+        for level in levels:
+            quota = quotas.risk_levels.get(level, 0) if level else 0
+            row = [risk[(level, st)] for st in STATUSES]
+            lines.append(
+                f"| {level or '(manquant)'} | {quota} | {row[0]} | {row[1]} | {row[2]} "
+                f"| {row[1] - quota} |"
+            )
+
     errors = validate_gold(
         [q for _, q in questions], strict=True, known_units=frozenset(unit_texts)
     )
@@ -632,12 +538,14 @@ def status_report(quotas: Quotas, *, root: Path = GOLD_DIR, unit_texts: Mapping[
 
     flagged = []
     for _, q in filled:
-        if q.in_corpus and q.status != "rejected":
+        if q.in_corpus and q.status != "rejected" and q.lang == "fr":
             score = copy_overlap(q.question, (unit_texts.get(u, "") for u in q.units))
             if score > quotas.copy_threshold:
                 flagged.append(f"- [{q.id}] {score:.2f} : {q.question}")
+    english = sum(q.lang == "en" for _, q in filled)
     lines += ["", f"## Recopie au-dessus de {quotas.copy_threshold} ({len(flagged)})", ""]
     lines += flagged or ["Aucune."]
+    lines += ["", f"Questions EN non contrôlées ({english}) : relecture manuelle de la recopie."]
     return "\n".join(lines) + "\n"
 
 

@@ -31,6 +31,7 @@ from typing import Any, TextIO
 
 import yaml
 
+from aiact.domain.legal import LegalUnitId, expand_points
 from aiact.evaluation.gold import (
     GOLD_DIR,
     UNITS_PATH,
@@ -55,11 +56,18 @@ def render_question(
 ) -> str:
     """Fiche de relecture d'une question (texte brut)."""
     texts = [units[u]["text"] for u in q.units if u in units]
+    copy = (
+        f"{copy_overlap(q.question, texts):.2f}"
+        if q.lang == "fr"
+        else f"non mesurée ({q.lang.upper()}, relecture manuelle)"
+    )
+    risk = f" · {q.risk_level}" if q.risk_level else ""
     lines = [
         RULE,
-        f"[{q.id}] {q.type} · {q.lang} · difficulté {q.difficulty or '?'} · statut {q.status}",
+        f"[{q.id}] {q.type}{risk} · {q.lang} · difficulté {q.difficulty or '?'} · "
+        f"statut {q.status}",
         f"Source : {q.source or '—'}",
-        f"Recopie : {copy_overlap(q.question, texts):.2f}",
+        f"Recopie : {copy}",
         "",
         "QUESTION",
         q.question,
@@ -85,6 +93,19 @@ def render_question(
     if q.notes:
         lines += ["", f"NOTES : {q.notes}"]
     return "\n".join(lines) + "\n"
+
+
+def units_with_points(units: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Unités du corpus plus leurs points (``AIA:art5(1)(f)``), avec titre et texte."""
+    texts = expand_points({k: str(v["text"]) for k, v in units.items()})
+    out: dict[str, dict[str, Any]] = {k: dict(v) for k, v in units.items()}
+    for unit_id, text in texts.items():
+        if unit_id not in out:
+            parent = LegalUnitId.parse(unit_id)
+            title = units[str(parent.parent)]["title"]
+            label = text.split(")", 1)[0]
+            out[unit_id] = {"id": unit_id, "title": f"{title}, point {label})", "text": text}
+    return out
 
 
 def _read_header(path: Path) -> str:
@@ -203,7 +224,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     path = resolve(args.file)
     with UNITS_PATH.open(encoding="utf-8") as f:
-        units = {u["id"]: u for u in map(json.loads, f)}
+        units = units_with_points({u["id"]: u for u in map(json.loads, f)})
     manifest = json.loads(CORPUS_MANIFEST_PATH.read_text(encoding="utf-8"))
     try:
         counts = review_file(

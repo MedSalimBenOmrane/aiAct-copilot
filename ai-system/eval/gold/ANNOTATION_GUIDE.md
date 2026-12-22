@@ -9,13 +9,24 @@ Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles 
   logiciel de tri de CV… »), pas une paraphrase de l'article.
 - **Interdit : recopier les mots de l'article dans la question.** Au-delà de 35 % de
   mots pleins repris du texte des unités attendues, la question est réécrite
-  **(contrôlé)**.
+  **(contrôlé, questions FR seulement)**.
+- **Questions EN : pas de contrôle automatique de la recopie** (le texte des unités est
+  en français, la mesure ne veut rien dire). Le relecteur vérifie la recopie à la main.
 - Langue : environ 80 % en français, 20 % en anglais dans chaque type (`quotas.yaml`).
 
 ## Unités attendues (`units`)
 
 - L'ensemble **minimal** de paragraphes qui suffit à répondre, au niveau du paragraphe
   (`AIA:art6(1)`, `RGPD:art33(1)`, `AIA:annIII(4)`).
+- **Point précis** : quand la réponse repose sur un point d'une énumération
+  (art. 5(1) f), art. 35(3) a)), l'unité attendue est le **point** : `AIA:art5(1)(f)`,
+  `RGPD:art35(3)(a)`, `AIA:annIII(5)(b)` ; point inséré « b bis » -> `(ba)`. Le
+  paragraphe entier seulement si la réponse utilise tous ses points, son chapeau
+  commun ou un alinéa hors des points. La réponse cite le point sous la même forme ;
+  écrire « AIA:art5(1), point f) » est refusé **(contrôlé)**.
+- Les points sont découpés dans le texte de leur paragraphe (le corpus s'arrête au
+  paragraphe) ; au niveau « paragraphe » des métriques, un point compte pour son
+  paragraphe.
 - L'article entier (`AIA:art4a`) seulement si tout l'article est nécessaire.
 - Jamais un considérant seul pour une obligation : une question `factual` ou
   `classification` cite au moins un article ou une annexe **(contrôlé)**.
@@ -30,6 +41,7 @@ Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles 
 ## Réponse de référence (`reference_answer`)
 
 - 2 à 4 phrases, avec les citations des unités (`AIA:art6(2)`) **(présence contrôlée)**.
+- Toute unité citée figure dans `units` **(contrôlé)**.
 
 ## Difficulté (`difficulty`)
 
@@ -44,6 +56,20 @@ Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles 
 `factual`, `definition`, `multi_article` (au moins 2 articles), `classification`
 (qualifier un système ou une pratique), `cross_act` (AI Act **et** RGPD),
 `out_of_corpus`.
+
+Une question `classification` porte un **niveau de risque** (`risk_level`)
+**(contrôlé)** : le régime sur lequel la réponse se joue, même si elle est négative
+(un outil de notation d'entreprises, hors annexe III, reste `high_risk_annex_iii`).
+
+| `risk_level` | Régime | Quota |
+| --- | --- | ---: |
+| `prohibited` | pratiques interdites (art. 5) | 5 |
+| `high_risk_annex_iii` | haut risque, annexe III | 6 |
+| `high_risk_annex_i` | haut risque, produits de l'annexe I (art. 6(1)) | 3 |
+| `art6_3_exception` | dérogations de l'art. 6(3) | 4 |
+| `transparency` | obligations de transparence (art. 50) | 4 |
+| `gpai` | modèles d'IA à usage général | 2 |
+| `minimal` | risque minimal, sans obligation propre ni cas limite | 1 |
 
 Une question **hors corpus** (`out_of_corpus`) a `units: []` et attend un **refus
 motivé** : la réponse de référence explique pourquoi le corpus ne permet pas de répondre.
