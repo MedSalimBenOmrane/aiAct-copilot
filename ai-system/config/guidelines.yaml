@@ -7,6 +7,7 @@ dir: data/guidelines
 
 documents:
   - key: definition-ai-system
+    cases: [headings, curated]   # voir write_cases_md
     title: "Lignes directrices relatives à la définition d'un système d'intelligence artificielle établie par le règlement (UE) 2024/1689"
     topic: "définition du système d'IA (art. 3, point 1)"
     language: fra
@@ -26,6 +27,7 @@ documents:
     url: https://ec.europa.eu/newsroom/dae/redirection/document/127081
   # Projet (19.5.2026), publié en anglais seulement, en trois parties.
   - key: draft-high-risk-general
+    cases: [headings, curated]   # voir write_cases_md
     date: "2026-05-19"   # le PDF du projet n'est pas daté (« XXX »)
     title: "Draft Guidelines on the classification of high-risk AI systems: General principles"
     topic: "classification à haut risque (art. 6), projet"
@@ -33,6 +35,7 @@ documents:
     page_url: https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems
     url: https://ec.europa.eu/newsroom/dae/redirection/document/128559
   - key: draft-high-risk-annex-i
+    cases: [headings, curated]   # voir write_cases_md
     date: "2026-05-19"   # le PDF du projet n'est pas daté (« XXX »)
     title: "Draft Guidelines on the classification of high-risk AI systems: Annex I of AI Act"
     topic: "classification à haut risque (art. 6, paragraphe 1, annexe I), projet"
@@ -40,6 +43,7 @@ documents:
     page_url: https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems
     url: https://ec.europa.eu/newsroom/dae/redirection/document/128560
   - key: draft-high-risk-annex-iii
+    cases: [headings, sections]   # voir write_cases_md
     date: "2026-05-19"   # le PDF du projet n'est pas daté (« XXX »)
     title: "Draft Guidelines on the classification of high-risk AI systems: Annex III of AI Act"
     topic: "classification à haut risque (art. 6, paragraphe 2, annexe III), projet"

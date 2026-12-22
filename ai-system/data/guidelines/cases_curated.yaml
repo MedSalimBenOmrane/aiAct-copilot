@@ -1,0 +1,404 @@
+# Cas pratiques décrits dans le texte des lignes directrices, relevés à la lecture,
+# section par section (pas seulement sous un titre « Exemple »). Résumés en français,
+# page = page du PDF, paragraph = numéro « (n) » du document.
+# category : in (dans le champ du régime visé : système d'IA, composant de sécurité,
+# haut risque…), out (hors champ), filter (exempté, art. 6(3)), other (règle générale).
+# Rendu dans cases.md (`clé#cN`) par `python -m aiact.ingestion.guidelines --offline`.
+cases:
+  # --------------------------------------------------- définition du système d'IA (C(2025) 5053)
+  - doc: definition-ai-system
+    section: "II.1 Système automatisé"
+    page: 4
+    paragraph: 13
+    category: in
+    text: >-
+      Les systèmes d'informatique quantique, comme les systèmes biologiques ou organiques
+      qui fournissent une capacité de calcul, sont des systèmes « automatisés » au sens de la
+      définition.
+  - doc: definition-ai-system
+    section: "II.2 Autonomie"
+    page: 5
+    paragraph: 18
+    category: in
+    text: >-
+      Un système qui reçoit des données saisies à la main mais génère seul sa sortie, sans
+      commande manuelle, présente « un certain degré d'indépendance ».
+  - doc: definition-ai-system
+    section: "II.2 Autonomie"
+    page: 5
+    paragraph: 18
+    category: in
+    text: >-
+      Un système expert à qui l'on délègue l'automatisation d'un processus et qui produit
+      seul une recommandation à partir d'éléments fournis par un humain est autonome au sens
+      de la définition.
+  - doc: definition-ai-system
+    section: "II.2 Autonomie"
+    page: 4
+    paragraph: 17
+    category: out
+    text: >-
+      Un système conçu pour fonctionner exclusivement avec une implication et une
+      intervention humaines manuelles intégrales ne remplit pas la condition d'autonomie.
+  - doc: definition-ai-system
+    section: "II.3 Capacité d'adaptation"
+    page: 5
+    paragraph: 23
+    category: in
+    text: >-
+      Un système qui n'apprend plus après son déploiement peut rester un système d'IA :
+      la capacité d'adaptation (autoapprentissage) est facultative.
+  - doc: definition-ai-system
+    section: "II.4 Objectifs"
+    page: 6
+    paragraph: 25
+    category: in
+    text: >-
+      Assistant virtuel d'entreprise : son objectif interne est de répondre avec précision
+      aux questions sur un fonds documentaire ; sa destination, d'aider un service donné,
+      dépend aussi du format des documents et du périmètre des questions.
+  - doc: definition-ai-system
+    section: "II.5.1 Techniques d'IA (apprentissage supervisé)"
+    page: 8
+    paragraph: 33
+    category: in
+    text: >-
+      Filtre anti-spam entraîné sur des courriels étiquetés « spam » / « non-spam » par des
+      humains, puis classant les nouveaux courriels : système d'IA (apprentissage supervisé).
+  - doc: definition-ai-system
+    section: "II.5.1 Techniques d'IA (apprentissage supervisé)"
+    page: 8
+    paragraph: 34
+    category: in
+    text: >-
+      Classification d'images étiquetées, diagnostic de dispositifs médicaux entraîné sur
+      des images médicales annotées par des experts, détection de fraude entraînée sur des
+      transactions étiquetées : systèmes d'IA.
+  - doc: definition-ai-system
+    section: "II.5.1 Techniques d'IA (apprentissage non supervisé)"
+    page: 9
+    paragraph: 35
+    category: in
+    text: >-
+      Laboratoire pharmaceutique qui regroupe des composés chimiques par similarité pour
+      prédire de nouveaux traitements : système d'IA (apprentissage non supervisé).
+  - doc: definition-ai-system
+    section: "II.5.1 Techniques d'IA (apprentissage autosupervisé)"
+    page: 9
+    paragraph: 36
+    category: in
+    text: >-
+      Reconnaissance d'images qui apprend en prédisant les pixels manquants, modèle de
+      langage qui prédit le jeton suivant, reconnaissance vocale qui prédit l'élément
+      acoustique suivant : systèmes d'IA (apprentissage autosupervisé).
+  - doc: definition-ai-system
+    section: "II.5.1 Techniques d'IA (apprentissage par renforcement)"
+    page: 9
+    paragraph: 37
+    category: in
+    text: >-
+      Bras robotisé qui apprend à saisir des objets par essais et erreurs, optimisation de
+      recommandations personnalisées dans un moteur de recherche, conduite autonome :
+      systèmes d'IA (apprentissage par renforcement).
+  - doc: definition-ai-system
+    section: "II.5.1 Techniques d'IA (logique et connaissances)"
+    page: 10
+    paragraph: 39
+    category: in
+    text: >-
+      Modèles classiques de traitement du langage fondés sur la grammaire et la sémantique
+      logique, systèmes experts de diagnostic médical encodant le savoir d'un panel de
+      médecins : systèmes d'IA (approches fondées sur la logique et les connaissances).
+  - doc: definition-ai-system
+    section: "II.5.2 Systèmes exclus (optimisation mathématique)"
+    page: 10
+    paragraph: 42
+    category: out
+    text: >-
+      Modèles qui accélèrent ou approximent des méthodes d'optimisation établies (régression
+      linéaire ou logistique) sans aller au-delà du traitement de données de base : hors de la
+      définition.
+  - doc: definition-ai-system
+    section: "II.5.2 Systèmes exclus (optimisation mathématique)"
+    page: 11
+    paragraph: 43
+    category: out
+    text: >-
+      Apprentissage automatique qui accélère une simulation météorologique fondée sur la
+      physique (microphysique des nuages, turbulences) pour des prévisions plus rapides :
+      hors de la définition.
+  - doc: definition-ai-system
+    section: "II.5.2 Systèmes exclus (optimisation mathématique)"
+    page: 11
+    paragraph: 44
+    category: out
+    text: >-
+      Modèle qui prédit le trafic pour optimiser la bande passante et la puissance des
+      répéteurs d'un réseau de télécommunications par satellite, avec des performances
+      comparables aux méthodes établies : hors de la définition.
+  - doc: definition-ai-system
+    section: "II.5.2 Systèmes exclus (traitement de données de base)"
+    page: 11
+    paragraph: 46
+    category: out
+    text: >-
+      Base de données qui filtre « tous les clients ayant acheté tel produit le mois
+      dernier », tableur standard sans fonction d'IA, logiciel qui calcule la moyenne d'une
+      enquête : traitement de données de base, hors de la définition.
+  - doc: definition-ai-system
+    section: "II.5.2 Systèmes exclus (traitement de données de base)"
+    page: 12
+    paragraph: 47
+    category: out
+    text: >-
+      Tableau de bord des ventes (totaux, moyennes par région, évolution) sans recommandation,
+      logiciel qui vérifie la validité statistique de sondages : analyse descriptive et
+      visualisation, hors de la définition.
+  - doc: definition-ai-system
+    section: "II.5.2 Systèmes exclus (heuristique classique)"
+    page: 12
+    paragraph: 48
+    category: out
+    text: >-
+      Programme d'échecs fondé sur l'algorithme MiniMax et des fonctions d'évaluation
+      heuristiques, sans apprentissage à partir de données : hors de la définition.
+  - doc: definition-ai-system
+    section: "II.5.2 Systèmes exclus (prédiction simple)"
+    page: 12
+    paragraph: 50
+    category: out
+    text: >-
+      Prévision du cours d'une action par la moyenne historique (référence de base), ou de la
+      température du lendemain par la moyenne de la semaine écoulée : hors de la définition.
+  - doc: definition-ai-system
+    section: "II.5.2 Systèmes exclus (prédiction simple)"
+    page: 13
+    paragraph: 51
+    category: out
+    text: >-
+      Estimation statique du temps de réponse d'un service client à partir de la moyenne
+      passée, ou des ventes quotidiennes d'un produit en magasin : hors de la définition.
+  - doc: definition-ai-system
+    section: "II.6 Sorties"
+    page: 13
+    paragraph: 55
+    category: in
+    text: >-
+      Systèmes d'IA embarqués dans les voitures autonomes, qui prédisent en temps réel dans
+      un environnement complexe et adaptent la conduite ; à l'inverse, certains systèmes
+      experts non-IA de dispositifs médicaux ne gèrent pas une telle complexité.
+  - doc: definition-ai-system
+    section: "II.6 Sorties"
+    page: 14
+    paragraph: 55
+    category: in
+    text: >-
+      Gestion de la consommation d'énergie à partir de compteurs intelligents, de la météo et
+      des habitudes des consommateurs par apprentissage automatique : système d'IA
+      (prédictions).
+  - doc: definition-ai-system
+    section: "II.6 Sorties"
+    page: 14
+    paragraph: 57
+    category: in
+    text: >-
+      Outil de recrutement qui recommande des candidats ensuite évalués par des humains :
+      recommandations ; appliquées automatiquement, elles deviennent des décisions.
+  - doc: definition-ai-system
+    section: "II.7 Interaction avec l'environnement"
+    page: 15
+    paragraph: 60
+    category: in
+    text: >-
+      Un système d'IA influence un environnement physique (bras robotisé) ou virtuel
+      (espaces numériques, flux de données, écosystèmes logiciels).
+  - doc: definition-ai-system
+    section: "III Observations finales"
+    page: 15
+    paragraph: 63
+    category: other
+    text: >-
+      La grande majorité des systèmes d'IA au sens de l'article 3, point 1, ne sont soumis à
+      aucune exigence du règlement : seuls les pratiques interdites, le haut risque et la
+      transparence de l'article 50 emportent des obligations.
+
+  # ---------------------------------- projet de lignes directrices art. 6 : principes généraux
+  - doc: draft-high-risk-general
+    section: "II.1 Le système doit être un système d'IA"
+    page: 4
+    paragraph: 9
+    category: out
+    text: >-
+      Un logiciel de décision automatisée qui ne répond pas à la définition du système d'IA
+      ne peut pas être classé à haut risque.
+  - doc: draft-high-risk-general
+    section: "II.2 Destination du système d'IA"
+    page: 4
+    paragraph: 12
+    category: in
+    text: >-
+      Système d'IA à usage général présenté (notice, conditions, publicité) comme applicable
+      à tous contextes sans limiter de façon cohérente les usages à haut risque : sa
+      destination couvre ces usages et il est classé à haut risque.
+  - doc: draft-high-risk-general
+    section: "II.2 Destination du système d'IA"
+    page: 4
+    paragraph: 12
+    category: in
+    text: >-
+      Exclure les usages à haut risque dans les seules conditions d'utilisation ne suffit pas
+      si la présentation, les exemples ou le positionnement du produit encouragent ces usages.
+  - doc: draft-high-risk-general
+    section: "II.2 Destination du système d'IA"
+    page: 5
+    paragraph: 14
+    category: other
+    text: >-
+      Un distributeur, importateur ou déployeur devient fournisseur s'il appose son nom sur
+      un système à haut risque, le modifie substantiellement, ou change la destination d'un
+      système (y compris à usage général) qui devient ainsi à haut risque (art. 25(1)).
+  - doc: draft-high-risk-general
+    section: "V Entrée en application"
+    page: 5
+    paragraph: 449
+    category: other
+    text: >-
+      Système à haut risque mis sur le marché avant le 2 août 2026 : soumis au règlement
+      seulement en cas de modification importante de sa conception ; systèmes destinés aux
+      autorités publiques : mise en conformité au plus tard le 2 août 2030.
+
+  # ---------------------------------- projet de lignes directrices art. 6 : annexe I (produits)
+  - doc: draft-high-risk-annex-i
+    section: "III.1 Logique de classification"
+    page: 4
+    paragraph: 21
+    category: out
+    text: >-
+      La plupart des appareils domestiques intelligents ne remplissent pas toutes les
+      conditions cumulatives de l'article 6(1) ; un produit grand public n'est pourtant pas
+      exclu par principe.
+  - doc: draft-high-risk-annex-i
+    section: "III.1 Logique de classification"
+    page: 4
+    paragraph: 22
+    category: in
+    text: >-
+      Un système d'IA fourni comme mise à jour logicielle, module complémentaire ou service
+      à distance peut être à haut risque au titre de l'article 6(1), qu'il soit intégré au
+      produit ou non.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.1 Système d'IA qui est lui-même un produit"
+    page: 5
+    paragraph: 30
+    category: in
+    text: >-
+      Logiciel visé par la définition des produits connexes du règlement « machines »
+      (UE) 2023/1230 : produit réglementé lui-même, à haut risque s'il exige une évaluation
+      de conformité par un tiers.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (fonction de sécurité)"
+    page: 6
+    paragraph: 37
+    category: in
+    text: >-
+      Fonctions préventives : détection d'un comportement anormal, détection d'une usure
+      de pièces de sécurité appelant maintenance, blocage du démarrage en cas d'anomalie,
+      supervision en temps réel d'un composant qui assure la sécurité.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (fonction de sécurité)"
+    page: 7
+    paragraph: 37
+    category: in
+    text: >-
+      Fonctions d'atténuation : contrôle du fonctionnement pour limiter un dommage,
+      déclenchement d'un arrêt sûr en conditions dangereuses, pilotage d'un autre système
+      qui assure une fonction de sécurité.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (fonction de sécurité)"
+    page: 7
+    paragraph: 37
+    category: out
+    text: >-
+      Optimisation des performances, contrôle de facturation, traitement des réclamations
+      clients, suivi de la qualité de service : pas des fonctions de sécurité.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (défaillance dangereuse)"
+    page: 8
+    paragraph: 43
+    category: in
+    text: >-
+      IA qui optimise la combustion d'un appareil à gaz domestique : pas de fonction de
+      sécurité, mais composant de sécurité si sa défaillance peut produire du monoxyde de
+      carbone, une explosion ou un incendie.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (défaillance dangereuse)"
+    page: 8
+    paragraph: 43
+    category: out
+    text: >-
+      IA qui programme le chauffage selon les habitudes du foyer pour économiser l'énergie :
+      une panne ne cause qu'inconfort ou facture plus élevée, pas un composant de sécurité.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (exemples par secteur)"
+    page: 9
+    paragraph: 45
+    category: in
+    text: >-
+      Fonction de sécurité voulue : vision artificielle qui détecte une personne dans une
+      cellule robotisée et déclenche un arrêt sûr (machines) ; surveillance de concentration
+      de gaz avec mise à l'arrêt (ATEX) ; prédiction d'emballement de pression (équipements
+      sous pression) ; respect des limites de vitesse et prévention des collisions (ferroviaire).
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (exemples par secteur)"
+    page: 9
+    paragraph: 46
+    category: in
+    text: >-
+      Composant de sécurité par défaillance : gestion de la fermeture des portes d'un
+      ascenseur et détection d'obstacle ; aide au maintien de voie d'un véhicule ; ciblage
+      des zones de pulvérisation de produits chimiques agricoles près de personnes.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (exemples par secteur)"
+    page: 10
+    paragraph: 47
+    category: out
+    text: >-
+      Recommandation musicale dans un jouet connecté ; prévision de rendement ou
+      optimisation de l'irrigation par drone agricole : ni fonction de sécurité ni
+      défaillance dangereuse.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (appareils intelligents)"
+    page: 10
+    paragraph: 49
+    category: out
+    text: >-
+      Thermostat intelligent (directive équipements radioélectriques) qui apprend les
+      habitudes pour le confort et l'énergie : pas un composant de sécurité ; il le devient
+      s'il assure une fonction de sécurité ou si sa panne met en danger la santé.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.2.2 Composants de sécurité (appareils intelligents)"
+    page: 10
+    paragraph: 48
+    category: in
+    text: >-
+      Serrures connectées, thermostats ou sécurités enfants d'appareils peuvent être des
+      composants de sécurité selon leur conception et l'usage prévisible, notamment avec des
+      enfants ou des personnes vulnérables (note 5).
+  - doc: draft-high-risk-annex-i
+    section: "III.2.3 Évaluation de conformité par un tiers"
+    page: 12
+    paragraph: 57
+    category: in
+    text: >-
+      Un fabricant qui peut recourir au contrôle interne (module A) à condition d'appliquer
+      des normes harmonisées ne fait pas sortir pour autant son système d'IA du haut risque.
+  - doc: draft-high-risk-annex-i
+    section: "III.2.3 Évaluation de conformité par un tiers"
+    page: 13
+    paragraph: 59
+    category: in
+    text: >-
+      Jouet dont un système d'IA est composant de sécurité et qui relève de l'évaluation par
+      un tiers du règlement (UE) 2025/2509 : à haut risque, même si le fabricant peut s'en
+      dispenser en appliquant des normes harmonisées ; idem pour l'annexe I du règlement
+      « machines ».

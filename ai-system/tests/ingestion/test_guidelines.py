@@ -126,3 +126,97 @@ class TestProjectConfig:
         docs = load_guidelines()
         assert len(docs) == 7
         assert all(d.url.startswith("https://ec.europa.eu/") for d in docs)
+
+
+class TestSectionCases:
+    """Mode « sections » : blocs « Practical examples… » rattachés à leur section."""
+
+    PAGES = [
+        "3.3.2. Point 3(a): AI systems intended to be used to determine access\n"
+        "(219) Texte courant hors exemple.\n"
+        "a) Practical examples of AI systems falling within the high-risk use case of point 3(a)\n"
+        "- Automated admissions systems intended to be used to review student applications\n"
+        "and decide on admission.\n"
+        "- School assignment systems used by municipalities.\n",
+        "51\n"
+        "b) Practical examples of AI systems falling outside the high-risk use case of point 3(a)\n"
+        "Information tools\n"
+        "- Chatbot for admission information answering general questions.\n"
+        "– AI systems for verification, such as:\n"
+        "o AI based solutions to unlock a smartphone.\n"
+        "o AI-based login authentication.\n"
+        "c) Practical examples of AI systems falling within the use case but exempted "
+        "by the filter\n"
+        "mechanism in Article 6(3)\n"
+        "- File handling tools that index applications.\n"
+        "3.3.3. Point 3(b): AI systems intended to be used to evaluate learning outcomes\n"
+        "(222) Suite.\n",
+    ]
+
+    def test_cases_with_section_category_and_page(self) -> None:
+        from aiact.ingestion.guidelines import extract_section_cases
+
+        cases = extract_section_cases(self.PAGES)
+        rows = [(c.page, c.section, c.category, c.text) for c in cases]
+        section = "3.3.2. Point 3(a): AI systems intended to be used to determine access"
+        assert rows == [
+            (1, section, "in", "Automated admissions systems intended to be used to review "
+             "student applications and decide on admission."),
+            (1, section, "in", "School assignment systems used by municipalities."),
+            (2, section, "out", "Information tools — Chatbot for admission information "
+             "answering general questions."),
+            (2, section, "out", "AI systems for verification, such as: AI based solutions to "
+             "unlock a smartphone."),
+            (2, section, "out", "AI systems for verification, such as: AI-based login "
+             "authentication."),
+            (2, section, "filter", "File handling tools that index applications."),
+        ]  # fmt: skip
+
+    def test_example_without_bullet(self) -> None:
+        from aiact.ingestion.guidelines import extract_section_cases
+
+        pages = [
+            "3.2.5. The supply of gas use case in critical infrastructure\n"
+            "a) Practical example of an AI system falling outside of the high-risk use case "
+            "of the supply\n"
+            "of gas\n"
+            "AI system used as a predictive maintenance tool for gas pipeline monitoring "
+            "by analysing\n"
+            "operational data. Such AI system does not directly control safety functions.\n"
+            "3.2.6. The supply of heating use case in critical infrastructure\n"
+        ]
+        [case] = extract_section_cases(pages)
+        assert case.category == "out"
+        assert case.text.startswith("AI system used as a predictive maintenance tool")
+        assert case.text.endswith("does not directly control safety functions.")
+
+
+class TestCuratedCases:
+    def test_load_and_validate(self, tmp_path: Path) -> None:
+        from aiact.ingestion.guidelines import load_curated_cases
+
+        path = tmp_path / "curated.yaml"
+        path.write_text(
+            "cases:\n"
+            "  - doc: definition-ai-system\n"
+            "    section: '5.2 Systèmes exclus'\n"
+            "    page: 12\n"
+            "    paragraph: 48\n"
+            "    category: out\n"
+            "    text: Programme d'échecs MiniMax sans apprentissage.\n",
+            encoding="utf-8",
+        )
+        cases = load_curated_cases(path)
+        assert cases["definition-ai-system"][0].category == "out"
+        assert cases["definition-ai-system"][0].paragraph == 48
+
+    def test_rejects_unknown_category(self, tmp_path: Path) -> None:
+        from aiact.ingestion.guidelines import load_curated_cases
+
+        path = tmp_path / "curated.yaml"
+        path.write_text(
+            "cases:\n  - {doc: d, section: s, page: 1, category: maybe, text: t}\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(ValueError, match="category"):
+            load_curated_cases(path)

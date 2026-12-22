@@ -5,7 +5,7 @@
 | `raw/` | Documents EUR-Lex tels que servis (XHTML, français) + `manifest.json` | `python -m aiact.ingestion.download` |
 | `processed/` | `units.jsonl` (unités juridiques) + `corpus_manifest.json` | `python -m aiact.ingestion.build` |
 | `reports/` | `corpus_v1_report.md` : comptes, unités connues, tirage de 10 unités avec URL, unités modifiées par 2026/1744 | `python -m aiact.ingestion.report` |
-| `guidelines/` | Lignes directrices de la Commission (PDF) + `manifest.json` + `cases.md` (cas pratiques avec leur page). **Hors corpus** : jamais dans `units.jsonl` ni dans un index (`tests/ingestion/test_guidelines_isolation.py`) | `python -m aiact.ingestion.guidelines` |
+| `guidelines/` | Lignes directrices de la Commission (PDF) + `manifest.json` + `cases.md` (cas pratiques avec leur page ; extraction automatique + `cases_curated.yaml`, cas relevés à la lecture). **Hors corpus** : jamais dans `units.jsonl` ni dans un index (`tests/ingestion/test_guidelines_isolation.py`) | `python -m aiact.ingestion.guidelines` |
 
 Les sources sont déclarées dans `config/corpus.yaml`. Ces dossiers sont versionnés ;
 les fichiers de `raw/` sont gardés octet pour octet (`.gitattributes`) pour que les
