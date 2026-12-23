@@ -5,7 +5,7 @@
 version: 1
 questions:
 - id: g001
-  status: draft
+  status: cross_checked
   type: classification
   regime_tested: prohibited
   expected_risk:
@@ -34,8 +34,28 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Non. Cet outil est une pratique interdite : il évalue ou classe des personnes physiques
+      sur une période donnée en fonction de leur comportement social, et la note conduit à un traitement
+      défavorable (perte d''aides municipales) dans des contextes sans lien avec celui où les données
+      ont été collectées (médiathèque, collecte des déchets, vie associative), et de manière disproportionnée
+      par rapport à la gravité de ces comportements (AIA:art5(1)(c)). L''interdiction vise aussi bien
+      l''utilisation que la mise sur le marché ou la mise en service, et prime sur le régime à haut risque
+      applicable aux systèmes d''octroi de prestations sociales par les autorités publiques.'
+    blind_units:
+    - AIA:art5(1)(c)
+    blind_expected_risk:
+    - prohibited
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
 - id: g002
-  status: draft
+  status: cross_checked
   type: classification
   regime_tested: high_risk_annex_iii
   expected_risk:
@@ -67,8 +87,29 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Le suivi du regard par webcam pour détecter les antisèches n''est pas interdit : c''est
+      un système d''IA destiné à surveiller et détecter des comportements interdits chez les étudiants
+      lors d''examens dans un établissement d''enseignement, donc un système à haut risque (AIA:art6(2),
+      AIA:annIII(3)(d)). L''ajout d''un module qui infère le stress ou l''anxiété des étudiants revient
+      à inférer les émotions de personnes physiques dans un établissement d''enseignement, pratique interdite
+      sauf raisons médicales ou de sécurité (AIA:art5(1)(f)) ; le système deviendrait alors interdit.'
+    blind_units:
+    - AIA:art6(2)
+    - AIA:annIII(3)(d)
+    - AIA:art5(1)(f)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
 - id: g003
-  status: draft
+  status: cross_checked
   type: classification
   regime_tested: high_risk_annex_iii
   expected_risk:
@@ -97,8 +138,28 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: No. AI systems listed in Annex III are high-risk (AIA:art6(2)), but the credit-scoring
+      use case covers only systems intended to evaluate the creditworthiness or establish the credit score
+      of natural persons (AIA:annIII(5)(b)). A system that assesses SMEs (legal persons) solely from company
+      balance sheets and accounts, without assessing the founders' personal finances, therefore falls
+      outside that point and is not high-risk on this basis; absent another Annex III or Annex I trigger,
+      it carries no specific high-risk obligations.
+    blind_units:
+    - AIA:art6(2)
+    - AIA:annIII(5)(b)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
 - id: g004
-  status: draft
+  status: cross_checked
   type: classification
   regime_tested: high_risk_annex_iii
   expected_risk:
@@ -127,8 +188,29 @@ questions:
     les autorités répressives ou en leur nom), pas sur un point.'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Non. Les systèmes d'IA du domaine « répression » ne sont à haut risque (AIA:art6(2))
+      que s'ils sont destinés à être utilisés par les autorités répressives, ou en leur nom ou en leur
+      soutien, pour l'un des usages énumérés (AIA:annIII(6)). Un cabinet d'expertise comptable qui remplit
+      ses propres obligations de vigilance n'est pas une autorité répressive au sens de la définition
+      (AIA:art3(45)) et n'agit pas pour le compte d'une telle autorité ; son système ne relève donc pas
+      de ce domaine, et aucun autre point de l'annexe III ne vise cet usage dans le cas de base.
+    blind_units:
+    - AIA:art6(2)
+    - AIA:annIII(6)
+    - AIA:art3(45)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
 - id: g005
-  status: draft
+  status: cross_checked
   type: classification
   regime_tested: gpai
   expected_risk:
@@ -153,8 +235,29 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Non. Un modèle d'IA à usage général se définit par une généralité significative et la
+      capacité d'exécuter de manière compétente un large éventail de tâches distinctes (AIA:art3(63))
+      ; un modèle qui ne sait que transcrire la voix en texte ne remplit pas ce critère, quelle que soit
+      la puissance de calcul utilisée pour l'entraîner. Le volume de calcul (10^24 FLOP) n'est pas un
+      critère de la définition ; il ne joue que pour présumer le risque systémique d'un modèle déjà qualifié
+      d'usage général, et le seuil de 10^25 n'est de toute façon pas atteint (AIA:art51(2)). La start-up
+      n'est donc pas fournisseur d'un modèle d'IA à usage général (régime GPAI non applicable), même si
+      son modèle peut être intégré dans un système d'IA soumis à d'autres règles.
+    blind_units:
+    - AIA:art3(63)
+    blind_expected_risk:
+    - not_gpai
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
 - id: g006
-  status: draft
+  status: cross_checked
   type: classification
   regime_tested: transparency
   expected_risk:
@@ -183,8 +286,30 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'L''éditeur est le fournisseur du système d''IA conversationnel, destiné à interagir
+      directement avec des personnes physiques : il relève des obligations de transparence et doit le
+      concevoir et le développer de sorte que les internautes soient informés qu''ils interagissent avec
+      un système d''IA, sauf si cela ressort clairement du contexte pour une personne normalement informée
+      et raisonnablement attentive (AIA:art50(1)). Cette information doit être fournie de manière claire
+      et reconnaissable au plus tard lors de la première interaction, dans le respect des exigences d''accessibilité
+      (AIA:art50(5)). Un tel chatbot de service client ne relève pas, en tant que tel, des pratiques interdites
+      ni du haut risque.'
+    blind_units:
+    - AIA:art50(1)
+    - AIA:art50(5)
+    blind_expected_risk:
+    - transparency
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
 - id: g007
-  status: draft
+  status: cross_checked
   type: factual
   lang: fr
   difficulty: easy
@@ -207,8 +332,27 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'La copie d''une base clients par un pirate est une violation de données à caractère
+      personnel : en tant que responsable du traitement, vous devez la notifier à la CNIL dans les meilleurs
+      délais et, si possible, 72 heures au plus tard après en avoir pris connaissance, soit au plus tard
+      jeudi matin si la découverte date de lundi matin (RGPD:art33(1)). Cette obligation ne tombe que
+      si la violation n''est pas susceptible d''engendrer un risque pour les droits et libertés des personnes,
+      ce qui est peu plausible pour une base clients copiée. Passé 72 heures, la notification doit être
+      accompagnée des motifs du retard (RGPD:art33(1)).'
+    blind_units:
+    - RGPD:art33(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g008
-  status: draft
+  status: cross_checked
   type: factual
   lang: fr
   difficulty: easy
@@ -228,8 +372,26 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Le non-respect de l'interdiction des pratiques visées à l'article 5 est passible d'une
+      amende administrative pouvant aller jusqu'à 35 000 000 EUR ou, pour une entreprise, jusqu'à 7 %
+      de son chiffre d'affaires annuel mondial total de l'exercice précédent, le montant le plus élevé
+      étant retenu (AIA:art99(3)). Pour une grande entreprise, le plafond est donc le plus élevé de ces
+      deux montants ; le plafond réduit (le chiffre le plus faible) ne vaut que pour les PME et jeunes
+      pousses, ce qui n'est pas le cas ici.
+    blind_units:
+    - AIA:art99(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g009
-  status: draft
+  status: cross_checked
   type: factual
   lang: en
   difficulty: easy
@@ -249,8 +411,26 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: As the deployer of a high-risk AI system, the hospital must keep the logs automatically
+      generated by the system, to the extent they are under its control, for a period appropriate to the
+      system's intended purpose and of at least six months, unless applicable Union or national law (in
+      particular data protection law) provides otherwise (AIA:art26(6)). The vendor, as provider, has
+      a parallel obligation for logs under its own control (AIA:art19(1)), but that does not relieve the
+      hospital of its own duty.
+    blind_units:
+    - AIA:art26(6)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g010
-  status: draft
+  status: disputed
   type: factual
   lang: fr
   difficulty: easy
@@ -274,8 +454,38 @@ questions:
   notes: 'Paragraphe entier : la réponse utilise les quatre points a) à d).'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Un grand modèle de langage intégrable dans divers systèmes en aval est un modèle d''IA
+      à usage général (AIA:art3(63)) ; en tant que fournisseur, vous devez : élaborer et tenir à jour
+      une documentation technique du modèle (entraînement, essais, résultats d''évaluation, au minimum
+      les éléments de l''annexe XI) à fournir sur demande au Bureau de l''IA et aux autorités nationales
+      (AIA:art53(1)(a)) ; élaborer, tenir à jour et mettre à disposition des fournisseurs de systèmes
+      d''IA qui intègrent le modèle des informations et une documentation sur ses capacités et limites,
+      contenant au minimum les éléments de l''annexe XII (AIA:art53(1)(b)) ; mettre en place une politique
+      de respect du droit d''auteur, notamment des réservations de droits de l''article 4, paragraphe
+      3, de la directive 2019/790 (AIA:art53(1)(c)) ; et publier un résumé suffisamment détaillé du contenu
+      d''entraînement selon le modèle du Bureau de l''IA (AIA:art53(1)(d)). Si le modèle était publié
+      sous licence libre et ouverte avec poids publics et sans risque systémique, les obligations a) et
+      b) ne s''appliqueraient pas (AIA:art53(2)).'
+    blind_units:
+    - AIA:art3(63)
+    - AIA:art53(1)(a)
+    - AIA:art53(1)(b)
+    - AIA:art53(1)(c)
+    - AIA:art53(1)(d)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La réponse repose sur la qualification du grand modèle de langage comme modèle d''IA
+      à usage général, mais la fiche ne cite pas la définition qui la fonde (AIA:art3(63)) : AIA:art53(1)
+      seul ne suffit pas.'
 - id: g011
-  status: draft
+  status: disputed
   type: factual
   lang: fr
   difficulty: easy
@@ -297,8 +507,36 @@ questions:
   notes: 'Paragraphe entier : la question porte sur l''ensemble des motifs d''effacement.'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Le responsable du traitement doit effacer dans les meilleurs délais les données de
+      la personne lorsque l''un des motifs de l''article 17, paragraphe 1, s''applique (RGPD:art17(1))
+      ; en cas de retrait du consentement, l''obligation ne vaut que pour les données traitées sur la
+      base de ce consentement et seulement s''il n''existe pas d''autre fondement juridique au traitement
+      (RGPD:art17(1)(b)), par exemple l''exécution d''un contrat ou une obligation légale. Même dans ce
+      cas, l''effacement n''est pas dû dans la mesure où la conservation reste nécessaire pour respecter
+      une obligation légale (p. ex. conservation comptable ou fiscale) (RGPD:art17(3)(b)) ou pour la constatation,
+      l''exercice ou la défense de droits en justice (RGPD:art17(3)(e)). Il ne faut donc pas tout supprimer
+      : seules les données fondées uniquement sur le consentement et non couvertes par une exception doivent
+      être effacées.'
+    blind_units:
+    - RGPD:art17(1)
+    - RGPD:art17(1)(b)
+    - RGPD:art17(3)(b)
+    - RGPD:art17(3)(e)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: La fiche ne cite que RGPD:art17(1) et omet les exceptions de RGPD:art17(3) (notamment
+      b, obligation légale de conservation, et e, défense de droits en justice), qui déterminent pourtant
+      directement dans quels cas l'effacement de « tout ce que nous savons » n'est pas dû, si bien que
+      les unités ne suffisent pas à répondre complètement à la question.
 - id: g012
-  status: draft
+  status: disputed
   type: factual
   lang: fr
   difficulty: easy
@@ -319,8 +557,32 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'En tant que déployeur (AIA:art3(4)), la PME doit prendre des mesures pour favoriser
+      le développement de la maîtrise de l''IA (AIA:art3(56)) par son personnel utilisant le système,
+      en tenant compte des connaissances techniques, de l''expérience, de l''éducation et de la formation
+      des salariés ainsi que du contexte d''utilisation et des personnes visées (AIA:art4(1)). Il s''agit
+      d''une obligation de moyens adaptée au contexte, pas d''une formation formelle imposée : le texte
+      consolidé précise que cette obligation ne contraint pas à garantir un niveau spécifique de maîtrise
+      de l''IA par un individu (AIA:art4(1)). La Commission et les États membres doivent soutenir les
+      PME, notamment par des exemples pratiques publiés (AIA:art4(2)).'
+    blind_units:
+    - AIA:art4(1)
+    - AIA:art3(4)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: La reference_answer qualifie la PME de déployeur, condition d'application de l'obligation
+      de l'art. 4(1), mais la fiche ne cite pas la définition du déployeur (AIA:art3(4)), seule unité
+      qui fonde cette qualification d'une entreprise utilisant un système d'IA sous sa propre autorité
+      dans un cadre professionnel.
 - id: g013
-  status: draft
+  status: disputed
   type: definition
   lang: fr
   difficulty: easy
@@ -340,8 +602,29 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Le RGPD qualifie ce procédé de pseudonymisation : les données ne peuvent plus être
+      attribuées à un patient précis sans recourir à des informations supplémentaires (la table de correspondance),
+      à condition que celles-ci soient conservées séparément et protégées par des mesures techniques et
+      organisationnelles (RGPD:art4(5)). Ce n''est pas une anonymisation : les données pseudonymisées,
+      réattribuables grâce à ces informations supplémentaires, restent des données concernant une personne
+      identifiable et donc des données à caractère personnel soumises au RGPD (RGPD:rec26).'
+    blind_units:
+    - RGPD:art4(5)
+    - RGPD:rec26
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La reference_answer affirme que les données pseudonymisées restent des données personnelles,
+      mais cette règle figure dans RGPD:rec26 et non dans RGPD:art4(5), seule unité citée : il faut ajouter
+      RGPD:rec26 aux units ou retirer cette phrase.'
 - id: g014
-  status: draft
+  status: cross_checked
   type: definition
   lang: en
   difficulty: easy
@@ -362,8 +645,26 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Only your employer is a 'deployer'. A deployer is any natural or legal person, public
+      authority, agency or other body using an AI system under its own authority, except where the AI
+      system is used in the course of a personal non-professional activity (AIA:art3(4)). Your employer
+      uses the chatbot under its authority for a professional purpose (screening supplier offers), so
+      it qualifies; your use at home to plan holidays is a personal non-professional activity and falls
+      within the exclusion, so you are not a deployer.
+    blind_units:
+    - AIA:art3(4)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g015
-  status: draft
+  status: cross_checked
   type: definition
   lang: fr
   difficulty: easy
@@ -383,8 +684,25 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Le règlement nomme ce contenu un « hypertrucage » (deepfake) : une image ou un contenu
+      audio ou vidéo généré ou manipulé par l''IA, présentant une ressemblance avec des personnes ou des
+      événements existants et pouvant être perçu à tort comme authentique ou véridique (AIA:art3(60)).
+      La fausse vidéo montrant un ministre réel annonçant une mesure qu''il n''a jamais prise répond à
+      chacun de ces critères.'
+    blind_units:
+    - AIA:art3(60)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g016
-  status: draft
+  status: disputed
   type: multi_article
   lang: fr
   difficulty: medium
@@ -411,8 +729,32 @@ questions:
     (profilage).'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Un système d''IA utilisé pour le recrutement, notamment pour analyser les candidatures,
+      relève en principe de l''annexe III et est donc à haut risque (AIA:annIII(4)(a)). Il peut toutefois
+      y échapper par dérogation s''il ne présente pas de risque important de préjudice et n''a pas d''incidence
+      significative sur le résultat de la décision, ce qui est le cas lorsqu''il est destiné à accomplir
+      une tâche procédurale étroite, comme le simple reformatage de CV dans un modèle commun (AIA:art6(3),
+      AIA:art6(3)(a)). Cette dérogation devient impossible dès que le système effectue un profilage des
+      candidats : un système visé à l''annexe III est alors toujours considéré comme à haut risque (AIA:art6(3),
+      dernier alinéa).'
+    blind_units:
+    - AIA:annIII(4)(a)
+    - AIA:art6(3)
+    - AIA:art6(3)(a)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La réponse repose sur la condition de la tâche procédurale étroite, qui est le point
+      a) de l''article 6, paragraphe 3 : la fiche devrait citer AIA:art6(3)(a) en plus de AIA:art6(3),
+      qui reste nécessaire pour la dérogation générale et pour l''alinéa sur le profilage.'
 - id: g017
-  status: draft
+  status: cross_checked
   type: multi_article
   lang: fr
   difficulty: medium
@@ -435,8 +777,27 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Oui. Un système d'IA destiné à évaluer les acquis d'apprentissage dans les établissements
+      d'enseignement, à tous les niveaux, figure à l'annexe III (AIA:annIII(3)(b)) et est donc considéré
+      comme à haut risque (AIA:art6(2)). Avant de le mettre sur le marché, le fournisseur doit s'enregistrer
+      et enregistrer son système dans la base de données de l'UE visée à l'article 71 (AIA:art49(1)),
+      puisqu'il ne relève pas de l'annexe III, point 2.
+    blind_units:
+    - AIA:annIII(3)(b)
+    - AIA:art6(2)
+    - AIA:art49(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g018
-  status: draft
+  status: cross_checked
   type: multi_article
   lang: en
   difficulty: medium
@@ -460,8 +821,28 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: As deployer of a high-risk AI system, the bank must immediately inform first the provider,
+      then the importer or distributor and the relevant market surveillance authorities of the serious
+      incident; if it cannot reach the provider, Article 73 applies to it mutatis mutandis (AIA:art26(5)).
+      The provider then reports the serious incident to the market surveillance authorities of the Member
+      States where the incident occurred (AIA:art73(1)). The financial-institution carve-out in the second
+      subparagraph of Article 26(5) only deems the monitoring obligation met; it does not exempt the bank
+      from this incident-alert chain (AIA:art26(5)).
+    blind_units:
+    - AIA:art26(5)
+    - AIA:art73(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g019
-  status: draft
+  status: disputed
   type: multi_article
   lang: fr
   difficulty: medium
@@ -486,8 +867,39 @@ questions:
   notes: 'AIA:art55(1) entier : la réponse utilise les quatre points a) à d).'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Au-delà de 10^25 FLOP d'entraînement cumulé, votre modèle d'IA à usage général est présumé
+      avoir des capacités à fort impact (AIA:art51(2)) et donc classé comme modèle présentant un risque
+      systémique (AIA:art51(1)(a)). Vous devez le notifier à la Commission sans tarder et au plus tard
+      dans les deux semaines suivant le franchissement du seuil (ou dès qu'il est établi qu'il le sera)
+      (AIA:art52(1)). En plus des obligations des articles 53 et 54, vous devez évaluer le modèle selon
+      des protocoles normalisés, y compris par des essais contradictoires documentés (AIA:art55(1)(a)),
+      évaluer et atténuer les risques systémiques au niveau de l'Union (AIA:art55(1)(b)), suivre, documenter
+      et signaler sans retard au Bureau de l'IA les incidents graves et les mesures correctives (AIA:art55(1)(c)),
+      et garantir une cybersécurité adéquate du modèle et de son infrastructure physique (AIA:art55(1)(d)).
+    blind_units:
+    - AIA:art51(2)
+    - AIA:art51(1)(a)
+    - AIA:art52(1)
+    - AIA:art55(1)(a)
+    - AIA:art55(1)(b)
+    - AIA:art55(1)(c)
+    - AIA:art55(1)(d)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: La règle qui classe comme modèle présentant un risque systémique un modèle doté de capacités
+      à fort impact figure à AIA:art51(1)(a), non cité (AIA:art51(2) n'établit que la présomption de capacités
+      à fort impact), si bien que le key_point 2 n'est pas fondé sur une unité citée ; la fiche omet en
+      outre l'obligation de notifier la Commission sous deux semaines (AIA:art52(1)), conséquence directe
+      du seuil.
 - id: g020
-  status: draft
+  status: cross_checked
   type: multi_article
   lang: fr
   difficulty: hard
@@ -514,3 +926,26 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Oui : le refus automatique de contrats fondé sur un score calculé à partir du profil
+      des demandeurs est une évaluation systématique et approfondie d''aspects personnels fondée sur un
+      traitement automatisé, y compris le profilage, sur la base de laquelle sont prises des décisions
+      produisant des effets juridiques ou affectant les personnes de manière significative ; l''analyse
+      d''impact relative à la protection des données est donc obligatoire, et doit être menée avant le
+      traitement (RGPD:art35(3)(a), RGPD:art35(1)). La consultation préalable de l''autorité de contrôle
+      (la CNIL en France) n''est pas systématique : elle n''est requise que si l''analyse d''impact indique
+      que le traitement présenterait un risque élevé en l''absence de mesures prises par le responsable
+      pour atténuer ce risque (RGPD:art36(1)).'
+    blind_units:
+    - RGPD:art35(1)
+    - RGPD:art35(3)(a)
+    - RGPD:art36(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''

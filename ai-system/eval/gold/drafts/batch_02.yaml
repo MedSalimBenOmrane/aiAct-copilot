@@ -5,7 +5,7 @@
 version: 1
 questions:
 - id: g021
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -32,8 +32,34 @@ questions:
   notes: 'AIA:art4a(1) entier : la réponse combine le chapeau et plusieurs points a) à f).'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'L''origine raciale ou ethnique est une catégorie particulière de données dont le traitement
+      est en principe interdit (RGPD:art9(1)). Mais un système d''IA de tri de CV est à haut risque (AIA:annIII(4)(a))
+      et son fournisseur doit examiner les biais susceptibles de conduire à une discrimination (AIA:art10(2)(f))
+      ; à ce titre, l''article 4 bis l''autorise exceptionnellement à traiter ces données, dans la mesure
+      strictement nécessaire à la détection et à la correction des biais (AIA:art4a(1)). Réserves cumulatives,
+      en plus du RGPD : impossibilité d''y parvenir avec d''autres données (synthétiques ou anonymisées),
+      limitations techniques de réutilisation et pseudonymisation, sécurité et contrôle strict des accès,
+      aucune transmission à des tiers, suppression dès que le biais est corrigé ou à l''expiration de
+      la conservation, et justification consignée dans le registre des activités de traitement (AIA:art4a(1)).'
+    blind_units:
+    - RGPD:art9(1)
+    - AIA:annIII(4)(a)
+    - AIA:art10(2)(f)
+    - AIA:art4a(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La fiche applique l''article 4 bis, paragraphe 1, réservé aux fournisseurs de systèmes
+      à haut risque, sans citer AIA:annIII(4)(a), seule unité qui établit qu''un système de tri de CV
+      est à haut risque : l''ensemble d''unités n''est donc pas suffisant.'
 - id: g022
-  status: draft
+  status: cross_checked
   type: cross_act
   lang: fr
   difficulty: hard
@@ -59,8 +85,27 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: En tant que déployeur d'un système d'IA à haut risque, l'hôpital utilise les informations
+      que le fournisseur doit lui remettre au titre de l'article 13 de l'AI Act (notice d'utilisation)
+      pour mener l'analyse d'impact relative à la protection des données exigée par l'article 35 du RGPD
+      (AIA:art26(9)). En tant que responsable du traitement, il doit réaliser cette analyse avant le traitement,
+      donc avant de mettre en service le système de priorisation, puisque ce traitement est susceptible
+      d'engendrer un risque élevé pour les droits et libertés des patients (RGPD:art35(1)).
+    blind_units:
+    - AIA:art26(9)
+    - RGPD:art35(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g023
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -89,8 +134,31 @@ questions:
   notes: 'AIA:art27(1) entier : le chapeau désigne les déployeurs visés et les points listent le contenu.'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Oui : un système d''IA destiné à évaluer la solvabilité des personnes physiques ou
+      à établir leur note de crédit est à haut risque (AIA:annIII(5)(b)), et la banque qui le déploie
+      doit, avant le déploiement, effectuer une analyse d''impact sur les droits fondamentaux, distincte
+      de l''AIPD (AIA:art27(1)). Elle peut toutefois réutiliser son AIPD réalisée en application de l''article
+      35 du RGPD : pour les obligations déjà remplies par celle-ci, elle peut y renvoyer ou en intégrer
+      les parties pertinentes dans l''analyse d''impact sur les droits fondamentaux (AIA:art27(4)).'
+    blind_units:
+    - AIA:annIII(5)(b)
+    - AIA:art27(1)
+    - AIA:art27(4)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: La fiche omet AIA:annIII(5)(b), seule unité qui établit qu'un système d'évaluation de
+      la solvabilité relève de l'annexe III, point 5 b), visé par l'art. 27(1) (le key_point 1 n'est donc
+      pas fondé), et cite RGPD:art35(3)(a), superflu puisque la question pose comme acquis que l'AIPD
+      a déjà été réalisée.
 - id: g024
-  status: draft
+  status: disputed
   type: cross_act
   lang: en
   difficulty: hard
@@ -120,8 +188,37 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: An AI system used to evaluate the creditworthiness of natural persons or establish their
+      credit score is high-risk (AIA:annIII(5)(b)), so as the person affected by a refusal based on its
+      output you can require the bank, as deployer, to give clear and meaningful explanations of the role
+      the AI system played in the decision-making procedure and of the main elements of the decision taken
+      (AIA:art86(1)). Under the GDPR, you can also use your right of access to obtain confirmation of
+      any automated decision-making, including profiling, and meaningful information about the logic involved,
+      as well as the significance and envisaged consequences of that processing for you (RGPD:art15(1)(h)).
+      If the refusal was based solely on automated processing and relied on the contract necessity or
+      explicit consent exceptions, you are also entitled at least to obtain human intervention from the
+      bank, to express your point of view and to contest the decision (RGPD:art22(3)).
+    blind_units:
+    - AIA:annIII(5)(b)
+    - AIA:art86(1)
+    - RGPD:art15(1)(h)
+    - RGPD:art22(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: La fiche applique l'article 86(1) au scoring de crédit hypothécaire sans citer AIA:annIII(5)(b),
+      seule unité qui classe ce système comme haut risque de l'annexe III, et elle présente RGPD:art22(1)
+      comme une interdiction absolue sans les exceptions de l'article 22(2) (contrat, probable ici) ni
+      les garanties de l'article 22(3) (intervention humaine, contestation) que le demandeur peut réellement
+      exiger.
 - id: g025
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -146,8 +243,31 @@ questions:
     (pour les clients).'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Un système d'IA qui déduit l'humeur des clients à partir de leurs images (données biométriques)
+      est un système de reconnaissance des émotions (AIA:art3(39)). En tant que déployeur, la chaîne doit
+      informer les clients qui y sont exposés du fonctionnement du système et traiter leurs données personnelles
+      conformément au RGPD (AIA:art50(3)). Cette information doit être fournie de manière claire et reconnaissable,
+      au plus tard lors de la première exposition (par exemple à l'entrée du magasin), et respecter les
+      exigences d'accessibilité (AIA:art50(5)).
+    blind_units:
+    - AIA:art3(39)
+    - AIA:art50(3)
+    - AIA:art50(5)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: La fiche qualifie le système de reconnaissance des émotions sans citer sa définition
+      (AIA:art3(39)), et la mention « au moment de la collecte » ne figure que dans le chapeau RGPD:art13(1),
+      absent des points a) et c) cités ; la fiche ignore aussi le moment et la forme de l'information
+      prévus par l'AIA:art50(5).
 - id: g026
-  status: draft
+  status: cross_checked
   type: cross_act
   lang: fr
   difficulty: hard
@@ -173,8 +293,29 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Un système d''IA qui attribue les tâches et suit les performances des salariés relève
+      du haut risque (AIA:annIII(4)(b)) ; avant de le mettre en service sur le lieu de travail, le transporteur,
+      en tant que déployeur employeur, doit informer les représentants des travailleurs et les chauffeurs
+      concernés qu''ils y seront soumis, selon les règles et pratiques nationales et de l''Union d''information
+      des travailleurs (AIA:art26(7)). Oui : chaque État membre peut prévoir, par la loi ou par des conventions
+      collectives, des règles plus spécifiques sur le traitement des données personnelles des employés
+      dans le cadre des relations de travail, notamment pour la gestion et l''organisation du travail
+      (RGPD:art88(1)).'
+    blind_units:
+    - AIA:art26(7)
+    - RGPD:art88(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g027
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -199,8 +340,32 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Un système qui évalue l'éligibilité aux prestations d'aide sociale pour le compte d'une
+      autorité publique relève de l'annexe III (AIA:annIII(5)(a)). En tant que déployeur d'un tel système,
+      qui facilite la prise de décision concernant des personnes physiques, la caisse doit informer les
+      demandeurs qu'ils sont soumis à l'utilisation d'un système d'IA à haut risque (AIA:art26(11)). Cette
+      obligation joue même si un agent prend la décision finale ; en cas de décision défavorable, le demandeur
+      pourra en outre obtenir des explications sur le rôle du système (AIA:art86(1)), et l'information
+      RGPD sur la logique sous-jacente ne s'imposerait que si la décision était exclusivement automatisée
+      (RGPD:art13(2)(f)).
+    blind_units:
+    - AIA:art26(11)
+    - AIA:annIII(5)(a)
+    blind_expected_risk: []
+    answer_correct: false
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La fiche présente l''obligation de l''art. 13(2)(f) RGPD comme applicable alors que
+      celle-ci ne vise que les décisions exclusivement automatisées de l''art. 22(1) et (4), ce qui n''est
+      pas le cas d''un système qui se borne à proposer une décision : RGPD:art13(2)(f) est donc mal appliqué
+      et superflu, et seul AIA:art26(11) (rattaché à l''annexe III, point 5 a) fonde l''obligation d''information.'
 - id: g028
-  status: draft
+  status: cross_checked
   type: cross_act
   lang: en
   difficulty: hard
@@ -227,8 +392,29 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Under the AI Act, yes: biometric data means personal data resulting from specific technical
+      processing relating to a person''s physical, physiological or behavioural characteristics, such
+      as facial images (AIA:art3(34)); unlike the GDPR, the definition does not require that the data
+      allow or confirm unique identification, so facial features processed to estimate age range qualify
+      even though nobody is recognised. Under the GDPR, no (at least not as biometric data): the GDPR
+      definition adds the condition that the data ''allow or confirm the unique identification'' of the
+      person (RGPD:art4(14)), which is not met when the system only estimates an age range without trying
+      to identify anyone; the images may nonetheless remain ordinary personal data.'
+    blind_units:
+    - AIA:art3(34)
+    - RGPD:art4(14)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g029
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -256,8 +442,33 @@ questions:
   notes: 'AIA:art6(3) entier : la réponse combine le point d) et le dernier alinéa (profilage).'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Non. Un système d'IA destiné à évaluer les candidats dans le cadre du recrutement relève
+      de l'annexe III (AIA:annIII(4)(a)). La dérogation de la « tâche préparatoire » (AIA:art6(3)) ne
+      peut pas jouer, car l'attribution d'un indice de fiabilité déduit du parcours est un profilage au
+      sens de l'AI Act (AIA:art3(52)), c'est-à-dire une évaluation automatisée d'aspects personnels comme
+      la fiabilité (RGPD:art4(4)), et le dernier alinéa de l'article 6, paragraphe 3, dispose qu'un système
+      de l'annexe III qui effectue un profilage est toujours à haut risque (AIA:art6(3)). Que le recruteur
+      prenne la décision finale n'y change rien.
+    blind_units:
+    - AIA:annIII(4)(a)
+    - AIA:art6(3)
+    - AIA:art3(52)
+    - RGPD:art4(4)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La fiche ne cite pas AIA:annIII(4)(a), alors que seule cette unité établit que l''outil
+      de recrutement relève de l''annexe III : sans elle, ni la dérogation de l''article 6, paragraphe
+      3, ni l''exception de profilage ne s''appliquent, et la conclusion « reste donc à haut risque »
+      n''a pas de fondement.'
 - id: g030
-  status: draft
+  status: cross_checked
   type: cross_act
   lang: fr
   difficulty: hard
@@ -287,8 +498,29 @@ questions:
   notes: 'AIA:art59(1) entier : la réponse combine le chapeau et plusieurs points.'
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Oui, sous conditions : dans un bac à sable réglementaire de l''IA, des données personnelles
+      collectées légalement à d''autres fins (ici le remboursement de consultations) peuvent être traitées
+      uniquement pour développer, entraîner et tester le système dans le bac à sable, si l''ensemble des
+      conditions cumulatives sont réunies (AIA:art59(1)). Le système doit être développé pour préserver
+      un intérêt public important, la santé publique comprenant expressément la détection et le diagnostic
+      des maladies (AIA:art59(1)(a)). Les autres conditions doivent aussi être respectées : nécessité
+      faute de pouvoir utiliser des données anonymisées ou synthétiques, environnement isolé, aucune décision
+      visant les personnes, suppression à la sortie du bac à sable, etc. (AIA:art59(1)).'
+    blind_units:
+    - AIA:art59(1)
+    - AIA:art59(1)(a)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g031
-  status: draft
+  status: cross_checked
   type: cross_act
   lang: en
   difficulty: hard
@@ -311,8 +543,27 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Yes. The AI Act does not affect the GDPR, and EU data protection law continues to apply
+      to personal data processed in connection with the AI Act's obligations (AIA:art2(7)); a successful
+      conformity assessment only shows compliance with the AI Act's own requirements and is not a lawful
+      basis for processing. Each processing of customer personal data must therefore rest on at least
+      one of the legal bases listed in the GDPR, such as consent, performance of a contract or legitimate
+      interests (RGPD:art6(1)).
+    blind_units:
+    - AIA:art2(7)
+    - RGPD:art6(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g032
-  status: draft
+  status: cross_checked
   type: cross_act
   lang: fr
   difficulty: hard
@@ -337,8 +588,30 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'L''AI Act interdit purement et simplement la mise sur le marché, la mise en service
+      ou l''utilisation d''un système d''IA qui crée ou développe une base de données de reconnaissance
+      faciale par le moissonnage non ciblé d''images faciales provenant de l''internet : le projet relève
+      d''une pratique prohibée (AIA:art5(1)(e)). Côté RGPD, les gabarits faciaux extraits des photos par
+      un traitement technique spécifique permettant l''identification unique sont des données biométriques
+      (RGPD:art4(14)), dont le traitement aux fins d''identifier une personne de manière unique est en
+      principe interdit (RGPD:art9(1)) ; le caractère public des profils ne suffit pas à lever cette interdiction,
+      les personnes ayant rendu publiques des photos et non leurs données biométriques à des fins d''identification.'
+    blind_units:
+    - AIA:art5(1)(e)
+    - RGPD:art4(14)
+    - RGPD:art9(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g033
-  status: draft
+  status: cross_checked
   type: cross_act
   lang: fr
   difficulty: hard
@@ -361,8 +634,26 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Non, cette offre est illégale : c''est une pratique d''IA interdite. Le système catégorise
+      individuellement des personnes physiques à partir de leurs données biométriques (images faciales)
+      pour en déduire leurs opinions politiques, ce que l''AI Act interdit qu''il s''agisse de mettre
+      le système sur le marché, de le mettre en service ou de l''utiliser (AIA:art5(1)(g)). Aucune des
+      exceptions prévues (étiquetage ou filtrage d''ensembles de données acquis légalement, domaine répressif)
+      ne s''applique à du ciblage électoral.'
+    blind_units:
+    - AIA:art5(1)(g)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g034
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -388,8 +679,40 @@ questions:
     périmètre de la question.
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'L''identification biométrique à distance en temps réel dans un espace accessible au
+      public à des fins répressives est en principe interdite, mais la recherche ciblée de victimes spécifiques
+      d''enlèvement fait partie des exceptions, si l''utilisation est strictement nécessaire (AIA:art5(1)(h)).
+      Elle ne sert qu''à confirmer l''identité de la personne ciblée, avec appréciation de la gravité
+      de la situation et des conséquences sur les droits, et limitations temporelles, géographiques et
+      personnelles (AIA:art5(2)). Elle exige une autorisation préalable d''une autorité judiciaire ou
+      administrative indépendante ; en cas d''urgence dûment justifiée, l''usage peut commencer sans autorisation
+      si elle est demandée dans les 24 heures, faute de quoi il cesse et les données sont supprimées (AIA:art5(3)),
+      et seulement si l''État membre a prévu cette possibilité dans son droit national (AIA:art5(5)).
+      Le RGPD ne s''applique pas à ce traitement par des autorités compétentes à des fins de prévention
+      et de détection des infractions pénales (RGPD:art2(2)(d)) : il relève de la directive « police-justice
+      » 2016/680.'
+    blind_units:
+    - AIA:art5(1)(h)
+    - AIA:art5(2)
+    - AIA:art5(3)
+    - AIA:art5(5)
+    - RGPD:art2(2)(d)
+    blind_expected_risk: []
+    answer_correct: false
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La réponse de référence présente l''exception de l''article 5(1)(h) comme suffisante,
+      alors que la question « est-ce permis » appelle aussi les conditions sans lesquelles l''usage reste
+      interdit : autorisation préalable d''une autorité judiciaire ou administrative indépendante, ou
+      demande dans les 24 heures en cas d''urgence (AIA:art5(3)), et existence d''une loi nationale qui
+      l''autorise (AIA:art5(5)), avec les garanties de AIA:art5(2).'
 - id: g035
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -416,8 +739,34 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Un système d''IA destiné aux autorités répressives pour évaluer la fiabilité des preuves
+      au cours d''enquêtes ou de poursuites pénales est un système à haut risque de l''annexe III, point
+      6 c) (AIA:annIII(6)(c)). Pour les systèmes de l''annexe III, point 6, la surveillance du marché
+      après la mise sur le marché n''est pas confiée à une autorité sectorielle ordinaire : chaque État
+      membre doit désigner comme autorité de surveillance du marché soit l''autorité de contrôle de la
+      protection des données au titre du RGPD ou de la directive (UE) 2016/680, soit une autre autorité
+      répondant aux conditions des articles 41 à 44 de cette directive (AIA:art74(8)). Cette surveillance
+      ne doit pas porter atteinte à l''indépendance des autorités judiciaires agissant dans l''exercice
+      de leurs fonctions judiciaires (AIA:art74(8)).'
+    blind_units:
+    - AIA:annIII(6)(c)
+    - AIA:art74(8)
+    blind_expected_risk: []
+    answer_correct: false
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: La réponse de référence réduit à tort l'option de l'art. 74(8) à « l'autorité publique
+      indépendante chargée du RGPD » (RGPD:art51(1)), alors que l'art. 74(8) vise aussi l'autorité de
+      contrôle au titre de la directive (UE) 2016/680, la plus pertinente pour un usage policier, ou une
+      autre autorité désignée selon les articles 41 à 44 de cette directive ; RGPD:art51(1) est donc superflu
+      et induit cette imprécision.
 - id: g036
-  status: draft
+  status: disputed
   type: cross_act
   lang: en
   difficulty: hard
@@ -444,8 +793,39 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: The discriminatory rejections are a serious incident under the AI Act, as a malfunction
+      leading to an infringement of Union-law obligations protecting fundamental rights (AIA:art3(49)(c));
+      as provider you must report it to the market surveillance authority of the Member State where it
+      occurred (AIA:art73(1)), immediately once a causal link is established and at the latest 15 days
+      after becoming aware (AIA:art73(2)); if you are the deployer, you must immediately inform the provider
+      first, then the importer/distributor and the market surveillance authorities (AIA:art26(5)). The
+      exposure of applicants' files online is a personal data breach (RGPD:art4(12)), which the controller
+      must notify to the supervisory authority without undue delay and where feasible within 72 hours
+      unless it is unlikely to result in a risk (RGPD:art33(1)), and, given the likely high risk to applicants,
+      also communicate to the data subjects without undue delay (RGPD:art34(1)).
+    blind_units:
+    - AIA:art3(49)(c)
+    - AIA:art73(1)
+    - AIA:art73(2)
+    - AIA:art26(5)
+    - RGPD:art4(12)
+    - RGPD:art33(1)
+    - RGPD:art34(1)
+    blind_expected_risk: []
+    answer_correct: false
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: La fiche omet la communication aux candidats concernés exigée par RGPD:art34(1) (des
+      dossiers exposés en ligne présentent vraisemblablement un risque élevé) ainsi que le délai de 15
+      jours de AIA:art73(2), et elle qualifie la fuite de violation de données sans citer la définition
+      RGPD:art4(12).
 - id: g037
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -471,8 +851,33 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Côté AI Act, le manquement aux obligations du déployeur prévues à l'article 26 est passible
+      d'une amende pouvant aller jusqu'à 15 000 000 EUR ou, pour une entreprise, 3 % du chiffre d'affaires
+      annuel mondial total de l'exercice précédent, le montant le plus élevé étant retenu (AIA:art99(4),
+      AIA:art99(4)(e)). Côté RGPD, traiter des données sans base légale viole les principes de base du
+      traitement (licéité, art. 6), sanctionnés jusqu'à 20 000 000 EUR ou 4 % du chiffre d'affaires annuel
+      mondial total, le montant le plus élevé étant retenu (RGPD:art83(5), RGPD:art83(5)(a)). Les deux
+      régimes s'appliquent cumulativement, chacun avec son propre plafond.
+    blind_units:
+    - AIA:art99(4)
+    - AIA:art99(4)(e)
+    - RGPD:art83(5)
+    - RGPD:art83(5)(a)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'Les montants (15 M EUR/3 % et 20 M EUR/4 %, le plus élevé étant retenu) se trouvent
+      dans la phrase d''introduction des paragraphes AIA:art99(4) et RGPD:art83(5), absents de la fiche,
+      et non dans les points AIA:art99(4)(e) et RGPD:art83(5)(a), qui ne nomment que l''infraction : les
+      unités sont insuffisantes et les key_points chiffrés ne sont écrits dans aucune unité citée.'
 - id: g038
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -500,8 +905,42 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Côté RGPD, le client a en principe le droit de ne pas faire l''objet d''une décision
+      fondée exclusivement sur un traitement automatisé produisant des effets juridiques ou similaires
+      (RGPD:art22(1)) ; la néobanque ne peut s''en écarter que si la décision est nécessaire à la conclusion
+      du contrat de crédit (RGPD:art22(2)(a)) ou fondée sur un consentement explicite, et doit alors garantir
+      au minimum le droit d''obtenir une intervention humaine, d''exprimer son point de vue et de contester
+      la décision (RGPD:art22(3)). Côté AI Act, un système d''IA qui évalue la solvabilité ou établit
+      la note de crédit de personnes physiques est à haut risque (AIA:annIII(5)(b)) : il doit être conçu
+      pour permettre un contrôle humain effectif (AIA:art14(1)), et la néobanque, en tant que déployeur,
+      doit confier ce contrôle à des personnes physiques compétentes, formées et dotées de l''autorité
+      nécessaire (AIA:art26(2)), ce qui exclut un fonctionnement sans aucun humain capable de superviser.
+      Enfin, le client refusé a le droit d''obtenir du déployeur des explications claires et pertinentes
+      sur le rôle du système d''IA dans la décision (AIA:art86(1)).'
+    blind_units:
+    - RGPD:art22(1)
+    - RGPD:art22(2)(a)
+    - RGPD:art22(3)
+    - AIA:annIII(5)(b)
+    - AIA:art14(1)
+    - AIA:art26(2)
+    - AIA:art86(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: Le quatrième key_point nomme les exceptions (contrat, consentement explicite) qui ne
+      figurent que dans RGPD:art22(2)(a) et RGPD:art22(2)(c), non cités (art22(3) renvoie seulement aux
+      « points a) et c) »), et la fiche omet l'obligation du déployeur de confier le contrôle humain à
+      des personnes physiques (AIA:art26(2)), pourtant centrale face à un crédit accordé « sans aucun
+      analyste ».
 - id: g039
-  status: draft
+  status: cross_checked
   type: cross_act
   lang: fr
   difficulty: hard
@@ -526,8 +965,30 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: 'Non. Pour un système d''IA à haut risque, l''AI Act impose de conserver les journaux
+      générés automatiquement qui sont sous votre contrôle pendant une période adaptée à la destination
+      du système, d''au moins six mois, sauf disposition contraire du droit de l''Union ou national, en
+      particulier du droit de la protection des données (AIA:art26(6) si vous êtes déployeur ; AIA:art19(1)
+      si vous êtes fournisseur). Ces journaux contenant des données personnelles de clients, le RGPD interdit
+      de les garder plus longtemps que nécessaire au regard des finalités du traitement (limitation de
+      la conservation, RGPD:art5(1)(e)) : un archivage indéfini « au cas où » n''est pas permis ; il faut
+      fixer une durée d''au moins six mois, justifiée par la finalité, puis supprimer ou anonymiser.'
+    blind_units:
+    - AIA:art26(6)
+    - AIA:art19(1)
+    - RGPD:art5(1)(e)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g040
-  status: draft
+  status: disputed
   type: cross_act
   lang: fr
   difficulty: hard
@@ -553,3 +1014,30 @@ questions:
   notes: ''
   reviewed_at: null
   split: null
+  cross_check:
+    checked_at: '2026-12-23T14:10:42Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), à l'aveugle puis sur la fiche
+    blind_answer: Non, en principe. Un système d'IA destiné à déterminer l'admission dans un établissement
+      d'enseignement est à haut risque (AIA:annIII(3)(a)). Une décision d'admission prise exclusivement
+      par traitement automatisé est en principe exclue (RGPD:art22(1)), et même lorsqu'une exception s'applique,
+      elle ne peut pas se fonder sur des données de santé, catégorie particulière (RGPD:art9(1)), sauf
+      consentement explicite ou motif d'intérêt public important prévu par la loi, avec des mesures appropriées
+      pour protéger les droits de la personne (RGPD:art22(4)). Les informations médicales fournies pour
+      les aménagements ne peuvent donc pas servir de base à une décision entièrement automatisée sans
+      ces conditions.
+    blind_units:
+    - AIA:annIII(3)(a)
+    - RGPD:art22(1)
+    - RGPD:art22(4)
+    - RGPD:art9(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: La fiche omet RGPD:art22(1), qui pose le principe d'exclusion d'une décision fondée
+      exclusivement sur un traitement automatisé, au coeur de la question « décider seul », et le dernier
+      key_point (consentement explicite, intérêt public important) n'est écrit dans aucune unité citée
+      puisque RGPD:art22(4) renvoie seulement à l'article 9, paragraphe 2, points a) et g), sans les citer
+      (RGPD:art9(2)(a) et RGPD:art9(2)(g)).
