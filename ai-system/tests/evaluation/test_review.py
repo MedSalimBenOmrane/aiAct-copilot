@@ -216,11 +216,29 @@ class TestCrossCheckDisplay:
             answer_correct=False, units_minimal_sufficient=True, key_points_grounded=True,
             agreement=False, disagreement="Le vérificateur conclut à l'inverse.",
         )  # fmt: skip
-        q = _q("g1", status="disputed", cross_check=check)
+        q = _q("g1", status="disputed", cross_checks=(check,))
         text = render_question(q, units=UNITS, corpus_manifest=MANIFEST)
         assert "CONTRE-VÉRIFICATION" in text
         assert "Oui, c'est permis." in text
         assert "Le vérificateur conclut à l'inverse." in text
+
+    def test_review_shows_every_pass(self) -> None:
+        from dataclasses import replace
+
+        from aiact.evaluation.gold import CrossCheck
+
+        first = CrossCheck(
+            checked_at="2026-12-23T10:00:00Z", checker="sous-agent IA neuf",
+            blind_answer="Première réponse.", answer_correct=True,
+            units_minimal_sufficient=False, key_points_grounded=True,
+            agreement=False, disagreement="Unité manquante.",
+        )  # fmt: skip
+        second = replace(first, blind_answer="Seconde réponse.", units_minimal_sufficient=True,
+                         agreement=True, disagreement="")  # fmt: skip
+        q = _q("g1", status="cross_checked", cross_checks=(first, second))
+        text = render_question(q, units=UNITS, corpus_manifest=MANIFEST)
+        assert "CONTRE-VÉRIFICATION n° 1" in text and "CONTRE-VÉRIFICATION n° 2" in text
+        assert "Première réponse." in text and "Seconde réponse." in text
 
     def test_disputed_questions_are_proposed_by_default(self, tmp_path: Path) -> None:
         from aiact.evaluation.review import DEFAULT_STATUSES

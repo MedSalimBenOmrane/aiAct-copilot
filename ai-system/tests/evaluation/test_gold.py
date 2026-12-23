@@ -538,40 +538,40 @@ class TestCrossCheck:
         return validate_gold([_strict(**kw)], strict=True, known_units=self.KNOWN)
 
     def test_new_statuses_are_valid(self) -> None:
-        assert self._errors(status="cross_checked", cross_check=_check()) == []
+        assert self._errors(status="cross_checked", cross_checks=(_check(),)) == []
         disputed = _check(answer_correct=False, agreement=False, disagreement="Réponse inverse.")
-        assert self._errors(status="disputed", cross_check=disputed) == []
+        assert self._errors(status="disputed", cross_checks=(disputed,)) == []
 
     def test_cross_checked_needs_a_record(self) -> None:
         assert any("cross_check" in e for e in self._errors(status="cross_checked"))
 
     def test_cross_checked_needs_full_agreement(self) -> None:
         check = _check(units_minimal_sufficient=False, agreement=False, disagreement="x")
-        errors = self._errors(status="cross_checked", cross_check=check)
+        errors = self._errors(status="cross_checked", cross_checks=(check,))
         assert any("accord complet" in e for e in errors), errors
 
     def test_disputed_needs_a_reason(self) -> None:
         check = _check(answer_correct=False, agreement=False)
-        errors = self._errors(status="disputed", cross_check=check)
+        errors = self._errors(status="disputed", cross_checks=(check,))
         assert any("désaccord" in e for e in errors), errors
 
     def test_agreement_must_match_the_checks(self) -> None:
         check = _check(key_points_grounded=False, agreement=True)
-        errors = self._errors(status="disputed", cross_check=check, notes="")
+        errors = self._errors(status="disputed", cross_checks=(check,), notes="")
         assert any("agreement incohérent" in e for e in errors), errors
 
     def test_classification_blind_risk_must_match(self) -> None:
         check = _check(blind_expected_risk=("minimal",), agreement=True)
         errors = self._errors(
             type="classification", regime_tested="prohibited", expected_risk=("prohibited",),
-            status="cross_checked", cross_check=check,
+            status="cross_checked", cross_checks=(check,),
         )  # fmt: skip
         assert any("agreement incohérent" in e for e in errors), errors
 
     def test_classification_needs_blind_risk(self) -> None:
         errors = self._errors(
             type="classification", regime_tested="prohibited", expected_risk=("prohibited",),
-            status="cross_checked", cross_check=_check(),
+            status="cross_checked", cross_checks=(_check(),),
         )  # fmt: skip
         assert any("blind_expected_risk" in e for e in errors), errors
 
@@ -584,22 +584,22 @@ class TestCrossCheck:
             "status": "cross_checked",
             "source": "doc#3",
         }
-        errors = self._errors(**kw, cross_check=check)
+        errors = self._errors(**kw, cross_checks=(check,))
         assert any("pdf_consistent" in e for e in errors), errors
         ok = replace(check, pdf_consistent=True)
-        assert self._errors(**kw, cross_check=ok) == []  # fmt: skip
+        assert self._errors(**kw, cross_checks=(ok,)) == []  # fmt: skip
 
     def test_round_trip(self, tmp_path: Path) -> None:
-        q = _strict(status="disputed", cross_check=_check(
+        q = _strict(status="disputed", cross_checks=(_check(
             answer_correct=False, agreement=False, disagreement="Réponse inverse.",
             blind_expected_risk=("minimal",), pdf_consistent=None,
-        ))  # fmt: skip
+        ),))  # fmt: skip
         dump_gold([q], tmp_path / "g.yaml")
         assert load_gold(tmp_path / "g.yaml") == [q]
 
     def test_no_record_no_key(self, tmp_path: Path) -> None:
         dump_gold([_strict()], tmp_path / "g.yaml")
-        assert "cross_check" not in (tmp_path / "g.yaml").read_text(encoding="utf-8")
+        assert "cross_checks" not in (tmp_path / "g.yaml").read_text(encoding="utf-8")
 
     def test_cross_checked_questions_enter_the_split(self) -> None:
         qs = [_q(id=f"c{i}", question=f"c {i}", status="cross_checked") for i in range(3)]
@@ -629,10 +629,10 @@ class TestStatusCrossCheck:
     def test_counts_and_agreement_rate(self, tmp_path: Path) -> None:
         bad = _check(answer_correct=False, agreement=False, disagreement="Réponse inverse.")
         text = self._report(tmp_path, [
-            _strict(id="a", question="A ?", status="cross_checked", cross_check=_check()),
-            _strict(id="b", question="B ?", status="cross_checked", cross_check=_check()),
+            _strict(id="a", question="A ?", status="cross_checked", cross_checks=(_check(),)),
+            _strict(id="b", question="B ?", status="cross_checked", cross_checks=(_check(),)),
             # tranchée ensuite par l'utilisateur : l'accord initial reste un désaccord
-            _strict(id="c", question="C ?", status="validated", cross_check=bad),
+            _strict(id="c", question="C ?", status="validated", cross_checks=(bad,)),
             _strict(id="d", question="D ?", status="draft"),
         ])  # fmt: skip
         assert "| cross_checked | 2 |" in text
@@ -641,3 +641,76 @@ class TestStatusCrossCheck:
         assert "Taux d'accord avant toute correction : 2/3 (67 %)" in text
         assert "générées et contre-vérifiées par IA" in text
         assert "| factual | fr | 4 | 1 | 2 | 0 | 1 | 0 | -1 |" in text  # acceptées = 3
+
+
+class TestCrossCheckHistory:
+    """Plusieurs passages : le statut suit le dernier, les précédents sont conservés."""
+
+    KNOWN = frozenset({"AIA:art5(1)"})
+    FIRST = _check(units_minimal_sufficient=False, agreement=False, disagreement="Unité manquante.")
+
+    def _errors(self, **kw: object) -> list[str]:
+        return validate_gold([_strict(**kw)], strict=True, known_units=self.KNOWN)
+
+    def test_status_follows_the_last_pass(self) -> None:
+        assert self._errors(status="cross_checked", cross_checks=(self.FIRST, _check())) == []
+        errors = self._errors(status="cross_checked", cross_checks=(_check(), self.FIRST))
+        assert any("accord complet" in e for e in errors), errors
+
+    def test_every_pass_must_be_consistent(self) -> None:
+        silent = _check(answer_correct=False, agreement=False)
+        errors = self._errors(status="cross_checked", cross_checks=(silent, _check()))
+        assert any("désaccord manquant" in e for e in errors), errors
+
+    def test_last_pass_shortcut(self) -> None:
+        q = _strict(cross_checks=(self.FIRST, _check()))
+        assert q.cross_check == _check()
+        assert _strict().cross_check is None
+
+    def test_round_trip_keeps_both_passes(self, tmp_path: Path) -> None:
+        q = _strict(status="cross_checked", cross_checks=(self.FIRST, _check()))
+        dump_gold([q], tmp_path / "g.yaml")
+        assert load_gold(tmp_path / "g.yaml") == [q]
+
+    def test_legacy_single_key_is_rejected(self, tmp_path: Path) -> None:
+        (tmp_path / "g.yaml").write_text(
+            "version: 1\nquestions:\n- id: g1\n  question: Q ?\n  lang: fr\n  type: factual\n"
+            "  cross_check: {checked_at: x, checker: y, blind_answer: z}\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(GoldValidationError, match="cross_checks"):
+            load_gold(tmp_path / "g.yaml")
+
+
+class TestStatusPasses:
+    def test_rate_per_pass_and_current(self, tmp_path: Path) -> None:
+        first_bad = _check(answer_correct=False, agreement=False, disagreement="Réponse inverse.")
+        text = TestStatusCrossCheck()._report(tmp_path, [
+            _strict(id="a", question="A ?", status="cross_checked", cross_checks=(_check(),)),
+            _strict(id="b", question="B ?", status="cross_checked",
+                    cross_checks=(first_bad, _check())),
+            _strict(id="c", question="C ?", status="disputed",
+                    cross_checks=(first_bad, first_bad)),
+        ])  # fmt: skip
+        assert "Taux d'accord avant toute correction : 1/3 (33 %)" in text
+        assert "Passage 2 (questions recontrôlées après correction) : 1/2 (50 %)" in text
+        assert "Accord actuel (dernier passage de chaque question) : 2/3 (67 %)" in text
+
+
+class TestMainUtf8:
+    def test_status_survives_a_cp1252_console(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        import io
+        import sys
+
+        import aiact.evaluation.gold as gold
+
+        raw = io.BytesIO()
+        console = io.TextIOWrapper(raw, encoding="cp1252")
+        monkeypatch.setattr(sys, "stdout", console)
+        monkeypatch.setattr(gold, "load_quotas", lambda: None)
+        monkeypatch.setattr(gold, "load_unit_texts", lambda: {})
+        monkeypatch.setattr(gold, "status_report", lambda *a, **k: "écart (acceptées − quota)\n")
+        assert gold.main(["--status"]) == 0
+        sys.stdout.flush()
+        written = raw.getvalue().decode("utf-8").replace("\r\n", "\n")  # console Windows
+        assert written == "écart (acceptées − quota)\n"

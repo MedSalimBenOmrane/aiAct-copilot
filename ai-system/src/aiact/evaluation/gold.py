@@ -158,7 +158,12 @@ class GoldQuestion:
     reviewed_at: str | None = None
     regime_tested: str | None = None
     expected_risk: tuple[str, ...] = ()
-    cross_check: CrossCheck | None = None
+    cross_checks: tuple[CrossCheck, ...] = ()  # un par passage, dans l'ordre
+
+    @property
+    def cross_check(self) -> CrossCheck | None:
+        """Dernier passage de contre-vérification (celui qui fixe le statut)."""
+        return self.cross_checks[-1] if self.cross_checks else None
 
     @property
     def is_template(self) -> bool:
@@ -206,7 +211,7 @@ def _question_from_dict(raw: dict[str, Any]) -> GoldQuestion:
         reviewed_at=raw.get("reviewed_at"),
         regime_tested=raw.get("regime_tested"),
         expected_risk=tuple(raw.get("expected_risk") or ()),
-        cross_check=CrossCheck.from_dict(raw["cross_check"]) if raw.get("cross_check") else None,
+        cross_checks=tuple(CrossCheck.from_dict(c) for c in raw.get("cross_checks") or ()),
     )
 
 
@@ -219,6 +224,11 @@ def load_gold(path: Path) -> list[GoldQuestion]:
     if legacy:
         raise GoldValidationError(
             [f"{path} : champ risk_level obsolète (regime_tested + expected_risk) : {legacy}"]
+        )
+    single = [str(q.get("id")) for q in raw["questions"] if "cross_check" in q]
+    if single:
+        raise GoldValidationError(
+            [f"{path} : champ cross_check obsolète (liste cross_checks, un par passage) : {single}"]
         )
     return [_question_from_dict(q) for q in raw["questions"]]
 
@@ -239,7 +249,7 @@ _FIELD_ORDER = (
     "notes",
     "reviewed_at",
     "split",
-    "cross_check",
+    "cross_checks",
 )
 
 
@@ -249,8 +259,8 @@ def question_to_dict(q: GoldQuestion) -> dict[str, Any]:
     row["units"] = list(q.units)
     row["key_points"] = list(q.key_points)
     row["expected_risk"] = list(q.expected_risk)
-    row["cross_check"] = q.cross_check.to_dict() if q.cross_check else None
-    optional = {"regime_tested", "expected_risk", "cross_check"}  # absents si vides
+    row["cross_checks"] = [c.to_dict() for c in q.cross_checks]
+    optional = {"regime_tested", "expected_risk", "cross_checks"}  # absents si vides
     return {key: row[key] for key in _FIELD_ORDER if key not in optional or row[key]}
 
 
@@ -345,29 +355,31 @@ def validate_gold(
 
 
 def _cross_check_errors(q: GoldQuestion, where: str) -> list[str]:
-    check = q.cross_check
-    if check is None:
+    """Chaque passage reste cohérent ; le dernier est jugé contre la fiche actuelle."""
+    if not q.cross_checks:
         if q.status in ("cross_checked", "disputed"):
-            return [f"{where} status {q.status} sans cross_check"]
+            return [f"{where} status {q.status} sans cross_checks"]
         return []
     errors = []
-    criteria = [check.answer_correct, check.units_minimal_sufficient, check.key_points_grounded]
-    if check.pdf_consistent is not None:
-        criteria.append(check.pdf_consistent)
-    if q.type == "classification":
-        if not check.blind_expected_risk:
-            errors.append(f"{where} cross_check.blind_expected_risk manquant (classification)")
-        criteria.append(set(check.blind_expected_risk) == set(q.expected_risk))
-        if q.source and check.pdf_consistent is None:
-            errors.append(
-                f"{where} cross_check.pdf_consistent manquant (classification tirée d'un cas)"
-            )
-    if check.agreement != all(criteria):
-        errors.append(f"{where} cross_check.agreement incohérent avec les critères")
-    if q.status == "cross_checked" and not check.agreement:
-        errors.append(f"{where} cross_checked exige un accord complet")
-    if not check.agreement and not check.disagreement.strip():
-        errors.append(f"{where} cross_check : point de désaccord manquant")
+    last = len(q.cross_checks) - 1
+    for n, check in enumerate(q.cross_checks):
+        tag = f"{where} cross_checks[{n}]"
+        criteria = [check.answer_correct, check.units_minimal_sufficient, check.key_points_grounded]
+        if check.pdf_consistent is not None:
+            criteria.append(check.pdf_consistent)
+        if q.type == "classification":
+            if not check.blind_expected_risk:
+                errors.append(f"{tag}.blind_expected_risk manquant (classification)")
+            if n == last:  # la fiche a pu changer depuis les passages précédents
+                criteria.append(set(check.blind_expected_risk) == set(q.expected_risk))
+            if q.source and check.pdf_consistent is None:
+                errors.append(f"{tag}.pdf_consistent manquant (classification tirée d'un cas)")
+        if check.agreement != all(criteria):
+            errors.append(f"{tag}.agreement incohérent avec les critères")
+        if not check.agreement and not check.disagreement.strip():
+            errors.append(f"{tag} : point de désaccord manquant")
+    if q.status == "cross_checked" and not q.cross_checks[-1].agreement:
+        errors.append(f"{where} cross_checked exige un accord complet au dernier passage")
     return errors
 
 
@@ -681,17 +693,25 @@ def _status_summary(filled: Sequence[GoldQuestion]) -> list[str]:
     by_status = Counter(q.status for q in filled)
     lines = ["## Statuts", "", "| statut | questions |", "|---|---:|"]
     lines += [f"| {st} | {by_status[st]} |" for st in STATUSES]
-    checks = [q.cross_check for q in filled if q.cross_check is not None]
-    if checks:
-        agreed = sum(c.agreement for c in checks)
-        lines += [
-            "",
-            f"Taux d'accord avant toute correction : {agreed}/{len(checks)} "
-            f"({round(100 * agreed / len(checks))} %)",
-        ]
-    else:
-        lines += ["", "Taux d'accord avant toute correction : aucune contre-vérification."]
+    checked = [q for q in filled if q.cross_checks]
+    if not checked:
+        return [*lines, "", "Taux d'accord avant toute correction : aucune contre-vérification."]
+    first = _rate([q.cross_checks[0] for q in checked])
+    lines += ["", f"Taux d'accord avant toute correction : {first}"]
+    for n in range(1, max(len(q.cross_checks) for q in checked)):
+        rechecked = [q.cross_checks[n] for q in checked if len(q.cross_checks) > n]
+        lines.append(
+            f"Passage {n + 1} (questions recontrôlées après correction) : {_rate(rechecked)}"
+        )
+    if any(len(q.cross_checks) > 1 for q in checked):
+        current = _rate([q.cross_checks[-1] for q in checked])
+        lines.append(f"Accord actuel (dernier passage de chaque question) : {current}")
     return lines
+
+
+def _rate(checks: Sequence[CrossCheck]) -> str:
+    agreed = sum(c.agreement for c in checks)
+    return f"{agreed}/{len(checks)} ({round(100 * agreed / len(checks))} %)"
 
 
 def _classification_tables(quotas: Quotas, filled: Sequence[GoldQuestion]) -> list[str]:
@@ -731,8 +751,16 @@ def _classification_tables(quotas: Quotas, filled: Sequence[GoldQuestion]) -> li
     return lines
 
 
+def _force_utf8_stdout() -> None:
+    """Le rapport contient « − », « é »… : une console cp1252 ne sait pas les écrire."""
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if reconfigure is not None:
+        reconfigure(encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = argv if argv is not None else sys.argv[1:]
+    _force_utf8_stdout()
     if args == ["--status"]:
         report = status_report(load_quotas(), unit_texts=load_unit_texts())
         print(report, end="")

@@ -37,6 +37,7 @@ from aiact.evaluation.gold import (
     GOLD_DIR,
     STATUSES,
     UNITS_PATH,
+    CrossCheck,
     GoldQuestion,
     GoldValidationError,
     _question_from_dict,
@@ -125,21 +126,19 @@ def render_question(
     lines += ["", "RÉPONSE DE RÉFÉRENCE", q.reference_answer or "(vide)"]
     if q.notes:
         lines += ["", f"NOTES : {q.notes}"]
-    if q.cross_check:
-        lines += _render_cross_check(q)
+    for n, check in enumerate(q.cross_checks, 1):
+        lines += _render_cross_check(q, check, n)
     return "\n".join(lines) + "\n"
 
 
-def _render_cross_check(q: GoldQuestion) -> list[str]:
-    c = q.cross_check
-    assert c is not None
+def _render_cross_check(q: GoldQuestion, c: CrossCheck, n: int) -> list[str]:
 
     def mark(ok: bool | None) -> str:
         return "—" if ok is None else ("oui" if ok else "NON")
 
     lines = [
         "",
-        f"CONTRE-VÉRIFICATION ({c.checker}, {c.checked_at}) : "
+        f"CONTRE-VÉRIFICATION n° {n} ({c.checker}, {c.checked_at}) : "
         f"{'accord' if c.agreement else 'DÉSACCORD'}",
         f"  Réponse à l'aveugle : {c.blind_answer}",
         f"  Unités à l'aveugle : {', '.join(c.blind_units) or '—'}",

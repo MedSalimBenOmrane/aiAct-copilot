@@ -41,6 +41,18 @@ Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles 
   `classification` cite au moins un article ou une annexe **(contrôlé)**.
 - Chaque unité existe dans `data/processed/units.jsonl` **(contrôlé)**.
 
+Règles décidées après la première contre-vérification :
+
+- **R1. Définitions** : une définition (AIA art. 3, RGPD art. 4) n'est attendue que si la
+  question porte sur la qualification elle-même (« est-ce une donnée biométrique ? »).
+  Qualifier en passant (« en tant que déployeur ») ne l'exige pas.
+- **R2. Haut risque** : si la réponse dépend du statut « haut risque » et que la question
+  ne le donne pas, citer le point de l'annexe III (`AIA:annIII(4)(a)`).
+- **R3. Chapeau** : si le contenu utile est dans le chapeau (montant, délai, moment), citer
+  le paragraphe (`AIA:art99(4)`), pas le point qui ne fait que nommer le cas.
+- **R4. Exceptions et conditions** : une exception ou une condition qui change la réponse
+  pratique figure dans les unités **et** dans les key_points.
+
 ## Key points (`key_points`)
 
 - 3 à 5 affirmations courtes, vérifiables séparément **(contrôlé)**.
@@ -120,7 +132,7 @@ motivé** : la réponse de référence explique pourquoi le corpus ne permet pas
 - L'outil de relecture (`python -m aiact.evaluation.review <fichier>`) propose par défaut
   les questions `draft` et `disputed`, avec les deux réponses et le point de désaccord.
 
-## Contre-vérification (`cross_check`)
+## Contre-vérification (`cross_checks`)
 
 Un **sous-agent IA neuf par question**, sans le contexte de la génération :
 
@@ -134,6 +146,12 @@ Un **sous-agent IA neuf par question**, sans le contexte de la génération :
 Accord complet (tous les critères, et pour une classification `expected_risk` à
 l'aveugle = `expected_risk` de la fiche) → `cross_checked` ; sinon → `disputed`, avec le
 point de désaccord en une phrase **(contrôlé)**. Les deux réponses restent dans le
-fichier (`reference_answer` et `cross_check.blind_answer`). **On ne corrige pas une
-question pour obtenir l'accord.** `cross_check.agreement` est l'accord constaté avant
-toute correction ; `--status` en donne le taux.
+fichier (`reference_answer` et `cross_checks[].blind_answer`). **On ne corrige pas une
+question pour obtenir l'accord** : seules les décisions de l'utilisateur la modifient.
+
+`cross_checks` est une liste, un enregistrement par passage, dans l'ordre. Après une
+correction décidée par l'utilisateur, la question est recontrôlée par un **nouveau**
+sous-agent neuf, et le passage s'ajoute à la liste sans effacer les précédents. Le statut
+suit le **dernier** passage. `--status` donne le taux d'accord du premier passage (avant
+toute correction), celui de chaque passage suivant (sur les questions recontrôlées) et
+l'accord actuel.
