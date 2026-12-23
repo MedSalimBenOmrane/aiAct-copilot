@@ -9,9 +9,9 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Pour vérifier que son logiciel de présélection de CV ne défavorise personne, un éditeur veut
-    croiser les résultats avec l'origine ethnique déclarée des candidats. A-t-il le droit de manipuler
-    ces informations, et à quelles conditions ?
+  question: Pour s'assurer que son système d'IA de tri de CV ne désavantage aucun groupe, un éditeur veut
+    comparer ses résultats selon les origines que déclarent les postulants. Peut-il exploiter ces informations
+    sensibles, et sous quelles réserves ?
   units:
   - AIA:art4a(1)
   - RGPD:art9(1)
@@ -37,7 +37,7 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Un hôpital s'apprête à utiliser un outil d'IA à haut risque qui priorise les patients aux
+  question: Un hôpital s'apprête à utiliser un système d'IA à haut risque qui priorise les patients aux
     urgences. Pour son étude d'impact sur la vie privée, sur quoi peut-il s'appuyer et quand doit-il la
     mener ?
   units:
@@ -64,7 +64,7 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Une banque va noter la solvabilité de ses clients particuliers avec un modèle d'IA et a déjà
+  question: Une banque va noter la solvabilité de ses clients particuliers avec un système d'IA et a déjà
     réalisé une étude d'impact RGPD. Doit-elle produire une autre évaluation, et peut-elle réutiliser
     le travail déjà fait ?
   units:
@@ -94,8 +94,8 @@ questions:
   type: cross_act
   lang: en
   difficulty: hard
-  question: My mortgage application was turned down by a bank that relies on an AI scoring tool. What
-    can I demand from the bank about how that outcome was reached, under the AI Act and the GDPR?
+  question: My mortgage application was turned down by a bank that relies on an AI system to score applicants.
+    What can I demand from the bank about how that outcome was reached, under the AI Act and the GDPR?
   units:
   - AIA:art86(1)
   - AIA:art86(3)
@@ -125,8 +125,8 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Une chaîne de magasins équipe ses rayons de caméras qui estiment l'humeur des clients pour
-    ajuster l'ambiance musicale. Que doit-elle dire aux clients filmés ?
+  question: Une chaîne de magasins équipe ses rayons de caméras reliées à un système d'IA qui estime l'humeur
+    des clients pour ajuster l'ambiance musicale. Que doit-elle dire aux clients filmés ?
   units:
   - AIA:art50(3)
   - RGPD:art13(1)(a)
@@ -151,9 +151,9 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Un transporteur va confier l'attribution des tournées de ses chauffeurs à un logiciel classé
-    sensible qui mesure leur productivité. Qui faut-il prévenir avant le lancement, et chaque pays peut-il
-    encadrer plus strictement l'usage des informations sur le personnel ?
+  question: Un transporteur va confier l'attribution des tournées de ses chauffeurs à un système d'IA
+    classé sensible qui mesure leur productivité. Qui faut-il prévenir avant le lancement, et chaque pays
+    peut-il encadrer plus strictement l'usage des informations sur le personnel ?
   units:
   - AIA:art26(7)
   - RGPD:art88(1)
@@ -204,9 +204,9 @@ questions:
   type: cross_act
   lang: en
   difficulty: hard
-  question: A gym installs cameras that estimate members' age range from their faces to tailor screen
-    adverts, without trying to recognise who they are. Is that biometric data under the AI Act, and under
-    the GDPR?
+  question: A gym installs cameras linked to an AI system that estimates members' age range from their
+    faces to tailor screen adverts, without trying to recognise who they are. Is that biometric data under
+    the AI Act, and under the GDPR?
   units:
   - AIA:art3(34)
   - RGPD:art4(14)
@@ -232,9 +232,9 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Notre outil d'aide au recrutement attribue à chaque candidat un indice de « fiabilité » déduit
-    de son parcours, puis le recruteur décide. Peut-on soutenir qu'il ne s'agit que d'une tâche préparatoire
-    pour échapper au haut risque ?
+  question: Notre système d'IA d'aide au recrutement attribue à chaque candidat un indice de « fiabilité
+    » déduit de son parcours, puis le recruteur décide. Peut-on soutenir qu'il ne s'agit que d'une tâche
+    préparatoire pour échapper au haut risque ?
   units:
   - AIA:art6(3)
   - AIA:art3(52)
@@ -262,8 +262,8 @@ questions:
   lang: fr
   difficulty: hard
   question: Une agence publique veut entraîner, dans un dispositif d'expérimentation supervisé par l'autorité,
-    un modèle repérant tôt certaines pathologies à partir de dossiers recueillis pour rembourser des consultations.
-    Peut-elle réemployer ces dossiers pour cet usage ?
+    un système d'IA repérant tôt certaines pathologies à partir de dossiers recueillis pour rembourser
+    des consultations. Peut-elle réemployer ces dossiers pour cet usage ?
   units:
   - AIA:art59(1)
   - AIA:art2(7)
@@ -292,7 +292,7 @@ questions:
   type: cross_act
   lang: en
   difficulty: hard
-  question: Our AI product has passed its conformity assessment under the AI Act. Do we still need a legal
+  question: Our AI system has passed its conformity assessment under the AI Act. Do we still need a legal
     basis under the GDPR for the customer data it processes?
   units:
   - AIA:art2(7)
@@ -317,8 +317,8 @@ questions:
   lang: fr
   difficulty: hard
   question: Une start-up aspire des millions de photos de profils publics sur les réseaux sociaux pour
-    constituer une base permettant de retrouver n'importe qui à partir d'un selfie. Que disent l'AI Act
-    et le RGPD de ce projet ?
+    alimenter un système d'IA capable de retrouver n'importe qui à partir d'un selfie. Que disent l'AI
+    Act et le RGPD de ce projet ?
   units:
   - AIA:art5(1)(e)
   - RGPD:art9(1)
@@ -342,8 +342,9 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Un cabinet de conseil électoral propose d'analyser les photos de visages d'électeurs pour
-    en déduire leur sensibilité politique et cibler les messages. Cette offre est-elle légale ?
+  question: Un cabinet de conseil électoral propose d'analyser avec un système d'IA les photos de visages
+    d'électeurs pour en déduire leur sensibilité politique et cibler les messages. Cette offre est-elle
+    légale ?
   units:
   - AIA:art5(1)(g)
   - RGPD:art9(1)
@@ -365,8 +366,8 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Après l'enlèvement d'un enfant, la police veut activer une reconnaissance faciale en direct
-    sur les caméras d'une gare. Est-ce permis, et le RGPD encadre-t-il ce traitement ?
+  question: Après l'enlèvement d'un enfant, la police veut activer un système d'IA de reconnaissance faciale
+    en direct sur les caméras d'une gare. Est-ce permis, et le RGPD encadre-t-il ce traitement ?
   units:
   - AIA:art5(1)(h)
   - RGPD:art2(2)(d)
@@ -392,7 +393,7 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Notre start-up commercialise auprès de la police judiciaire un logiciel qui note la crédibilité
+  question: Notre start-up commercialise auprès de la police judiciaire un système d'IA qui note la crédibilité
     des éléments à charge. Qui vérifiera la conformité de ce produit une fois vendu ?
   units:
   - AIA:annIII(6)(c)
@@ -420,8 +421,8 @@ questions:
   type: cross_act
   lang: en
   difficulty: hard
-  question: A bug in our high-risk hiring tool exposed applicants' files online and caused it to reject
-    candidates on discriminatory grounds. Which reports do we owe under the AI Act and the GDPR?
+  question: A bug in our high-risk AI hiring system exposed applicants' files online and caused it to
+    reject candidates on discriminatory grounds. Which reports do we owe under the AI Act and the GDPR?
   units:
   - AIA:art3(49)(c)
   - AIA:art73(1)
@@ -448,8 +449,8 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Un déployeur néglige ses obligations d'utilisateur d'un système à haut risque et traite en
-    plus des données clients sans base légale. Quels plafonds d'amende risque-t-il de chaque côté ?
+  question: Un déployeur néglige ses obligations d'utilisateur d'un système d'IA à haut risque et traite
+    en plus des données clients sans base légale. Quels plafonds d'amende risque-t-il de chaque côté ?
   units:
   - AIA:art99(4)(e)
   - RGPD:art83(5)(a)
@@ -475,8 +476,8 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Une néobanque veut que son modèle accorde ou refuse les crédits à la consommation sans aucun
-    analyste dans la boucle. Quelles garanties les deux règlements imposent-ils ?
+  question: Une néobanque veut que son système d'IA accorde ou refuse les crédits à la consommation sans
+    aucun analyste dans la boucle. Quelles garanties les deux règlements imposent-ils ?
   units:
   - AIA:annIII(5)(b)
   - AIA:art14(4)(d)
@@ -504,7 +505,7 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Notre outil d'IA classé sensible enregistre automatiquement ses traces d'activité, où figurent
+  question: Notre système d'IA classé sensible enregistre automatiquement ses traces d'activité, où figurent
     des informations sur nos clients. Pouvons-nous les archiver indéfiniment, au cas où elles deviendraient
     utiles plus tard ?
   units:
@@ -530,9 +531,9 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Une école d'ingénieurs trie automatiquement les dossiers d'admission et voudrait tenir compte
-    des informations médicales fournies pour les aménagements d'épreuves. Peut-elle laisser l'outil décider
-    seul sur cette base ?
+  question: Une école d'ingénieurs trie les dossiers d'admission avec un système d'IA et voudrait tenir
+    compte des informations médicales fournies pour les aménagements d'épreuves. Peut-elle laisser ce
+    système décider seul sur cette base ?
   units:
   - AIA:annIII(3)(a)
   - RGPD:art9(1)

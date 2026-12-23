@@ -1,6 +1,6 @@
 """Relecture des brouillons du jeu de test (chantier B, ticket T-11).
 
-Pour chaque question au statut ``draft`` : affiche la question, le texte
+Pour chaque question au statut ``draft`` ou ``disputed`` : affiche la question, le texte
 complet de chaque unité attendue avec son lien EUR-Lex, les key_points et la
 réponse de référence, puis propose :
 
@@ -35,6 +35,7 @@ import yaml
 from aiact.domain.legal import LegalUnitId, expand_points
 from aiact.evaluation.gold import (
     GOLD_DIR,
+    STATUSES,
     UNITS_PATH,
     GoldQuestion,
     GoldValidationError,
@@ -51,6 +52,8 @@ from aiact.ingestion.report import eurlex_url
 CORPUS_MANIFEST_PATH = UNITS_PATH.parent / "corpus_manifest.json"
 PROMPT = "[v]alider  [m]odifier  [r]ejeter  [s]uivante  [q]uitter > "
 RULE = "─" * 78
+# Questions proposées par défaut : brouillons et désaccords de la contre-vérification.
+DEFAULT_STATUSES = ("draft", "disputed")
 # Identifiant de cas de cases.md : ``clé#n``, ``clé#sN`` (sections), ``clé#cN`` (relus).
 _CASE_ID_RE = re.compile(r"(?P<key>[a-z0-9]+(?:-[a-z0-9]+)*)#(?P<mode>[sc]?)\d+")
 
@@ -122,7 +125,35 @@ def render_question(
     lines += ["", "RÉPONSE DE RÉFÉRENCE", q.reference_answer or "(vide)"]
     if q.notes:
         lines += ["", f"NOTES : {q.notes}"]
+    if q.cross_check:
+        lines += _render_cross_check(q)
     return "\n".join(lines) + "\n"
+
+
+def _render_cross_check(q: GoldQuestion) -> list[str]:
+    c = q.cross_check
+    assert c is not None
+
+    def mark(ok: bool | None) -> str:
+        return "—" if ok is None else ("oui" if ok else "NON")
+
+    lines = [
+        "",
+        f"CONTRE-VÉRIFICATION ({c.checker}, {c.checked_at}) : "
+        f"{'accord' if c.agreement else 'DÉSACCORD'}",
+        f"  Réponse à l'aveugle : {c.blind_answer}",
+        f"  Unités à l'aveugle : {', '.join(c.blind_units) or '—'}",
+    ]
+    if q.type == "classification":
+        lines.append(f"  expected_risk à l'aveugle : {', '.join(c.blind_expected_risk) or '—'}")
+    lines += [
+        f"  Réponse juste : {mark(c.answer_correct)} · unités minimales et suffisantes : "
+        f"{mark(c.units_minimal_sufficient)} · key_points dans les unités : "
+        f"{mark(c.key_points_grounded)} · PDF source : {mark(c.pdf_consistent)}",
+    ]
+    if c.disagreement:
+        lines.append(f"  Désaccord : {c.disagreement}")
+    return lines
 
 
 def units_with_points(units: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -156,7 +187,7 @@ def review_file(
     edit: Callable[[str], str],
     out: TextIO,
     now: Callable[[], str],
-    statuses: Sequence[str] = ("draft",),
+    statuses: Sequence[str] = DEFAULT_STATUSES,
     guidelines: Sequence[Guideline] = (),
 ) -> dict[str, int]:
     """Relit les questions de ``path`` dont le statut est dans ``statuses``.
@@ -272,7 +303,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             edit=edit_in_editor,
             out=sys.stdout,
             now=_utc_now,
-            statuses=("draft", "validated", "rejected") if args.all else ("draft",),
+            statuses=STATUSES if args.all else DEFAULT_STATUSES,
             guidelines=load_guidelines(),
         )
     except (GoldValidationError, KeyboardInterrupt, EOFError) as exc:

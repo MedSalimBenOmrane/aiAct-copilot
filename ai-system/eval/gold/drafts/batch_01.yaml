@@ -12,10 +12,10 @@ questions:
   - prohibited
   lang: fr
   difficulty: medium
-  question: Notre commune veut attribuer à chaque habitant un indice de « fiabilité » calculé à partir
-    de retards à la médiathèque, de sacs-poubelle sortis le mauvais jour ou d'un faible engagement associatif
-    ; les moins bien classés perdraient certaines aides municipales. Avons-nous le droit de mettre cet
-    outil en place ?
+  question: Notre commune veut utiliser un système d'IA qui attribue à chaque habitant un indice de «
+    fiabilité », calculé sur l'année à partir de retards à la médiathèque, de sacs-poubelle sortis le
+    mauvais jour ou d'un faible engagement associatif ; les moins bien classés perdraient certaines aides
+    municipales. Avons-nous le droit de mettre cet outil en place ?
   units:
   - AIA:art5(1)(c)
   key_points:
@@ -42,9 +42,9 @@ questions:
   - high_risk
   lang: fr
   difficulty: hard
-  question: Une université surveille ses partiels à distance avec un logiciel qui suit le regard des candidats
-    par la webcam pour repérer les antisèches. Est-ce interdit, et que changerait l'ajout d'un module
-    qui repère le stress ou l'anxiété des étudiants ?
+  question: Une université surveille ses partiels à distance avec un système d'IA qui suit le regard des
+    candidats par la webcam pour repérer les antisèches. Est-ce interdit, et que changerait l'ajout d'un
+    module qui repère le stress ou l'anxiété des étudiants ?
   units:
   - AIA:art5(1)(f)
   - AIA:annIII(3)(d)
@@ -75,9 +75,9 @@ questions:
   - minimal
   lang: en
   difficulty: medium
-  question: We are building a tool that rates SMEs' ability to repay business loans using their balance
-    sheets and accounts only, never the founders' personal finances. Does it fall into the high-risk category
-    of the EU AI Act?
+  question: We are building an AI system that rates SMEs' ability to repay business loans using their
+    balance sheets and accounts only, never the founders' personal finances. Does it fall into the high-risk
+    category of the EU AI Act?
   units:
   - AIA:annIII(5)(b)
   - AIA:art6(2)
@@ -105,9 +105,9 @@ questions:
   - minimal
   lang: fr
   difficulty: medium
-  question: Un cabinet d'expertise comptable utilise un outil d'IA pour repérer les opérations suspectes
-    de blanchiment chez ses clients, afin de respecter ses propres obligations de vigilance. Cet outil
-    est-il un système à haut risque du domaine « répression » ?
+  question: Un cabinet d'expertise comptable utilise un système d'IA pour repérer les opérations suspectes
+    de blanchiment chez ses clients, afin de respecter ses propres obligations de vigilance. Ce système
+    est-il à haut risque au titre du domaine « répression » ?
   units:
   - AIA:annIII(6)
   - AIA:art6(2)
@@ -132,10 +132,10 @@ questions:
   type: classification
   regime_tested: gpai
   expected_risk:
-  - minimal
+  - not_gpai
   lang: fr
   difficulty: medium
-  question: Notre start-up a entraîné un modèle de dictée vocale (voix vers texte) avec environ 10^24
+  question: Notre start-up a entraîné un modèle d'IA de dictée vocale (voix vers texte) avec environ 10^24
     opérations de calcul ; il ne sait rien faire d'autre que transcrire. Sommes-nous fournisseurs d'un
     modèle d'IA à usage général ?
   units:
@@ -161,8 +161,8 @@ questions:
   - transparency
   lang: fr
   difficulty: easy
-  question: Une boutique en ligne ajoute à son site un assistant conversationnel qui répond aux réclamations
-    des clients. Que doit prévoir l'éditeur de cet assistant vis-à-vis des internautes qui discutent avec
+  question: Une boutique en ligne ajoute à son site un système d'IA conversationnel qui répond aux réclamations
+    des clients. Que doit prévoir l'éditeur de ce système vis-à-vis des internautes qui discutent avec
     lui ?
   units:
   - AIA:art50(1)
@@ -213,7 +213,7 @@ questions:
   lang: fr
   difficulty: easy
   question: Quel est le plafond de l'amende qu'encourt une grande entreprise qui déploie malgré tout un
-    outil d'IA figurant parmi les usages bannis par le règlement européen ?
+    système d'IA figurant parmi les usages bannis par le règlement européen ?
   units:
   - AIA:art99(3)
   key_points:
@@ -233,8 +233,8 @@ questions:
   type: factual
   lang: en
   difficulty: easy
-  question: Our hospital runs a high-risk AI triage tool supplied by a vendor. For how long must we keep
-    the logs the tool records automatically?
+  question: Our hospital runs a high-risk AI system for patient triage supplied by a vendor. For how long
+    must we keep the logs the system records automatically?
   units:
   - AIA:art26(6)
   key_points:
@@ -254,8 +254,9 @@ questions:
   type: factual
   lang: fr
   difficulty: easy
-  question: Nous publions un grand modèle de langage que d'autres sociétés intègrent dans leurs produits.
-    Quels documents et quelles politiques devons-nous préparer en tant qu'éditeur de ce modèle ?
+  question: Nous publions un modèle d'IA, un grand modèle de langage que d'autres sociétés intègrent dans
+    leurs produits. Quels documents et quelles politiques devons-nous préparer en tant qu'éditeur de ce
+    modèle ?
   units:
   - AIA:art53(1)
   key_points:
@@ -301,7 +302,7 @@ questions:
   type: factual
   lang: fr
   difficulty: easy
-  question: Notre PME vient d'équiper ses commerciaux d'un assistant de rédaction à base d'IA. Le règlement
+  question: Notre PME vient d'équiper ses commerciaux d'un système d'IA d'aide à la rédaction. Le règlement
     nous impose-t-il de former nos salariés, et à quel niveau ?
   units:
   - AIA:art4(1)
@@ -344,8 +345,8 @@ questions:
   type: definition
   lang: en
   difficulty: easy
-  question: I use a chatbot at home to plan my holidays, and my employer uses the same chatbot to screen
-    supplier offers. Which of us counts as a 'deployer' under the AI Act?
+  question: I use an AI system, a chatbot, at home to plan my holidays, and my employer uses the same
+    system to screen supplier offers. Which of us counts as a 'deployer' under the AI Act?
   units:
   - AIA:art3(4)
   key_points:
@@ -366,8 +367,8 @@ questions:
   type: definition
   lang: fr
   difficulty: easy
-  question: Une agence fabrique avec une IA une fausse vidéo où un ministre semble annoncer une mesure
-    qu'il n'a jamais prise. Quel nom le règlement européen donne-t-il à ce type de contenu ?
+  question: Une agence fabrique avec un système d'IA une fausse vidéo où un ministre semble annoncer une
+    mesure qu'il n'a jamais prise. Quel nom le règlement européen donne-t-il à ce type de contenu ?
   units:
   - AIA:art3(60)
   key_points:
@@ -387,7 +388,7 @@ questions:
   type: multi_article
   lang: fr
   difficulty: medium
-  question: Notre logiciel de recrutement se contente de reformater les CV reçus dans un modèle commun
+  question: Notre système d'IA de recrutement se contente de reformater les CV reçus dans un modèle commun
     avant que le recruteur ne les lise. Peut-il échapper à la catégorie « haut risque », et dans quel
     cas cela deviendrait-il impossible ?
   units:
@@ -415,8 +416,8 @@ questions:
   type: multi_article
   lang: fr
   difficulty: medium
-  question: Nous allons commercialiser un outil qui note les copies d'examen dans les lycées. Avant la
-    sortie, devons-nous le déclarer quelque part, et pourquoi ?
+  question: Nous allons commercialiser un système d'IA qui note les copies d'examen dans les lycées. Avant
+    la sortie, devons-nous le déclarer quelque part, et pourquoi ?
   units:
   - AIA:annIII(3)(b)
   - AIA:art6(2)
@@ -464,7 +465,7 @@ questions:
   type: multi_article
   lang: fr
   difficulty: medium
-  question: Notre laboratoire a dépensé plus de 10^25 FLOP pour entraîner son nouveau modèle généraliste.
+  question: Notre laboratoire a dépensé plus de 10^25 FLOP pour entraîner son nouveau modèle d'IA généraliste.
     Qu'est-ce que ce seuil change pour nous, au-delà des obligations habituelles des éditeurs de tels
     modèles ?
   units:

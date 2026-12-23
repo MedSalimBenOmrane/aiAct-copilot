@@ -12,15 +12,18 @@ Format YAML :
         key_points: ["..."]          # 3 à 5 affirmations vérifiables
         reference_answer: "..."      # 2 à 4 phrases, avec citations
         difficulty: easy             # easy | medium | hard
-        status: draft                # draft | validated | rejected
+        status: draft                # voir STATUSES
         notes: ""                    # remarques de relecture
         reviewed_at: null            # date de la dernière décision de relecture
         split: dev                   # dev | test (figé une fois pour toutes)
         source: "Lignes directrices de la Commission, p. 12"   # facultatif
 
 Une question hors corpus (`out_of_corpus`) n'a pas d'unité : elle ne compte
-que dans les métriques de refus. Seules les questions `validated` entrent dans
-la séparation dev/test et dans les phases d'évaluation. Une question dont le
+que dans les métriques de refus. Seules les questions acceptées entrent dans
+la séparation dev/test et dans les phases d'évaluation : ``cross_checked``
+(accord complet d'une contre-vérification indépendante par un sous-agent IA)
+ou ``validated`` (décision de l'utilisateur, jamais attribuée automatiquement).
+``disputed`` (désaccord) reste exclu tant que l'utilisateur n'a pas tranché. Une question dont le
 texte est vide est un modèle à remplir : elle est ignorée.
 
 Règles d'annotation (``strict=True``, cf. ``eval/gold/ANNOTATION_GUIDE.md``) :
@@ -58,7 +61,10 @@ QUESTION_TYPES = frozenset(
 )
 LANGS = frozenset({"fr", "en"})
 SPLITS = frozenset({"dev", "test"})
-STATUSES = ("draft", "validated", "rejected")
+STATUSES = ("draft", "cross_checked", "disputed", "validated", "rejected")
+# Acceptées dans le jeu de test et la séparation dev/test. ``validated`` est
+# réservé à une décision de l'utilisateur (outil de relecture).
+ACCEPTED_STATUSES = frozenset({"cross_checked", "validated"})
 DIFFICULTIES = frozenset({"easy", "medium", "hard"})
 KEY_POINTS_RANGE = (3, 5)
 # Question de classification : deux champs distincts.
@@ -75,8 +81,16 @@ REGIMES_TESTED = (
     "gpai",
     "minimal",
 )
-EXPECTED_RISKS = ("prohibited", "high_risk", "transparency", "gpai", "minimal", "not_ai_system")
-_EXCLUSIVE_RISKS = ("minimal", "not_ai_system")  # ne se cumulent avec rien
+EXPECTED_RISKS = (
+    "prohibited",
+    "high_risk",
+    "transparency",
+    "gpai",
+    "minimal",
+    "not_ai_system",
+    "not_gpai",  # seulement si regime_tested = gpai
+)
+_EXCLUSIVE_RISKS = ("minimal", "not_ai_system", "not_gpai")  # ne se cumulent avec rien
 # Citation d'un point par le paragraphe : « AIA:art5(1), point f) ».
 _POINT_CITATION_RE = re.compile(
     r"(?P<unit>(?:AIA|RGPD):(?:art|ann)[0-9IVXLC]+[a-z]?\([0-9A-Za-z.]+\))\)?,\s+points?\s+"
@@ -89,6 +103,42 @@ NO_RECITAL_ALONE = frozenset({"factual", "classification"})
 GOLD_DIR = AI_SYSTEM_ROOT / "eval" / "gold"
 QUOTAS_PATH = GOLD_DIR / "quotas.yaml"
 UNITS_PATH = AI_SYSTEM_ROOT / "data" / "processed" / "units.jsonl"
+
+
+@dataclass(frozen=True)
+class CrossCheck:
+    """Contre-vérification indépendante d'une question par un sous-agent IA neuf.
+
+    Phase à l'aveugle (question et units.jsonl seulement) : ``blind_*``. Phase de
+    vérification (fiche visible) : les trois critères et, pour une classification
+    tirée d'un cas, la comparaison avec la page du PDF. ``agreement`` est l'accord
+    constaté avant toute correction : il ne change plus ensuite.
+    """
+
+    checked_at: str
+    checker: str
+    blind_answer: str
+    blind_units: tuple[str, ...] = ()
+    blind_expected_risk: tuple[str, ...] = ()
+    answer_correct: bool = False
+    units_minimal_sufficient: bool = False
+    key_points_grounded: bool = False
+    pdf_consistent: bool | None = None  # None : pas de cas source à comparer
+    agreement: bool = False
+    disagreement: str = ""  # une phrase, vide si accord
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> "CrossCheck":
+        fields = dict(raw)
+        for key in ("blind_units", "blind_expected_risk"):
+            fields[key] = tuple(fields.get(key) or ())
+        return cls(**fields)
+
+    def to_dict(self) -> dict[str, Any]:
+        row = asdict(self)
+        row["blind_units"] = list(self.blind_units)
+        row["blind_expected_risk"] = list(self.blind_expected_risk)
+        return row
 
 
 @dataclass(frozen=True)
@@ -108,6 +158,7 @@ class GoldQuestion:
     reviewed_at: str | None = None
     regime_tested: str | None = None
     expected_risk: tuple[str, ...] = ()
+    cross_check: CrossCheck | None = None
 
     @property
     def is_template(self) -> bool:
@@ -117,6 +168,11 @@ class GoldQuestion:
     @property
     def validated(self) -> bool:
         return self.status == "validated"
+
+    @property
+    def accepted(self) -> bool:
+        """Entre dans le jeu de test : contre-vérifiée sans désaccord ou validée."""
+        return self.status in ACCEPTED_STATUSES
 
     @property
     def in_corpus(self) -> bool:
@@ -150,6 +206,7 @@ def _question_from_dict(raw: dict[str, Any]) -> GoldQuestion:
         reviewed_at=raw.get("reviewed_at"),
         regime_tested=raw.get("regime_tested"),
         expected_risk=tuple(raw.get("expected_risk") or ()),
+        cross_check=CrossCheck.from_dict(raw["cross_check"]) if raw.get("cross_check") else None,
     )
 
 
@@ -182,6 +239,7 @@ _FIELD_ORDER = (
     "notes",
     "reviewed_at",
     "split",
+    "cross_check",
 )
 
 
@@ -191,7 +249,8 @@ def question_to_dict(q: GoldQuestion) -> dict[str, Any]:
     row["units"] = list(q.units)
     row["key_points"] = list(q.key_points)
     row["expected_risk"] = list(q.expected_risk)
-    optional = {"regime_tested", "expected_risk"}  # classification seulement
+    row["cross_check"] = q.cross_check.to_dict() if q.cross_check else None
+    optional = {"regime_tested", "expected_risk", "cross_check"}  # absents si vides
     return {key: row[key] for key in _FIELD_ORDER if key not in optional or row[key]}
 
 
@@ -249,10 +308,11 @@ def validate_gold(
             errors.append(f"{where} type {q.type!r} hors de {sorted(QUESTION_TYPES)}")
         if q.split is not None and q.split not in SPLITS:
             errors.append(f"{where} split {q.split!r} hors de {sorted(SPLITS)}")
-        if require_split and q.validated and q.split is None:
+        if require_split and q.accepted and q.split is None:
             errors.append(f"{where} split manquant")
         if q.status not in STATUSES:
             errors.append(f"{where} status {q.status!r} hors de {list(STATUSES)}")
+        errors.extend(_cross_check_errors(q, where))
         if q.difficulty is not None and q.difficulty not in DIFFICULTIES:
             errors.append(f"{where} difficulty {q.difficulty!r} hors de {sorted(DIFFICULTIES)}")
         for unit in q.units:
@@ -284,6 +344,33 @@ def validate_gold(
     return errors
 
 
+def _cross_check_errors(q: GoldQuestion, where: str) -> list[str]:
+    check = q.cross_check
+    if check is None:
+        if q.status in ("cross_checked", "disputed"):
+            return [f"{where} status {q.status} sans cross_check"]
+        return []
+    errors = []
+    criteria = [check.answer_correct, check.units_minimal_sufficient, check.key_points_grounded]
+    if check.pdf_consistent is not None:
+        criteria.append(check.pdf_consistent)
+    if q.type == "classification":
+        if not check.blind_expected_risk:
+            errors.append(f"{where} cross_check.blind_expected_risk manquant (classification)")
+        criteria.append(set(check.blind_expected_risk) == set(q.expected_risk))
+        if q.source and check.pdf_consistent is None:
+            errors.append(
+                f"{where} cross_check.pdf_consistent manquant (classification tirée d'un cas)"
+            )
+    if check.agreement != all(criteria):
+        errors.append(f"{where} cross_check.agreement incohérent avec les critères")
+    if q.status == "cross_checked" and not check.agreement:
+        errors.append(f"{where} cross_checked exige un accord complet")
+    if not check.agreement and not check.disagreement.strip():
+        errors.append(f"{where} cross_check : point de désaccord manquant")
+    return errors
+
+
 def _classification_errors(q: GoldQuestion, where: str) -> list[str]:
     if q.type != "classification":
         return [
@@ -308,6 +395,8 @@ def _classification_errors(q: GoldQuestion, where: str) -> list[str]:
     )
     if len(set(q.expected_risk)) != len(q.expected_risk):
         errors.append(f"{where} expected_risk contient une valeur en double")
+    if "not_gpai" in q.expected_risk and q.regime_tested != "gpai":
+        errors.append(f"{where} expected_risk : not_gpai réservé à regime_tested gpai")
     for alone in _EXCLUSIVE_RISKS:
         if alone in q.expected_risk and len(q.expected_risk) > 1:
             errors.append(f"{where} expected_risk : {alone} exclut toute autre valeur")
@@ -352,7 +441,7 @@ def _ok(unit: str) -> bool:
 
 def check_gold(questions: Sequence[GoldQuestion], *, require_split: bool = False) -> None:
     """Lève `GoldValidationError` si le jeu est invalide (questions validées seulement)."""
-    errors = validate_gold([q for q in questions if q.validated], require_split=require_split)
+    errors = validate_gold([q for q in questions if q.accepted], require_split=require_split)
     if errors:
         raise GoldValidationError(errors)
 
@@ -368,12 +457,13 @@ def assign_split(
 ) -> list[GoldQuestion]:
     """Attribue dev/test, stratifié par (type, langue), de façon déterministe.
 
-    Seules les questions ``validated`` sont séparées ; les autres gardent
+    Seules les questions acceptées (``cross_checked``, ``validated``) sont séparées ;
+    les autres gardent
     ``split = None``. Refuse de re-séparer un jeu déjà séparé : le split est
     figé une fois pour toutes.
     """
     original = list(questions)
-    questions = [q for q in original if q.validated]
+    questions = [q for q in original if q.accepted]
     if any(q.split is not None for q in questions):
         raise ValueError("split déjà attribué : il est figé et ne se recalcule pas")
     if not 0 < test_fraction < 1:
@@ -407,14 +497,14 @@ def assign_split(
         q.id: GoldQuestion(**{**asdict(q), "split": "test" if q.id in test_ids else "dev"})
         for q in questions
     }
-    return [decided.get(q.id, q) if q.validated else q for q in original]
+    return [decided.get(q.id, q) if q.accepted else q for q in original]
 
 
 def select_split(questions: Sequence[GoldQuestion], split: str) -> list[GoldQuestion]:
-    """Questions validées du split demandé (les brouillons n'entrent jamais)."""
+    """Questions acceptées du split demandé (brouillons et désaccords n'entrent jamais)."""
     if split not in SPLITS:
         raise ValueError(f"split inconnu : {split!r}")
-    return [q for q in questions if q.validated and q.split == split]
+    return [q for q in questions if q.accepted and q.split == split]
 
 
 # ------------------------------------------------------------- contrôle de recopie
@@ -529,25 +619,31 @@ def status_report(quotas: Quotas, *, root: Path = GOLD_DIR, unit_texts: Mapping[
     lines = [
         "# Bilan du jeu de test",
         "",
+        "Questions générées et contre-vérifiées par IA (un sous-agent neuf par question,",
+        "à l'aveugle puis sur la fiche) ; `validated` est réservé aux décisions de l'utilisateur.",
+        "",
         f"Fichiers : {', '.join(p.relative_to(root).as_posix() for p in gold_files(quotas, root))}",
         f"Questions : {len(filled)} (objectif {quotas.total}) ; Modèles vides : {templates}",
         "",
-        "| type | langue | quota | brouillons | validées | rejetées | écart (validées − quota) |",
-        "|---|---|---:|---:|---:|---:|---:|",
     ]
-    totals = Counter()
+    lines += _status_summary([q for _, q in filled])
+    status_cols = " | ".join(STATUSES)
+    lines += [
+        "",
+        f"| type | langue | quota | {status_cols} | écart (acceptées − quota) |",
+        "|---|---|---:|" + "---:|" * (len(STATUSES) + 1),
+    ]
+    totals: Counter[str] = Counter()
     for t in types:
         for lang in sorted(LANGS, key=lambda x: x != "fr"):
             quota = quotas.quotas.get(t, {}).get(lang, 0)
-            row = [counts[(t, lang, st)] for st in STATUSES]
-            gap = row[1] - quota
-            totals.update(
-                {"quota": quota, "draft": row[0], "validated": row[1], "rejected": row[2]}
-            )
-            lines.append(f"| {t} | {lang} | {quota} | {row[0]} | {row[1]} | {row[2]} | {gap} |")
+            row = {st: counts[(t, lang, st)] for st in STATUSES}
+            totals.update({"quota": quota, **row})
+            lines.append(f"| {t} | {lang} | {quota} | {_cells(row)} | {_accepted(row) - quota} |")
+    total_row = {st: totals[st] for st in STATUSES}
     lines.append(
-        f"| **total** | | {totals['quota']} | {totals['draft']} | {totals['validated']} | "
-        f"{totals['rejected']} | {totals['validated'] - totals['quota']} |"
+        f"| **total** | | {totals['quota']} | {_cells(total_row)} | "
+        f"{_accepted(total_row) - totals['quota']} |"
     )
 
     if quotas.regime_tested:
@@ -572,6 +668,32 @@ def status_report(quotas: Quotas, *, root: Path = GOLD_DIR, unit_texts: Mapping[
     return "\n".join(lines) + "\n"
 
 
+def _cells(row: Mapping[str, int]) -> str:
+    return " | ".join(str(row[st]) for st in STATUSES)
+
+
+def _accepted(row: Mapping[str, int]) -> int:
+    return sum(row[st] for st in ACCEPTED_STATUSES)
+
+
+def _status_summary(filled: Sequence[GoldQuestion]) -> list[str]:
+    """Nombre de questions par statut et taux d'accord de la contre-vérification."""
+    by_status = Counter(q.status for q in filled)
+    lines = ["## Statuts", "", "| statut | questions |", "|---|---:|"]
+    lines += [f"| {st} | {by_status[st]} |" for st in STATUSES]
+    checks = [q.cross_check for q in filled if q.cross_check is not None]
+    if checks:
+        agreed = sum(c.agreement for c in checks)
+        lines += [
+            "",
+            f"Taux d'accord avant toute correction : {agreed}/{len(checks)} "
+            f"({round(100 * agreed / len(checks))} %)",
+        ]
+    else:
+        lines += ["", "Taux d'accord avant toute correction : aucune contre-vérification."]
+    return lines
+
+
 def _classification_tables(quotas: Quotas, filled: Sequence[GoldQuestion]) -> list[str]:
     """Tableaux de --status : régime testé (avec quotas) et réponse attendue."""
     cls = [q for q in filled if q.type == "classification"]
@@ -580,17 +702,16 @@ def _classification_tables(quotas: Quotas, filled: Sequence[GoldQuestion]) -> li
         "",
         "## Classification par régime testé",
         "",
-        "| regime_tested | quota | brouillons | validées | rejetées | écart |",
-        "|---|---:|---:|---:|---:|---:|",
+        f"| regime_tested | quota | {' | '.join(STATUSES)} | écart (acceptées − quota) |",
+        "|---|---:|" + "---:|" * (len(STATUSES) + 1),
     ]
     regimes: list[str | None] = [*quotas.regime_tested]
     regimes += sorted({r for r, _ in regime if r not in quotas.regime_tested}, key=str)
     for name in regimes:
         quota = quotas.regime_tested.get(name, 0) if name else 0
-        row = [regime[(name, st)] for st in STATUSES]
+        row = {st: regime[(name, st)] for st in STATUSES}
         lines.append(
-            f"| {name or '(manquant)'} | {quota} | {row[0]} | {row[1]} | {row[2]} "
-            f"| {row[1] - quota} |"
+            f"| {name or '(manquant)'} | {quota} | {_cells(row)} | {_accepted(row) - quota} |"
         )
     expected = Counter((r, q.status) for q in cls for r in q.expected_risk or (None,))
     lines += [
@@ -599,14 +720,14 @@ def _classification_tables(quotas: Quotas, filled: Sequence[GoldQuestion]) -> li
         "",
         "Une question à régimes cumulés compte dans chacune de ses valeurs.",
         "",
-        "| expected_risk | brouillons | validées | rejetées |",
-        "|---|---:|---:|---:|",
+        f"| expected_risk | {' | '.join(STATUSES)} |",
+        "|---|" + "---:|" * len(STATUSES),
     ]
     values: list[str | None] = [*EXPECTED_RISKS]
     values += sorted({r for r, _ in expected if r not in EXPECTED_RISKS}, key=str)
     for name in values:
-        row = [expected[(name, st)] for st in STATUSES]
-        lines.append(f"| {name or '(manquant)'} | {row[0]} | {row[1]} | {row[2]} |")
+        row = {st: expected[(name, st)] for st in STATUSES}
+        lines.append(f"| {name or '(manquant)'} | {_cells(row)} |")
     return lines
 
 

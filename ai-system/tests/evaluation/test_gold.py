@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from aiact.evaluation.gold import (
+    CrossCheck,
     GoldQuestion,
     GoldValidationError,
     assign_split,
@@ -285,8 +286,9 @@ class TestStatusReport:
         quotas = load_quotas(quotas_file)
         text = status_report(quotas, root=tmp_path, unit_texts={"AIA:art5(1)": "x"})
         assert "factual" in text and "definition" in text
-        assert "| factual | fr | 2 | 1 | 0 | 0 | -2 |" in text  # quota, brouillons, validées…
-        assert "| definition | en | 1 | 0 | 1 | 0 | 0 |" in text
+        # quota, draft, cross_checked, disputed, validated, rejected, écart
+        assert "| factual | fr | 2 | 1 | 0 | 0 | 0 | 0 | -2 |" in text
+        assert "| definition | en | 1 | 0 | 0 | 0 | 1 | 0 | 0 |" in text
         assert "Modèles vides : 1" in text
 
     def test_project_quotas(self) -> None:
@@ -474,13 +476,13 @@ class TestStatusRiskAndLanguage:
             ],
         )  # fmt: skip
         assert "## Classification par régime testé" in text
-        assert "| prohibited | 1 | 2 | 0 | 0 | -1 |" in text
-        assert "| gpai | 1 | 0 | 0 | 0 | -1 |" in text
+        assert "| prohibited | 1 | 2 | 0 | 0 | 0 | 0 | -1 |" in text
+        assert "| gpai | 1 | 0 | 0 | 0 | 0 | 0 | -1 |" in text
         assert "## Réponse attendue (expected_risk)" in text
-        assert "| high_risk | 1 | 0 | 0 |" in text
-        assert "| transparency | 1 | 0 | 0 |" in text
-        assert "| minimal | 1 | 0 | 0 |" in text
-        assert "| not_ai_system | 0 | 0 | 0 |" in text
+        assert "| high_risk | 1 | 0 | 0 | 0 | 0 |" in text
+        assert "| transparency | 1 | 0 | 0 | 0 | 0 |" in text
+        assert "| minimal | 1 | 0 | 0 | 0 | 0 |" in text
+        assert "| not_ai_system | 0 | 0 | 0 | 0 | 0 |" in text
 
     def test_english_questions_are_not_copy_checked(self, tmp_path: Path) -> None:
         text = self._report(
@@ -494,3 +496,148 @@ class TestStatusRiskAndLanguage:
         )  # fmt: skip
         assert "[f1] 1.00" in text and "[e1]" not in text
         assert "relecture manuelle" in text
+
+
+class TestNotGpai:
+    def _errors(self, **kw: object) -> list[str]:
+        base: dict[str, object] = {"type": "classification", "regime_tested": "gpai"}
+        base.update(kw)
+        return validate_gold([_strict(**base)], strict=True, known_units=frozenset({"AIA:art5(1)"}))
+
+    def test_allowed_for_gpai_regime(self) -> None:
+        assert self._errors(expected_risk=("not_gpai",)) == []
+
+    def test_alone(self) -> None:
+        errors = self._errors(expected_risk=("not_gpai", "minimal"))
+        assert any("not_gpai exclut" in e for e in errors), errors
+
+    def test_only_with_gpai_regime(self) -> None:
+        errors = self._errors(regime_tested="transparency", expected_risk=("not_gpai",))
+        assert any("not_gpai réservé" in e for e in errors), errors
+
+
+def _check(**kw: object) -> CrossCheck:
+    base: dict[str, object] = {
+        "checked_at": "2026-12-23T10:00:00Z",
+        "checker": "sous-agent IA neuf",
+        "blind_answer": "Non, interdit (AIA:art5(1)).",
+        "blind_units": ("AIA:art5(1)",),
+        "answer_correct": True,
+        "units_minimal_sufficient": True,
+        "key_points_grounded": True,
+        "agreement": True,
+    }
+    base.update(kw)
+    return CrossCheck(**base)  # type: ignore[arg-type]
+
+
+class TestCrossCheck:
+    KNOWN = frozenset({"AIA:art5(1)"})
+
+    def _errors(self, **kw: object) -> list[str]:
+        return validate_gold([_strict(**kw)], strict=True, known_units=self.KNOWN)
+
+    def test_new_statuses_are_valid(self) -> None:
+        assert self._errors(status="cross_checked", cross_check=_check()) == []
+        disputed = _check(answer_correct=False, agreement=False, disagreement="Réponse inverse.")
+        assert self._errors(status="disputed", cross_check=disputed) == []
+
+    def test_cross_checked_needs_a_record(self) -> None:
+        assert any("cross_check" in e for e in self._errors(status="cross_checked"))
+
+    def test_cross_checked_needs_full_agreement(self) -> None:
+        check = _check(units_minimal_sufficient=False, agreement=False, disagreement="x")
+        errors = self._errors(status="cross_checked", cross_check=check)
+        assert any("accord complet" in e for e in errors), errors
+
+    def test_disputed_needs_a_reason(self) -> None:
+        check = _check(answer_correct=False, agreement=False)
+        errors = self._errors(status="disputed", cross_check=check)
+        assert any("désaccord" in e for e in errors), errors
+
+    def test_agreement_must_match_the_checks(self) -> None:
+        check = _check(key_points_grounded=False, agreement=True)
+        errors = self._errors(status="disputed", cross_check=check, notes="")
+        assert any("agreement incohérent" in e for e in errors), errors
+
+    def test_classification_blind_risk_must_match(self) -> None:
+        check = _check(blind_expected_risk=("minimal",), agreement=True)
+        errors = self._errors(
+            type="classification", regime_tested="prohibited", expected_risk=("prohibited",),
+            status="cross_checked", cross_check=check,
+        )  # fmt: skip
+        assert any("agreement incohérent" in e for e in errors), errors
+
+    def test_classification_needs_blind_risk(self) -> None:
+        errors = self._errors(
+            type="classification", regime_tested="prohibited", expected_risk=("prohibited",),
+            status="cross_checked", cross_check=_check(),
+        )  # fmt: skip
+        assert any("blind_expected_risk" in e for e in errors), errors
+
+    def test_classification_from_a_case_needs_pdf_check(self) -> None:
+        check = _check(blind_expected_risk=("prohibited",))
+        kw = {
+            "type": "classification",
+            "regime_tested": "prohibited",
+            "expected_risk": ("prohibited",),
+            "status": "cross_checked",
+            "source": "doc#3",
+        }
+        errors = self._errors(**kw, cross_check=check)
+        assert any("pdf_consistent" in e for e in errors), errors
+        ok = replace(check, pdf_consistent=True)
+        assert self._errors(**kw, cross_check=ok) == []  # fmt: skip
+
+    def test_round_trip(self, tmp_path: Path) -> None:
+        q = _strict(status="disputed", cross_check=_check(
+            answer_correct=False, agreement=False, disagreement="Réponse inverse.",
+            blind_expected_risk=("minimal",), pdf_consistent=None,
+        ))  # fmt: skip
+        dump_gold([q], tmp_path / "g.yaml")
+        assert load_gold(tmp_path / "g.yaml") == [q]
+
+    def test_no_record_no_key(self, tmp_path: Path) -> None:
+        dump_gold([_strict()], tmp_path / "g.yaml")
+        assert "cross_check" not in (tmp_path / "g.yaml").read_text(encoding="utf-8")
+
+    def test_cross_checked_questions_enter_the_split(self) -> None:
+        qs = [_q(id=f"c{i}", question=f"c {i}", status="cross_checked") for i in range(3)]
+        qs += [_q(id="v1", question="v", status="validated")]
+        qs += [_q(id="p1", question="p", status="disputed")]
+        split = {q.id: q.split for q in assign_split(qs, test_fraction=0.25, seed=0)}
+        assert split["p1"] is None
+        assert all(split[k] is not None for k in ("c0", "c1", "c2", "v1"))
+        tagged = [replace(q, split="test") for q in qs]
+        assert {q.id for q in select_split(tagged, "test")} == {"c0", "c1", "c2", "v1"}
+
+
+class TestStatusCrossCheck:
+    def _report(self, tmp_path: Path, questions: list[GoldQuestion]) -> str:
+        from aiact.evaluation.gold import load_quotas, status_report
+
+        (tmp_path / "drafts").mkdir()
+        dump_gold(questions, tmp_path / "drafts" / "b.yaml")
+        (tmp_path / "quotas.yaml").write_text(
+            "total: 4\nfiles: [drafts/*.yaml]\ncopy_threshold: 0.35\n"
+            "quotas:\n  factual: {fr: 4, en: 0}\n",
+            encoding="utf-8",
+        )
+        return status_report(load_quotas(tmp_path / "quotas.yaml"), root=tmp_path,
+                             unit_texts={"AIA:art5(1)": "x"})  # fmt: skip
+
+    def test_counts_and_agreement_rate(self, tmp_path: Path) -> None:
+        bad = _check(answer_correct=False, agreement=False, disagreement="Réponse inverse.")
+        text = self._report(tmp_path, [
+            _strict(id="a", question="A ?", status="cross_checked", cross_check=_check()),
+            _strict(id="b", question="B ?", status="cross_checked", cross_check=_check()),
+            # tranchée ensuite par l'utilisateur : l'accord initial reste un désaccord
+            _strict(id="c", question="C ?", status="validated", cross_check=bad),
+            _strict(id="d", question="D ?", status="draft"),
+        ])  # fmt: skip
+        assert "| cross_checked | 2 |" in text
+        assert "| validated | 1 |" in text
+        assert "| draft | 1 |" in text
+        assert "Taux d'accord avant toute correction : 2/3 (67 %)" in text
+        assert "générées et contre-vérifiées par IA" in text
+        assert "| factual | fr | 4 | 1 | 2 | 0 | 1 | 0 | -1 |" in text  # acceptées = 3

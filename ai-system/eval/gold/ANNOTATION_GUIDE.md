@@ -3,6 +3,10 @@
 Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles marquées
 **(contrôlé)** sont vérifiées par `python -m aiact.evaluation.gold --status`.
 
+> **Les questions sont générées par IA et contre-vérifiées par IA** (un sous-agent neuf
+> par question, voir « Contre-vérification »). L'utilisateur ne relit que les désaccords
+> (`disputed`) ; `validated` est réservé à ses décisions.
+
 ## Une question
 
 - **Situation réelle** : une entreprise, un produit, un cas concret (« Une PME vend un
@@ -12,6 +16,11 @@ Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles 
   **(contrôlé, questions FR seulement)**.
 - **Questions EN : pas de contrôle automatique de la recopie** (le texte des unités est
   en français, la mesure ne veut rien dire). Le relecteur vérifie la recopie à la main.
+- **Système ou modèle d'IA explicite** : une question qui porte sur l'AI Act dit en toutes
+  lettres qu'il s'agit d'un « système d'IA » ou d'un « modèle d'IA » (EN : *AI system*,
+  *AI model*) ; « outil », « logiciel » ou « assistant » seuls ne suffisent pas. Exception :
+  quand c'est justement ce qu'on demande (« ce logiciel est-il un système d'IA ? »).
+  Les questions purement RGPD ne sont pas concernées.
 - Langue : environ 80 % en français, 20 % en anglais dans chaque type (`quotas.yaml`).
 
 ## Unités attendues (`units`)
@@ -75,9 +84,10 @@ ce type et refusés pour les autres :
 | `minimal` | risque minimal, sans obligation propre ni cas limite | 1 |
 
 - `expected_risk` : **la bonne réponse**, une liste parmi `prohibited`, `high_risk`,
-  `transparency`, `gpai`, `minimal`, `not_ai_system`. Plusieurs valeurs quand les régimes
-  se cumulent (ex. `[high_risk, transparency]`) ; `minimal` et `not_ai_system` s'emploient
-  seules ; pas de doublon. Sans quota : `--status` en donne seulement la répartition.
+  `transparency`, `gpai`, `minimal`, `not_ai_system`, `not_gpai`. Plusieurs valeurs quand
+  les régimes se cumulent (ex. `[high_risk, transparency]`) ; `minimal`, `not_ai_system`
+  et `not_gpai` s'emploient seules ; pas de doublon. `not_gpai` (« ce modèle n'est pas un
+  modèle d'IA à usage général ») n'est permis que si `regime_tested: gpai`. Sans quota : `--status` en donne seulement la répartition.
 - **Question à variante** (ex. « et si on ajoutait un module de détection du stress ? ») :
   `expected_risk` porte sur le **cas de base** ; la variante et sa conséquence vont dans
   les `key_points`.
@@ -97,7 +107,33 @@ motivé** : la réponse de référence explique pourquoi le corpus ne permet pas
   automatiquement (`clé#sN`, blocs « Practical examples » de l'annexe III : vérifier le
   passage dans le PDF) ou un **projet** de lignes directrices (art. 6, `status: draft`
   dans `config/guidelines.yaml`) : la réponse doit alors reposer sur le règlement.
-- `status` : `draft` à l'écriture ; `validated` ou `rejected` après relecture
-  (`python -m aiact.evaluation.review <fichier>`), avec `notes` et `reviewed_at`.
-- Seules les questions `validated` entrent dans le jeu de test et dans la séparation
-  dev 80 / test 40.
+- `status` **(contrôlé)** :
+
+| Statut | Sens | Dans le jeu de test et la séparation 80/40 |
+| --- | --- | --- |
+| `draft` | écrite, pas encore contre-vérifiée | non |
+| `cross_checked` | contre-vérification en accord complet | **oui** |
+| `disputed` | au moins un désaccord ; en attente de la décision de l'utilisateur | non |
+| `validated` | **décision de l'utilisateur** (outil de relecture) ; jamais attribué automatiquement | **oui** |
+| `rejected` | écartée (motif dans `notes`) | non |
+
+- L'outil de relecture (`python -m aiact.evaluation.review <fichier>`) propose par défaut
+  les questions `draft` et `disputed`, avec les deux réponses et le point de désaccord.
+
+## Contre-vérification (`cross_check`)
+
+Un **sous-agent IA neuf par question**, sans le contexte de la génération :
+
+1. **À l'aveugle** : il ne reçoit que la question et `units.jsonl` (avec les points). Il
+   donne sa réponse, ses unités et, pour une classification, son `expected_risk`.
+2. **Sur la fiche** : il voit ensuite la fiche complète et vérifie que la réponse est
+   juste, que les unités sont **minimales et suffisantes**, et que **chaque key_point est
+   écrit dans une unité citée**.
+3. **Classification tirée d'un cas** : il compare aussi avec la page du PDF source.
+
+Accord complet (tous les critères, et pour une classification `expected_risk` à
+l'aveugle = `expected_risk` de la fiche) → `cross_checked` ; sinon → `disputed`, avec le
+point de désaccord en une phrase **(contrôlé)**. Les deux réponses restent dans le
+fichier (`reference_answer` et `cross_check.blind_answer`). **On ne corrige pas une
+question pour obtenir l'accord.** `cross_check.agreement` est l'accord constaté avant
+toute correction ; `--status` en donne le taux.
