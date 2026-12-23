@@ -3,6 +3,7 @@
 # elles n'entrent JAMAIS dans units.jsonl ni dans un index (test dédié).
 # Version française quand elle existe, sinon anglaise.
 # Téléchargement : python -m aiact.ingestion.guidelines
+# status : final (défaut) ou draft (projet non adopté).
 dir: data/guidelines
 
 documents:
@@ -27,6 +28,7 @@ documents:
     url: https://ec.europa.eu/newsroom/dae/redirection/document/127081
   # Projet (19.5.2026), publié en anglais seulement, en trois parties.
   - key: draft-high-risk-general
+    status: draft   # projet : avertissement à la relecture
     cases: [headings, curated]   # voir write_cases_md
     date: "2026-05-19"   # le PDF du projet n'est pas daté (« XXX »)
     title: "Draft Guidelines on the classification of high-risk AI systems: General principles"
@@ -35,6 +37,7 @@ documents:
     page_url: https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems
     url: https://ec.europa.eu/newsroom/dae/redirection/document/128559
   - key: draft-high-risk-annex-i
+    status: draft   # projet : avertissement à la relecture
     cases: [headings, curated]   # voir write_cases_md
     date: "2026-05-19"   # le PDF du projet n'est pas daté (« XXX »)
     title: "Draft Guidelines on the classification of high-risk AI systems: Annex I of AI Act"
@@ -43,6 +46,7 @@ documents:
     page_url: https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems
     url: https://ec.europa.eu/newsroom/dae/redirection/document/128560
   - key: draft-high-risk-annex-iii
+    status: draft   # projet : avertissement à la relecture
     cases: [headings, sections]   # voir write_cases_md
     date: "2026-05-19"   # le PDF du projet n'est pas daté (« XXX »)
     title: "Draft Guidelines on the classification of high-risk AI systems: Annex III of AI Act"

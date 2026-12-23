@@ -9,6 +9,7 @@ import yaml
 
 from aiact.evaluation.gold import GoldQuestion, dump_gold, load_gold
 from aiact.evaluation.review import render_question, review_file, units_with_points
+from aiact.ingestion.guidelines import Guideline
 
 UNITS = {
     "AIA:art5(1)": {
@@ -154,3 +155,52 @@ def test_english_questions_have_no_copy_score() -> None:
     q = _q("g1", lang="en", question="Is social scoring banned?")
     text = render_question(q, units=UNITS, corpus_manifest=MANIFEST)
     assert "Recopie : non mesurée (EN, relecture manuelle)" in text
+
+
+class TestSourceWarnings:
+    DOCS = (
+        Guideline(key="prohibited-practices", title="t", topic="t", language="fra",
+                  page_url="u", url="u"),
+        Guideline(key="draft-high-risk-annex-iii", title="t", topic="t", language="eng",
+                  page_url="u", url="u", status="draft", cases=("headings", "sections")),
+    )  # fmt: skip
+
+    def _render(self, source: str) -> str:
+        return render_question(
+            _q("g1", source=source), units=UNITS, corpus_manifest=MANIFEST, guidelines=self.DOCS
+        )
+
+    def test_final_guideline_has_no_warning(self) -> None:
+        assert "⚠" not in self._render("Lignes directrices art. 5, cas prohibited-practices#5")
+
+    def test_no_source_no_warning(self) -> None:
+        assert "⚠" not in self._render("")
+
+    def test_draft_guideline_warning(self) -> None:
+        text = self._render(
+            "Draft (draft-high-risk-annex-iii), p. 7, case draft-high-risk-annex-iii#2"
+        )
+        assert "⚠ projet de lignes directrices" in text
+        assert "extrait automatiquement" not in text
+
+    def test_automatic_case_warning(self) -> None:
+        text = self._render("Draft, p. 12, cas draft-high-risk-annex-iii#s14")
+        assert "⚠ cas extrait automatiquement" in text
+        assert "⚠ projet de lignes directrices" in text
+
+    def test_source_warnings_function(self) -> None:
+        from aiact.evaluation.review import source_warnings
+
+        assert source_warnings("cas prohibited-practices#s3", self.DOCS) == [
+            "cas extrait automatiquement (prohibited-practices#s3) : "
+            "vérifier le passage dans le PDF"
+        ]
+
+
+class TestClassificationHeader:
+    def test_header_shows_regime_and_expected(self) -> None:
+        q = _q("g1", type="classification", regime_tested="high_risk_annex_iii",
+               expected_risk=("minimal",))  # fmt: skip
+        text = render_question(q, units=UNITS, corpus_manifest=MANIFEST)
+        assert "régime testé high_risk_annex_iii" in text
+        assert "réponse attendue minimal" in text

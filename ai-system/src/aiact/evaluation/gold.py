@@ -61,10 +61,12 @@ SPLITS = frozenset({"dev", "test"})
 STATUSES = ("draft", "validated", "rejected")
 DIFFICULTIES = frozenset({"easy", "medium", "hard"})
 KEY_POINTS_RANGE = (3, 5)
-# Niveau de risque d'une question de classification : le régime sur lequel la
-# réponse se joue, même si elle est négative (cas limite hors annexe III ->
-# high_risk_annex_iii). minimal = aucune obligation propre, sans cas limite.
-RISK_LEVELS = (
+# Question de classification : deux champs distincts.
+# - regime_tested : le régime sur lequel la question porte (quotas dans quotas.yaml),
+#   même si la réponse est négative ;
+# - expected_risk : la bonne réponse, une ou plusieurs valeurs si les régimes se
+#   cumulent ; pour une question à variante, le cas de base.
+REGIMES_TESTED = (
     "prohibited",
     "high_risk_annex_iii",
     "high_risk_annex_i",
@@ -73,6 +75,8 @@ RISK_LEVELS = (
     "gpai",
     "minimal",
 )
+EXPECTED_RISKS = ("prohibited", "high_risk", "transparency", "gpai", "minimal", "not_ai_system")
+_EXCLUSIVE_RISKS = ("minimal", "not_ai_system")  # ne se cumulent avec rien
 # Citation d'un point par le paragraphe : « AIA:art5(1), point f) ».
 _POINT_CITATION_RE = re.compile(
     r"(?P<unit>(?:AIA|RGPD):(?:art|ann)[0-9IVXLC]+[a-z]?\([0-9A-Za-z.]+\))\)?,\s+points?\s+"
@@ -102,7 +106,8 @@ class GoldQuestion:
     status: str = "draft"
     notes: str = ""
     reviewed_at: str | None = None
-    risk_level: str | None = None
+    regime_tested: str | None = None
+    expected_risk: tuple[str, ...] = ()
 
     @property
     def is_template(self) -> bool:
@@ -143,7 +148,8 @@ def _question_from_dict(raw: dict[str, Any]) -> GoldQuestion:
         status=str(raw.get("status") or "draft"),
         notes=str(raw.get("notes") or ""),
         reviewed_at=raw.get("reviewed_at"),
-        risk_level=raw.get("risk_level"),
+        regime_tested=raw.get("regime_tested"),
+        expected_risk=tuple(raw.get("expected_risk") or ()),
     )
 
 
@@ -152,6 +158,11 @@ def load_gold(path: Path) -> list[GoldQuestion]:
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict) or not isinstance(raw.get("questions"), list):
         raise GoldValidationError([f"{path} : clé `questions` (liste) attendue"])
+    legacy = [str(q.get("id")) for q in raw["questions"] if "risk_level" in q]
+    if legacy:
+        raise GoldValidationError(
+            [f"{path} : champ risk_level obsolète (regime_tested + expected_risk) : {legacy}"]
+        )
     return [_question_from_dict(q) for q in raw["questions"]]
 
 
@@ -159,7 +170,8 @@ _FIELD_ORDER = (
     "id",
     "status",
     "type",
-    "risk_level",
+    "regime_tested",
+    "expected_risk",
     "lang",
     "difficulty",
     "question",
@@ -178,7 +190,9 @@ def question_to_dict(q: GoldQuestion) -> dict[str, Any]:
     row = asdict(q)
     row["units"] = list(q.units)
     row["key_points"] = list(q.key_points)
-    return {key: row[key] for key in _FIELD_ORDER}
+    row["expected_risk"] = list(q.expected_risk)
+    optional = {"regime_tested", "expected_risk"}  # classification seulement
+    return {key: row[key] for key in _FIELD_ORDER if key not in optional or row[key]}
 
 
 def dump_gold(questions: Sequence[GoldQuestion], path: Path, *, header: str = "") -> None:
@@ -270,14 +284,39 @@ def validate_gold(
     return errors
 
 
+def _classification_errors(q: GoldQuestion, where: str) -> list[str]:
+    if q.type != "classification":
+        return [
+            f"{where} {name} réservé aux questions classification"
+            for name, value in (
+                ("regime_tested", q.regime_tested),
+                ("expected_risk", q.expected_risk),
+            )
+            if value
+        ]
+    errors = []
+    if q.regime_tested is None:
+        errors.append(f"{where} regime_tested manquant (classification)")
+    elif q.regime_tested not in REGIMES_TESTED:
+        errors.append(f"{where} regime_tested {q.regime_tested!r} hors de {list(REGIMES_TESTED)}")
+    if not q.expected_risk:
+        errors.append(f"{where} expected_risk manquant (classification)")
+    errors.extend(
+        f"{where} expected_risk {r!r} hors de {list(EXPECTED_RISKS)}"
+        for r in q.expected_risk
+        if r not in EXPECTED_RISKS
+    )
+    if len(set(q.expected_risk)) != len(q.expected_risk):
+        errors.append(f"{where} expected_risk contient une valeur en double")
+    for alone in _EXCLUSIVE_RISKS:
+        if alone in q.expected_risk and len(q.expected_risk) > 1:
+            errors.append(f"{where} expected_risk : {alone} exclut toute autre valeur")
+    return errors
+
+
 def _strict_errors(q: GoldQuestion, where: str) -> list[str]:
     errors = []
-    if q.type == "classification" and q.risk_level is None:
-        errors.append(f"{where} risk_level manquant (classification)")
-    elif q.risk_level is not None and q.risk_level not in RISK_LEVELS:
-        errors.append(f"{where} risk_level {q.risk_level!r} hors de {list(RISK_LEVELS)}")
-    elif q.type != "classification" and q.risk_level is not None:
-        errors.append(f"{where} risk_level réservé aux questions classification")
+    errors.extend(_classification_errors(q, where))
     for match in _POINT_CITATION_RE.finditer(q.reference_answer):
         unit, point = match["unit"], match["point"]
         errors.append(
@@ -432,7 +471,7 @@ class Quotas:
     copy_threshold: float
     files: tuple[str, ...]
     quotas: dict[str, dict[str, int]] = field(default_factory=dict)
-    risk_levels: dict[str, int] = field(default_factory=dict)
+    regime_tested: dict[str, int] = field(default_factory=dict)
 
 
 def load_quotas(path: Path = QUOTAS_PATH) -> Quotas:
@@ -444,15 +483,15 @@ def load_quotas(path: Path = QUOTAS_PATH) -> Quotas:
     total = sum(sum(v.values()) for v in quotas.values())
     if total != raw["total"]:
         raise ValueError(f"{path} : la somme des quotas ({total}) diffère de total")
-    risk_levels = {k: int(n) for k, n in (raw.get("risk_levels") or {}).items()}
-    if risk_levels:
-        unknown = set(risk_levels) - set(RISK_LEVELS)
+    regimes = {k: int(n) for k, n in (raw.get("regime_tested") or {}).items()}
+    if regimes:
+        unknown = set(regimes) - set(REGIMES_TESTED)
         if unknown:
-            raise ValueError(f"{path} : risk_levels inconnus : {sorted(unknown)}")
+            raise ValueError(f"{path} : regime_tested inconnus : {sorted(unknown)}")
         expected = sum(quotas.get("classification", {}).values())
-        if sum(risk_levels.values()) != expected:
+        if sum(regimes.values()) != expected:
             raise ValueError(
-                f"{path} : la somme des risk_levels ({sum(risk_levels.values())}) "
+                f"{path} : la somme des regime_tested ({sum(regimes.values())}) "
                 f"diffère du quota classification ({expected})"
             )
     return Quotas(
@@ -460,7 +499,7 @@ def load_quotas(path: Path = QUOTAS_PATH) -> Quotas:
         copy_threshold=float(raw["copy_threshold"]),
         files=tuple(raw["files"]),
         quotas=quotas,
-        risk_levels=risk_levels,
+        regime_tested=regimes,
     )
 
 
@@ -511,24 +550,8 @@ def status_report(quotas: Quotas, *, root: Path = GOLD_DIR, unit_texts: Mapping[
         f"{totals['rejected']} | {totals['validated'] - totals['quota']} |"
     )
 
-    if quotas.risk_levels:
-        risk = Counter((q.risk_level, q.status) for _, q in filled if q.type == "classification")
-        lines += [
-            "",
-            "## Classification par niveau de risque",
-            "",
-            "| risk_level | quota | brouillons | validées | rejetées | écart |",
-            "|---|---:|---:|---:|---:|---:|",
-        ]
-        levels: list[str | None] = [*quotas.risk_levels]
-        levels += sorted({lvl for lvl, _ in risk if lvl not in quotas.risk_levels}, key=str)
-        for level in levels:
-            quota = quotas.risk_levels.get(level, 0) if level else 0
-            row = [risk[(level, st)] for st in STATUSES]
-            lines.append(
-                f"| {level or '(manquant)'} | {quota} | {row[0]} | {row[1]} | {row[2]} "
-                f"| {row[1] - quota} |"
-            )
+    if quotas.regime_tested:
+        lines += _classification_tables(quotas, [q for _, q in filled])
 
     errors = validate_gold(
         [q for _, q in questions], strict=True, known_units=frozenset(unit_texts)
@@ -547,6 +570,44 @@ def status_report(quotas: Quotas, *, root: Path = GOLD_DIR, unit_texts: Mapping[
     lines += flagged or ["Aucune."]
     lines += ["", f"Questions EN non contrôlées ({english}) : relecture manuelle de la recopie."]
     return "\n".join(lines) + "\n"
+
+
+def _classification_tables(quotas: Quotas, filled: Sequence[GoldQuestion]) -> list[str]:
+    """Tableaux de --status : régime testé (avec quotas) et réponse attendue."""
+    cls = [q for q in filled if q.type == "classification"]
+    regime = Counter((q.regime_tested, q.status) for q in cls)
+    lines = [
+        "",
+        "## Classification par régime testé",
+        "",
+        "| regime_tested | quota | brouillons | validées | rejetées | écart |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    regimes: list[str | None] = [*quotas.regime_tested]
+    regimes += sorted({r for r, _ in regime if r not in quotas.regime_tested}, key=str)
+    for name in regimes:
+        quota = quotas.regime_tested.get(name, 0) if name else 0
+        row = [regime[(name, st)] for st in STATUSES]
+        lines.append(
+            f"| {name or '(manquant)'} | {quota} | {row[0]} | {row[1]} | {row[2]} "
+            f"| {row[1] - quota} |"
+        )
+    expected = Counter((r, q.status) for q in cls for r in q.expected_risk or (None,))
+    lines += [
+        "",
+        "## Réponse attendue (expected_risk)",
+        "",
+        "Une question à régimes cumulés compte dans chacune de ses valeurs.",
+        "",
+        "| expected_risk | brouillons | validées | rejetées |",
+        "|---|---:|---:|---:|",
+    ]
+    values: list[str | None] = [*EXPECTED_RISKS]
+    values += sorted({r for r, _ in expected if r not in EXPECTED_RISKS}, key=str)
+    for name in values:
+        row = [expected[(name, st)] for st in STATUSES]
+        lines.append(f"| {name or '(manquant)'} | {row[0]} | {row[1]} | {row[2]} |")
+    return lines
 
 
 def main(argv: list[str] | None = None) -> int:

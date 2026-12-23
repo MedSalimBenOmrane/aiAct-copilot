@@ -43,6 +43,7 @@ _DATE_RE = re.compile(r"(?:Bruxelles, le|Brussels,)\s+(\d{1,2})\.(\d{1,2})\.(\d{
 _MAX_BLOCK_LINES = 60
 CURATED_CASES_FILE = "cases_curated.yaml"
 CASE_MODES = ("headings", "sections", "curated")
+GUIDELINE_STATUSES = ("final", "draft")
 CATEGORIES = {
     "in": "Dans le champ",
     "out": "Hors champ",
@@ -68,6 +69,11 @@ class Guideline:
     url: str
     date: str | None = None  # si le PDF n'est pas daté (projets)
     cases: tuple[str, ...] = ("headings",)  # modes d'extraction (CASE_MODES)
+    status: str = "final"  # "draft" : projet non adopté (GUIDELINE_STATUSES)
+
+    @property
+    def is_draft(self) -> bool:
+        return self.status == "draft"
 
     @property
     def filename(self) -> str:
@@ -95,6 +101,10 @@ def load_guidelines(path: Path = GUIDELINES_CONFIG_PATH) -> list[Guideline]:
         unknown = set(modes) - set(CASE_MODES)
         if unknown:
             raise ValueError(f"{raw['key']} : modes de cas inconnus {sorted(unknown)}")
+        if fields.get("status", "final") not in GUIDELINE_STATUSES:
+            raise ValueError(
+                f"{raw['key']} : status {fields['status']!r} hors de {list(GUIDELINE_STATUSES)}"
+            )
         documents.append(Guideline(**fields, cases=modes))
     return documents
 

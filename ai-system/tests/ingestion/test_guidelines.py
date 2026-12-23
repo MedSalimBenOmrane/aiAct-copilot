@@ -220,3 +220,27 @@ class TestCuratedCases:
         )
         with pytest.raises(ValueError, match="category"):
             load_curated_cases(path)
+
+
+class TestGuidelineStatus:
+    def test_project_drafts_are_marked(self) -> None:
+        from aiact.ingestion.guidelines import load_guidelines
+
+        drafts = {g.key for g in load_guidelines() if g.is_draft}
+        assert drafts == {
+            "draft-high-risk-general",
+            "draft-high-risk-annex-i",
+            "draft-high-risk-annex-iii",
+        }
+
+    def test_unknown_status_is_refused(self, tmp_path) -> None:
+        from aiact.ingestion.guidelines import load_guidelines
+
+        path = tmp_path / "g.yaml"
+        path.write_text(
+            "dir: x\ndocuments:\n  - {key: k, title: t, topic: t, language: fra,"
+            " page_url: u, url: u, status: beta}\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(ValueError, match="status"):
+            load_guidelines(path)

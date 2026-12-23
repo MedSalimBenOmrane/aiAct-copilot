@@ -18,6 +18,7 @@ Usage : ``python -m aiact.evaluation.review drafts/batch_01.yaml [--all]``
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -44,15 +45,39 @@ from aiact.evaluation.gold import (
     question_to_dict,
     validate_gold,
 )
+from aiact.ingestion.guidelines import Guideline, load_guidelines
 from aiact.ingestion.report import eurlex_url
 
 CORPUS_MANIFEST_PATH = UNITS_PATH.parent / "corpus_manifest.json"
 PROMPT = "[v]alider  [m]odifier  [r]ejeter  [s]uivante  [q]uitter > "
 RULE = "─" * 78
+# Identifiant de cas de cases.md : ``clé#n``, ``clé#sN`` (sections), ``clé#cN`` (relus).
+_CASE_ID_RE = re.compile(r"(?P<key>[a-z0-9]+(?:-[a-z0-9]+)*)#(?P<mode>[sc]?)\d+")
+
+
+def source_warnings(source: str, guidelines: Sequence[Guideline]) -> list[str]:
+    """Avertissements sur la source : cas extrait automatiquement, projet de lignes directrices."""
+    warnings = []
+    for match in _CASE_ID_RE.finditer(source):
+        if match["mode"] == "s":
+            warnings.append(
+                f"cas extrait automatiquement ({match.group(0)}) : vérifier le passage dans le PDF"
+            )
+    for doc in guidelines:
+        if doc.is_draft and re.search(rf"\b{re.escape(doc.key)}\b", source):
+            warnings.append(
+                f"projet de lignes directrices ({doc.key}), non adopté : "
+                "la réponse doit reposer sur le texte du règlement"
+            )
+    return warnings
 
 
 def render_question(
-    q: GoldQuestion, *, units: Mapping[str, Mapping[str, Any]], corpus_manifest: Mapping[str, Any]
+    q: GoldQuestion,
+    *,
+    units: Mapping[str, Mapping[str, Any]],
+    corpus_manifest: Mapping[str, Any],
+    guidelines: Sequence[Guideline] = (),
 ) -> str:
     """Fiche de relecture d'une question (texte brut)."""
     texts = [units[u]["text"] for u in q.units if u in units]
@@ -61,12 +86,17 @@ def render_question(
         if q.lang == "fr"
         else f"non mesurée ({q.lang.upper()}, relecture manuelle)"
     )
-    risk = f" · {q.risk_level}" if q.risk_level else ""
     lines = [
         RULE,
-        f"[{q.id}] {q.type}{risk} · {q.lang} · difficulté {q.difficulty or '?'} · "
-        f"statut {q.status}",
+        f"[{q.id}] {q.type} · {q.lang} · difficulté {q.difficulty or '?'} · statut {q.status}",
+    ]
+    if q.type == "classification":
+        expected = ", ".join(q.expected_risk) or "?"
+        regime = q.regime_tested or "?"
+        lines.append(f"Classification : régime testé {regime} · réponse attendue {expected}")
+    lines += [
         f"Source : {q.source or '—'}",
+        *(f"  ⚠ {w}" for w in source_warnings(q.source, guidelines)),
         f"Recopie : {copy}",
         "",
         "QUESTION",
@@ -127,6 +157,7 @@ def review_file(
     out: TextIO,
     now: Callable[[], str],
     statuses: Sequence[str] = ("draft",),
+    guidelines: Sequence[Guideline] = (),
 ) -> dict[str, int]:
     """Relit les questions de ``path`` dont le statut est dans ``statuses``.
 
@@ -144,7 +175,9 @@ def review_file(
     for index, q in enumerate(questions):
         if q.status not in statuses or q.is_template:
             continue
-        out.write(render_question(q, units=units, corpus_manifest=corpus_manifest))
+        out.write(
+            render_question(q, units=units, corpus_manifest=corpus_manifest, guidelines=guidelines)
+        )
         while True:
             choice = ask(PROMPT).strip().lower()[:1]
             if choice == "q":
@@ -185,7 +218,11 @@ def review_file(
                 q = replace(edited, reviewed_at=now())
                 questions[index] = q
                 save()
-                out.write(render_question(q, units=units, corpus_manifest=corpus_manifest))
+                out.write(
+                    render_question(
+                        q, units=units, corpus_manifest=corpus_manifest, guidelines=guidelines
+                    )
+                )
                 continue
             out.write("Choix inconnu.\n")
     return dict(counts)
@@ -236,6 +273,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             out=sys.stdout,
             now=_utc_now,
             statuses=("draft", "validated", "rejected") if args.all else ("draft",),
+            guidelines=load_guidelines(),
         )
     except (GoldValidationError, KeyboardInterrupt, EOFError) as exc:
         print(f"\nArrêt : {exc}", file=sys.stderr)

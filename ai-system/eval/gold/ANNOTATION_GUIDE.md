@@ -57,11 +57,14 @@ Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles 
 (qualifier un système ou une pratique), `cross_act` (AI Act **et** RGPD),
 `out_of_corpus`.
 
-Une question `classification` porte un **niveau de risque** (`risk_level`)
-**(contrôlé)** : le régime sur lequel la réponse se joue, même si elle est négative
-(un outil de notation d'entreprises, hors annexe III, reste `high_risk_annex_iii`).
+Une question `classification` porte **deux champs** **(contrôlé)**, obligatoires pour
+ce type et refusés pour les autres :
 
-| `risk_level` | Régime | Quota |
+- `regime_tested` : le régime sur lequel la question porte, **même si la réponse est
+  négative** (un outil de notation d'entreprises, hors annexe III, a
+  `regime_tested: high_risk_annex_iii`). Les quotas portent sur ce champ :
+
+| `regime_tested` | Régime | Quota |
 | --- | --- | ---: |
 | `prohibited` | pratiques interdites (art. 5) | 5 |
 | `high_risk_annex_iii` | haut risque, annexe III | 6 |
@@ -71,12 +74,29 @@ Une question `classification` porte un **niveau de risque** (`risk_level`)
 | `gpai` | modèles d'IA à usage général | 2 |
 | `minimal` | risque minimal, sans obligation propre ni cas limite | 1 |
 
+- `expected_risk` : **la bonne réponse**, une liste parmi `prohibited`, `high_risk`,
+  `transparency`, `gpai`, `minimal`, `not_ai_system`. Plusieurs valeurs quand les régimes
+  se cumulent (ex. `[high_risk, transparency]`) ; `minimal` et `not_ai_system` s'emploient
+  seules ; pas de doublon. Sans quota : `--status` en donne seulement la répartition.
+- **Question à variante** (ex. « et si on ajoutait un module de détection du stress ? ») :
+  `expected_risk` porte sur le **cas de base** ; la variante et sa conséquence vont dans
+  les `key_points`.
+
+```yaml
+regime_tested: high_risk_annex_iii   # la question teste l'annexe III, point 5 b)
+expected_risk: [minimal]             # réponse : pas à haut risque
+```
+
 Une question **hors corpus** (`out_of_corpus`) a `units: []` et attend un **refus
 motivé** : la réponse de référence explique pourquoi le corpus ne permet pas de répondre.
 
 ## Source et statut
 
 - `source` : d'où vient le cas (« Lignes directrices art. 5, p. 31 ») ; vide si inventé.
+  La relecture affiche un **avertissement** quand la source est un cas extrait
+  automatiquement (`clé#sN`, blocs « Practical examples » de l'annexe III : vérifier le
+  passage dans le PDF) ou un **projet** de lignes directrices (art. 6, `status: draft`
+  dans `config/guidelines.yaml`) : la réponse doit alors reposer sur le règlement.
 - `status` : `draft` à l'écriture ; `validated` ou `rejected` après relecture
   (`python -m aiact.evaluation.review <fichier>`), avec `notes` et `reviewed_at`.
 - Seules les questions `validated` entrent dans le jeu de test et dans la séparation

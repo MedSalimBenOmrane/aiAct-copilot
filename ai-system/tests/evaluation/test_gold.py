@@ -351,31 +351,80 @@ class TestPointRule:
         assert texts["AIA:art5(1)(b)"] == "b) deux."
 
 
-class TestRiskLevel:
+class TestClassificationFields:
     def _errors(self, **kw: object) -> list[str]:
         known = frozenset({"AIA:art5(1)"})
         return validate_gold([_strict(**kw)], strict=True, known_units=known)
 
-    def test_classification_needs_a_risk_level(self) -> None:
-        assert any("risk_level" in e for e in self._errors(type="classification"))
-        assert self._errors(type="classification", risk_level="prohibited") == []
+    def _cls(self, **kw: object) -> list[str]:
+        base: dict[str, object] = {
+            "type": "classification",
+            "regime_tested": "prohibited",
+            "expected_risk": ("prohibited",),
+        }
+        base.update(kw)
+        return self._errors(**base)
 
-    def test_unknown_risk_level(self) -> None:
-        errors = self._errors(type="classification", risk_level="medium")
-        assert any("risk_level 'medium'" in e for e in errors), errors
+    def test_valid_classification(self) -> None:
+        assert self._cls() == []
 
-    def test_only_classification_has_one(self) -> None:
-        assert any("risk_level" in e for e in self._errors(risk_level="prohibited"))
+    def test_regime_tested_required(self) -> None:
+        assert any("regime_tested manquant" in e for e in self._cls(regime_tested=None))
+
+    def test_expected_risk_required(self) -> None:
+        assert any("expected_risk manquant" in e for e in self._cls(expected_risk=()))
+
+    def test_unknown_regime(self) -> None:
+        errors = self._cls(regime_tested="high_risk")
+        assert any("regime_tested 'high_risk'" in e for e in errors), errors
+
+    def test_unknown_expected_risk(self) -> None:
+        errors = self._cls(expected_risk=("high_risk_annex_iii",))
+        assert any("expected_risk 'high_risk_annex_iii'" in e for e in errors), errors
+
+    def test_negative_answer_is_allowed(self) -> None:
+        assert self._cls(regime_tested="high_risk_annex_iii", expected_risk=("minimal",)) == []
+
+    def test_cumulated_regimes(self) -> None:
+        assert self._cls(expected_risk=("high_risk", "transparency")) == []
+
+    def test_duplicate_expected_risk(self) -> None:
+        errors = self._cls(expected_risk=("high_risk", "high_risk"))
+        assert any("en double" in e for e in errors), errors
+
+    @pytest.mark.parametrize("alone", ["minimal", "not_ai_system"])
+    def test_exclusive_values(self, alone: str) -> None:
+        errors = self._cls(expected_risk=(alone, "transparency"))
+        assert any(f"{alone} exclut" in e for e in errors), errors
+
+    def test_refused_outside_classification(self) -> None:
+        assert any("regime_tested" in e for e in self._errors(regime_tested="prohibited"))
+        assert any("expected_risk" in e for e in self._errors(expected_risk=("minimal",)))
 
     def test_round_trip(self, tmp_path: Path) -> None:
-        q = _strict(type="classification", risk_level="gpai")
+        q = _strict(type="classification", regime_tested="gpai", expected_risk=("gpai", "minimal"))
         dump_gold([q], tmp_path / "g.yaml")
-        assert load_gold(tmp_path / "g.yaml")[0].risk_level == "gpai"
+        back = load_gold(tmp_path / "g.yaml")[0]
+        assert (back.regime_tested, back.expected_risk) == ("gpai", ("gpai", "minimal"))
 
-    def test_project_risk_quotas(self) -> None:
+    def test_fields_omitted_outside_classification(self, tmp_path: Path) -> None:
+        dump_gold([_strict()], tmp_path / "g.yaml")
+        text = (tmp_path / "g.yaml").read_text(encoding="utf-8")
+        assert "regime_tested" not in text and "expected_risk" not in text
+
+    def test_legacy_risk_level_is_rejected(self, tmp_path: Path) -> None:
+        (tmp_path / "g.yaml").write_text(
+            "version: 1\nquestions:\n- {id: g1, question: q, lang: fr, type: factual,"
+            " risk_level: prohibited}\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(GoldValidationError, match="risk_level"):
+            load_gold(tmp_path / "g.yaml")
+
+    def test_project_regime_quotas(self) -> None:
         from aiact.evaluation.gold import QUOTAS_PATH, load_quotas
 
-        assert load_quotas(QUOTAS_PATH).risk_levels == {
+        assert load_quotas(QUOTAS_PATH).regime_tested == {
             "prohibited": 5,
             "high_risk_annex_iii": 6,
             "high_risk_annex_i": 3,
@@ -385,17 +434,17 @@ class TestRiskLevel:
             "minimal": 1,
         }
 
-    def test_risk_quotas_must_sum_to_classification(self, tmp_path: Path) -> None:
+    def test_regime_quotas_must_sum_to_classification(self, tmp_path: Path) -> None:
         from aiact.evaluation.gold import load_quotas
 
         path = tmp_path / "quotas.yaml"
         path.write_text(
             "total: 2\nfiles: []\ncopy_threshold: 0.35\n"
             "quotas:\n  classification: {fr: 2, en: 0}\n"
-            "risk_levels: {prohibited: 1}\n",
+            "regime_tested: {prohibited: 1}\n",
             encoding="utf-8",
         )
-        with pytest.raises(ValueError, match="risk_levels"):
+        with pytest.raises(ValueError, match="regime_tested"):
             load_quotas(path)
 
 
@@ -408,28 +457,39 @@ class TestStatusRiskAndLanguage:
         (tmp_path / "quotas.yaml").write_text(
             "total: 2\nfiles: [drafts/*.yaml]\ncopy_threshold: 0.35\n"
             "quotas:\n  classification: {fr: 1, en: 1}\n"
-            "risk_levels: {prohibited: 1, gpai: 1}\n",
+            "regime_tested: {prohibited: 1, gpai: 1}\n",
             encoding="utf-8",
         )
         quotas = load_quotas(tmp_path / "quotas.yaml")
         return status_report(quotas, root=tmp_path, unit_texts={"AIA:art5(1)": "notation sociale"})
 
-    def test_risk_table(self, tmp_path: Path) -> None:
+    def test_regime_and_expected_tables(self, tmp_path: Path) -> None:
         text = self._report(
             tmp_path,
-            [_strict(id="c1", type="classification", risk_level="prohibited", status="draft")],
-        )
-        assert "| prohibited | 1 | 1 | 0 | 0 | -1 |" in text
+            [
+                _strict(id="c1", type="classification", regime_tested="prohibited",
+                        expected_risk=("high_risk", "transparency"), status="draft"),
+                _strict(id="c2", question="Autre ?", type="classification",
+                        regime_tested="prohibited", expected_risk=("minimal",), status="draft"),
+            ],
+        )  # fmt: skip
+        assert "## Classification par régime testé" in text
+        assert "| prohibited | 1 | 2 | 0 | 0 | -1 |" in text
         assert "| gpai | 1 | 0 | 0 | 0 | -1 |" in text
+        assert "## Réponse attendue (expected_risk)" in text
+        assert "| high_risk | 1 | 0 | 0 |" in text
+        assert "| transparency | 1 | 0 | 0 |" in text
+        assert "| minimal | 1 | 0 | 0 |" in text
+        assert "| not_ai_system | 0 | 0 | 0 |" in text
 
     def test_english_questions_are_not_copy_checked(self, tmp_path: Path) -> None:
         text = self._report(
             tmp_path,
             [
                 _strict(id="f1", question="Notation sociale ?", type="classification",
-                        risk_level="prohibited"),
+                        regime_tested="prohibited", expected_risk=("prohibited",)),
                 _strict(id="e1", question="Notation sociale publique ?", lang="en",
-                        type="classification", risk_level="gpai"),
+                        type="classification", regime_tested="gpai", expected_risk=("gpai",)),
             ],
         )  # fmt: skip
         assert "[f1] 1.00" in text and "[e1]" not in text

@@ -6,6 +6,9 @@ Trois garde-fous :
    citent que des documents EUR-Lex ;
 3. aucun module de ``src/aiact`` ne lit ``data/guidelines`` en dehors du module
    qui les télécharge (un futur indexeur qui s'y brancherait ferait échouer ce test).
+   Seule exception : l'outil de relecture lit les métadonnées de
+   ``config/guidelines.yaml`` (statut de projet) pour avertir le relecteur ; il ne
+   touche ni aux PDF ni aux cas.
 """
 
 import json
@@ -68,8 +71,13 @@ def test_corpus_sources_are_eurlex_only() -> None:
     assert not any(url in CORPUS_MANIFEST.read_text(encoding="utf-8") for url in guideline_urls)
 
 
+# Métadonnées seulement (config/guidelines.yaml) : aucun accès aux PDF ni aux cas.
+METADATA_ONLY = {SRC / "evaluation" / "review.py"}
+CONTENT_ACCESS = ("guidelines_dir", "pdf_pages", "cases", "data/guidelines", "manifest")
+
+
 def test_no_module_reads_guidelines_except_the_downloader() -> None:
-    allowed = {SRC / "ingestion" / "guidelines.py"}
+    allowed = {SRC / "ingestion" / "guidelines.py", *METADATA_ONLY}
     offenders = [
         str(path.relative_to(SRC))
         for path in SRC.rglob("*.py")
@@ -77,3 +85,14 @@ def test_no_module_reads_guidelines_except_the_downloader() -> None:
         and re.search(r"guidelines", path.read_text(encoding="utf-8"), re.IGNORECASE)
     ]
     assert offenders == []
+
+
+def test_review_tool_reads_guideline_metadata_only() -> None:
+    for path in METADATA_ONLY:
+        text = path.read_text(encoding="utf-8")
+        imports = re.findall(r"from aiact\.ingestion\.guidelines import ([^\n]+)", text)
+        assert imports == ["Guideline, load_guidelines"], imports
+        used = [
+            name for name in CONTENT_ACCESS if re.search(rf"\bguidelines?\.{name}|{name}\(", text)
+        ]
+        assert used == [], f"{path.name} : accès au contenu des lignes directrices : {used}"

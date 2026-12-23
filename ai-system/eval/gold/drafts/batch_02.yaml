@@ -7,7 +7,6 @@ questions:
 - id: g021
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Pour vérifier que son logiciel de présélection de CV ne défavorise personne, un éditeur veut
@@ -36,7 +35,6 @@ questions:
 - id: g022
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Un hôpital s'apprête à utiliser un outil d'IA à haut risque qui priorise les patients aux
@@ -64,7 +62,6 @@ questions:
 - id: g023
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Une banque va noter la solvabilité de ses clients particuliers avec un modèle d'IA et a déjà
@@ -95,7 +92,6 @@ questions:
 - id: g024
   status: draft
   type: cross_act
-  risk_level: null
   lang: en
   difficulty: hard
   question: My mortgage application was turned down by a bank that relies on an AI scoring tool. What
@@ -127,7 +123,6 @@ questions:
 - id: g025
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Une chaîne de magasins équipe ses rayons de caméras qui estiment l'humeur des clients pour
@@ -154,7 +149,6 @@ questions:
 - id: g026
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Un transporteur va confier l'attribution des tournées de ses chauffeurs à un logiciel classé
@@ -182,7 +176,6 @@ questions:
 - id: g027
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Une caisse d'allocations utilise un système d'IA à haut risque qui propose d'accorder ou non
@@ -209,7 +202,6 @@ questions:
 - id: g028
   status: draft
   type: cross_act
-  risk_level: null
   lang: en
   difficulty: hard
   question: A gym installs cameras that estimate members' age range from their faces to tailor screen
@@ -238,7 +230,6 @@ questions:
 - id: g029
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Notre outil d'aide au recrutement attribue à chaque candidat un indice de « fiabilité » déduit
@@ -268,7 +259,6 @@ questions:
 - id: g030
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Une agence publique veut entraîner, dans un dispositif d'expérimentation supervisé par l'autorité,
@@ -300,7 +290,6 @@ questions:
 - id: g031
   status: draft
   type: cross_act
-  risk_level: null
   lang: en
   difficulty: hard
   question: Our AI product has passed its conformity assessment under the AI Act. Do we still need a legal
@@ -325,7 +314,6 @@ questions:
 - id: g032
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Une start-up aspire des millions de photos de profils publics sur les réseaux sociaux pour
@@ -352,7 +340,6 @@ questions:
 - id: g033
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Un cabinet de conseil électoral propose d'analyser les photos de visages d'électeurs pour
@@ -376,7 +363,6 @@ questions:
 - id: g034
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Après l'enlèvement d'un enfant, la police veut activer une reconnaissance faciale en direct
@@ -404,7 +390,6 @@ questions:
 - id: g035
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Notre start-up commercialise auprès de la police judiciaire un logiciel qui note la crédibilité
@@ -433,7 +418,6 @@ questions:
 - id: g036
   status: draft
   type: cross_act
-  risk_level: null
   lang: en
   difficulty: hard
   question: A bug in our high-risk hiring tool exposed applicants' files online and caused it to reject
@@ -462,7 +446,6 @@ questions:
 - id: g037
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Un déployeur néglige ses obligations d'utilisateur d'un système à haut risque et traite en
@@ -490,7 +473,6 @@ questions:
 - id: g038
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Une néobanque veut que son modèle accorde ou refuse les crédits à la consommation sans aucun
@@ -520,7 +502,6 @@ questions:
 - id: g039
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Notre outil d'IA classé sensible enregistre automatiquement ses traces d'activité, où figurent
@@ -547,7 +528,6 @@ questions:
 - id: g040
   status: draft
   type: cross_act
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Une école d'ingénieurs trie automatiquement les dossiers d'admission et voudrait tenir compte

@@ -12,9 +12,10 @@ quotas:
   classification: {fr: 20, en: 5}
   cross_act:      {fr: 16, en: 4}
   out_of_corpus:  {fr: 16, en: 4}
-# Répartition des 25 classifications par niveau de risque (champ risk_level) :
-# le régime sur lequel la réponse se joue, même si elle est négative.
-risk_levels:
+# Répartition des 25 classifications par régime testé (champ regime_tested) :
+# le régime sur lequel la question porte, même si la réponse est négative.
+# La bonne réponse est dans expected_risk (sans quota).
+regime_tested:
   prohibited: 5            # article 5
   high_risk_annex_iii: 6   # annexe III
   high_risk_annex_i: 3     # produits de l'annexe I (article 6, paragraphe 1)

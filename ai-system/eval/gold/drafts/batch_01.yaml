@@ -7,7 +7,9 @@ questions:
 - id: g001
   status: draft
   type: classification
-  risk_level: prohibited
+  regime_tested: prohibited
+  expected_risk:
+  - prohibited
   lang: fr
   difficulty: medium
   question: Notre commune veut attribuer à chaque habitant un indice de « fiabilité » calculé à partir
@@ -35,7 +37,9 @@ questions:
 - id: g002
   status: draft
   type: classification
-  risk_level: high_risk_annex_iii
+  regime_tested: high_risk_annex_iii
+  expected_risk:
+  - high_risk
   lang: fr
   difficulty: hard
   question: Une université surveille ses partiels à distance avec un logiciel qui suit le regard des candidats
@@ -66,7 +70,9 @@ questions:
 - id: g003
   status: draft
   type: classification
-  risk_level: high_risk_annex_iii
+  regime_tested: high_risk_annex_iii
+  expected_risk:
+  - minimal
   lang: en
   difficulty: medium
   question: We are building a tool that rates SMEs' ability to repay business loans using their balance
@@ -94,7 +100,9 @@ questions:
 - id: g004
   status: draft
   type: classification
-  risk_level: high_risk_annex_iii
+  regime_tested: high_risk_annex_iii
+  expected_risk:
+  - minimal
   lang: fr
   difficulty: medium
   question: Un cabinet d'expertise comptable utilise un outil d'IA pour repérer les opérations suspectes
@@ -122,7 +130,9 @@ questions:
 - id: g005
   status: draft
   type: classification
-  risk_level: gpai
+  regime_tested: gpai
+  expected_risk:
+  - minimal
   lang: fr
   difficulty: medium
   question: Notre start-up a entraîné un modèle de dictée vocale (voix vers texte) avec environ 10^24
@@ -146,7 +156,9 @@ questions:
 - id: g006
   status: draft
   type: classification
-  risk_level: transparency
+  regime_tested: transparency
+  expected_risk:
+  - transparency
   lang: fr
   difficulty: easy
   question: Une boutique en ligne ajoute à son site un assistant conversationnel qui répond aux réclamations
@@ -174,7 +186,6 @@ questions:
 - id: g007
   status: draft
   type: factual
-  risk_level: null
   lang: fr
   difficulty: easy
   question: Lundi matin, notre équipe sécurité découvre qu'une base clients a été copiée par un pirate.
@@ -199,7 +210,6 @@ questions:
 - id: g008
   status: draft
   type: factual
-  risk_level: null
   lang: fr
   difficulty: easy
   question: Quel est le plafond de l'amende qu'encourt une grande entreprise qui déploie malgré tout un
@@ -221,7 +231,6 @@ questions:
 - id: g009
   status: draft
   type: factual
-  risk_level: null
   lang: en
   difficulty: easy
   question: Our hospital runs a high-risk AI triage tool supplied by a vendor. For how long must we keep
@@ -243,7 +252,6 @@ questions:
 - id: g010
   status: draft
   type: factual
-  risk_level: null
   lang: fr
   difficulty: easy
   question: Nous publions un grand modèle de langage que d'autres sociétés intègrent dans leurs produits.
@@ -268,7 +276,6 @@ questions:
 - id: g011
   status: draft
   type: factual
-  risk_level: null
   lang: fr
   difficulty: easy
   question: Une ancienne cliente a retiré son accord et nous demande de supprimer tout ce que nous savons
@@ -292,7 +299,6 @@ questions:
 - id: g012
   status: draft
   type: factual
-  risk_level: null
   lang: fr
   difficulty: easy
   question: Notre PME vient d'équiper ses commerciaux d'un assistant de rédaction à base d'IA. Le règlement
@@ -315,7 +321,6 @@ questions:
 - id: g013
   status: draft
   type: definition
-  risk_level: null
   lang: fr
   difficulty: easy
   question: Dans notre entrepôt de données, les noms des patients sont remplacés par un code et la table
@@ -337,7 +342,6 @@ questions:
 - id: g014
   status: draft
   type: definition
-  risk_level: null
   lang: en
   difficulty: easy
   question: I use a chatbot at home to plan my holidays, and my employer uses the same chatbot to screen
@@ -360,7 +364,6 @@ questions:
 - id: g015
   status: draft
   type: definition
-  risk_level: null
   lang: fr
   difficulty: easy
   question: Une agence fabrique avec une IA une fausse vidéo où un ministre semble annoncer une mesure
@@ -382,7 +385,6 @@ questions:
 - id: g016
   status: draft
   type: multi_article
-  risk_level: null
   lang: fr
   difficulty: medium
   question: Notre logiciel de recrutement se contente de reformater les CV reçus dans un modèle commun
@@ -411,7 +413,6 @@ questions:
 - id: g017
   status: draft
   type: multi_article
-  risk_level: null
   lang: fr
   difficulty: medium
   question: Nous allons commercialiser un outil qui note les copies d'examen dans les lycées. Avant la
@@ -436,7 +437,6 @@ questions:
 - id: g018
   status: draft
   type: multi_article
-  risk_level: null
   lang: en
   difficulty: medium
   question: A bank using a high-risk AI system notices it caused a serious incident. Who must the bank
@@ -462,7 +462,6 @@ questions:
 - id: g019
   status: draft
   type: multi_article
-  risk_level: null
   lang: fr
   difficulty: medium
   question: Notre laboratoire a dépensé plus de 10^25 FLOP pour entraîner son nouveau modèle généraliste.
@@ -489,7 +488,6 @@ questions:
 - id: g020
   status: draft
   type: multi_article
-  risk_level: null
   lang: fr
   difficulty: hard
   question: Un assureur veut refuser automatiquement certains contrats à partir d'un score de risque calculé
