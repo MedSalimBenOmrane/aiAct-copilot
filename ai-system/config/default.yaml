@@ -43,7 +43,7 @@ observability:
 # (GTX 1050 Ti 4 Go), pas la machine de développement.
 hardware:
   device: auto          # auto | cpu | cuda
-  batch_size: 16
+  batch_size: 8         # 16 dépasse 4 Go avec bge-m3 et Qwen3 sur les articles longs (model_probe)
   precision: fp16       # fp16 | fp32
   max_vram_gb: 4.0
 
