@@ -57,6 +57,16 @@ uv run python -m aiact.evaluation.gold --status      # bilan, séparation dev/te
 uv run python -m aiact.evaluation.gold eval/gold/gold_v1.yaml   # validation et empreinte
 ```
 
+## Phase 1 : préparation (ticket T-12)
+
+Protocole proposé, non verrouillé : `config/phase1_indexation.yaml` (28 configurations).
+
+```bash
+uv run python -m aiact.evaluation.model_probe        # VRAM fp16, longueur max, troncatures, durée
+uv run python -m aiact.evaluation.phase1 --budget-check   # rappel à 2000/4000/6000 tokens (dev)
+uv run python -m aiact.evaluation.phase1 --dry-run        # 28 configs sur le mini jeu factice
+```
+
 ## Cadre d'évaluation (`src/aiact/evaluation/`)
 
 | Module | Rôle |

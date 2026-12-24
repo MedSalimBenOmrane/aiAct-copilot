@@ -203,7 +203,8 @@ def _dry_run(config: dict[str, Any]) -> dict[str, Any]:
         ndcg_k=10,
         token_budgets=(int(settings["token_budget"]),),
     )
-    with tempfile.TemporaryDirectory() as tmp:
+    # Windows : la base SQLite de MLflow reste ouverte jusqu'à la fin du processus.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         runner = PhaseRunner(
             spec,
             load_gold(fixtures / "mini_gold.yaml"),
