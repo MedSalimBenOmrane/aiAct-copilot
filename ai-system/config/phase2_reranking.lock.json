@@ -1,0 +1,34 @@
+{
+  "protocol_hash": "9e87403091a3f2d7d111890911b7cdd759ee53985babba2359496b718a9b95c7",
+  "gold_hash": "147c8c705e4022920980bb227f656327d2941d1e672b366c10686f78a5aba7a4",
+  "protocol": {
+    "phase": "phase2_reranking",
+    "split": "dev",
+    "repetitions": 1,
+    "weights": {
+      "article_recall@4000tok": 0.5,
+      "paragraph_recall@4000tok": 0.25,
+      "article_ndcg@10": 0.25
+    },
+    "guardrails": [
+      {
+        "metric": "article_recall@20",
+        "min": 0.2,
+        "max": null
+      }
+    ],
+    "decision": {
+      "alpha": 0.05,
+      "n_resamples": 10000,
+      "seed": 2026,
+      "max_finalists": 1,
+      "tiebreak": [
+        "peak_vram_gb",
+        "latency"
+      ],
+      "tiebreak_tolerance": {
+        "latency": 0.2
+      }
+    }
+  }
+}
