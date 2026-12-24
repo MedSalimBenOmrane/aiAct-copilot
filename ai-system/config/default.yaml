@@ -44,6 +44,7 @@ observability:
 hardware:
   device: auto          # auto | cpu | cuda
   batch_size: 8         # 16 dépasse 4 Go avec bge-m3 et Qwen3 sur les articles longs (model_probe)
+  rerank_batch_size: 8  # rerankers (phase 2) ; ajusté par aiact.evaluation.phase2 --probe
   precision: fp16       # fp16 | fp32
   max_vram_gb: 4.0
 
