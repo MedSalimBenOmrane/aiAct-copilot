@@ -383,8 +383,8 @@ questions:
   lang: fr
   difficulty: hard
   question: Un transporteur va confier l'attribution des tournées de ses chauffeurs à un système d'IA
-    classé sensible qui mesure leur productivité. Qui faut-il prévenir avant le lancement, et chaque pays
-    peut-il encadrer plus strictement l'usage des informations sur le personnel ?
+    classé à haut risque qui mesure leur productivité. Qui faut-il prévenir avant le lancement, et chaque
+    pays peut-il encadrer plus strictement l'usage des informations sur le personnel ?
   units:
   - AIA:art26(7)
   - RGPD:art88(1)
@@ -415,6 +415,26 @@ questions:
       collectives, des règles plus spécifiques sur le traitement des données personnelles des employés
       dans le cadre des relations de travail, notamment pour la gestion et l''organisation du travail
       (RGPD:art88(1)).'
+    blind_units:
+    - AIA:art26(7)
+    - RGPD:art88(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+  - checked_at: '2026-12-24T15:06:45Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), passage après décisions du 24.12, à l'aveugle puis
+      sur la fiche avec R1-R5
+    blind_answer: 'Le transporteur, déployeur et employeur, doit informer, avant la mise en service ou
+      l''utilisation du système d''IA à haut risque sur le lieu de travail, les représentants des travailleurs
+      et les chauffeurs concernés qu''ils seront soumis à ce système, selon les règles et pratiques nationales
+      et de l''Union d''information des travailleurs (AIA:art26(7)). Oui : chaque État membre peut prévoir,
+      par la loi ou par conventions collectives, des règles plus spécifiques pour protéger les droits
+      et libertés des employés lors du traitement de leurs données personnelles dans le cadre des relations
+      de travail, notamment pour la gestion, la planification et l''organisation du travail (RGPD:art88(1)).'
     blind_units:
     - AIA:art26(7)
     - RGPD:art88(1)
@@ -835,7 +855,7 @@ questions:
     agreement: true
     disagreement: ''
 - id: g034
-  status: disputed
+  status: cross_checked
   type: cross_act
   lang: fr
   difficulty: hard
@@ -853,23 +873,25 @@ questions:
     la recherche ciblée de victimes d'enlèvement.
   - L'utilisation sert uniquement à confirmer l'identité de la personne ciblée et tient compte de la gravité
     de la situation et des conséquences sur les droits.
-  - Chaque utilisation exige une autorisation préalable d'une autorité judiciaire ou administrative indépendante
-    ; en urgence, elle doit être demandée au plus tard dans les 24 heures.
-  - L'État membre doit avoir prévu cette possibilité dans son droit national.
+  - Elle n'est autorisée qu'après une analyse d'impact sur les droits fondamentaux et un enregistrement
+    dans la base de données de l'UE ; en cas d'urgence, l'enregistrement peut suivre sans retard injustifié.
+  - Chaque utilisation exige une autorisation préalable d'une autorité judiciaire ou administrative indépendante,
+    demandée au plus tard dans les 24 heures en urgence, et l'État membre doit avoir prévu cette possibilité
+    dans son droit national.
   - 'Le RGPD ne s''applique pas aux traitements des autorités compétentes à des fins de prévention et
     de détection des infractions pénales ou d''enquêtes : ce traitement relève d''un autre texte.'
   reference_answer: L'usage est interdit par principe, mais il peut être admis dans la mesure strictement
     nécessaire à la recherche ciblée d'une victime d'enlèvement (AIA:art5(1)(h)), uniquement pour confirmer
-    l'identité de la personne ciblée et compte tenu de la gravité de la situation et des conséquences
-    sur les droits (AIA:art5(2)). Chaque utilisation exige une autorisation préalable d'une autorité judiciaire
-    ou administrative indépendante ; en cas d'urgence dûment justifiée, elle peut commencer si l'autorisation
-    est demandée au plus tard dans les 24 heures (AIA:art5(3)). Encore faut-il que l'État membre ait prévu
-    cette possibilité dans son droit national (AIA:art5(5)). Le RGPD, lui, ne s'applique pas aux traitements
-    effectués par les autorités compétentes à des fins de prévention ou de détection des infractions et
-    d'enquêtes (RGPD:art2(2)(d)).
+    l'identité de la personne ciblée, compte tenu de la gravité de la situation et des conséquences sur
+    les droits, et après une analyse d'impact sur les droits fondamentaux et l'enregistrement du système
+    dans la base de données de l'UE, enregistrement qui peut suivre sans retard injustifié en cas d'urgence
+    (AIA:art5(2)). Chaque utilisation exige une autorisation préalable d'une autorité judiciaire ou administrative
+    indépendante ; en cas d'urgence dûment justifiée, elle peut commencer si l'autorisation est demandée
+    au plus tard dans les 24 heures (AIA:art5(3)). Encore faut-il que l'État membre ait prévu cette possibilité
+    dans son droit national (AIA:art5(5)). Le RGPD, lui, ne s'applique pas aux traitements effectués par
+    les autorités compétentes à des fins de prévention ou de détection des infractions et d'enquêtes (RGPD:art2(2)(d)).
   source: ''
-  notes: Conditions procédurales (autorisation préalable, article 5(2) à 5(7)) volontairement hors du
-    périmètre de la question.
+  notes: ''
   reviewed_at: null
   split: null
   cross_checks:
@@ -935,6 +957,31 @@ questions:
       de l''AIA:art5(2), déjà cité : l''usage n''est autorisé qu''après une analyse d''impact sur les
       droits fondamentaux (art. 27) et un enregistrement dans la base de l''UE (art. 49), enregistrement
       qui peut suivre sans retard injustifié en cas d''urgence.'
+  - checked_at: '2026-12-24T15:06:45Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), passage après décisions du 24.12, à l'aveugle puis
+      sur la fiche avec R1-R5
+    blind_answer: L'identification biométrique à distance en temps réel dans un espace accessible au public
+      à des fins répressives est en principe interdite, mais elle est permise si elle est strictement
+      nécessaire à la recherche ciblée d'une victime spécifique d'enlèvement (AIA:art5(1)(h)). Elle ne
+      peut servir qu'à confirmer l'identité de la personne ciblée, doit respecter les garanties du droit
+      national et suppose une analyse d'impact sur les droits fondamentaux et l'enregistrement dans la
+      base de l'UE, l'enregistrement pouvant suivre en cas d'urgence (AIA:art5(2)). Chaque utilisation
+      exige une autorisation préalable d'une autorité judiciaire ou administrative indépendante, qui peut
+      en urgence être demandée au plus tard dans les 24 heures, faute de quoi l'utilisation cesse et les
+      données sont supprimées (AIA:art5(3)). Le RGPD ne s'applique pas à ce traitement effectué par la
+      police à des fins de prévention et de détection des infractions pénales (RGPD:art2(2)(d)).
+    blind_units:
+    - AIA:art5(1)(h)
+    - AIA:art5(2)
+    - AIA:art5(3)
+    - RGPD:art2(2)(d)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g035
   status: cross_checked
   type: cross_act
@@ -1284,9 +1331,9 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Notre système d'IA classé sensible enregistre automatiquement ses traces d'activité, où figurent
-    des informations sur nos clients. Pouvons-nous les archiver indéfiniment, au cas où elles deviendraient
-    utiles plus tard ?
+  question: Notre système d'IA classé à haut risque enregistre automatiquement ses traces d'activité,
+    où figurent des informations sur nos clients. Pouvons-nous les archiver indéfiniment, au cas où elles
+    deviendraient utiles plus tard ?
   units:
   - AIA:art26(6)
   - RGPD:art5(1)(e)
@@ -1327,8 +1374,28 @@ questions:
     pdf_consistent: null
     agreement: true
     disagreement: ''
+  - checked_at: '2026-12-24T15:06:45Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), passage après décisions du 24.12, à l'aveugle puis
+      sur la fiche avec R1-R5
+    blind_answer: Non. L'AI Act impose de conserver les journaux générés automatiquement par un système
+      d'IA à haut risque pendant une période adaptée à sa destination, d'au moins six mois, sauf disposition
+      contraire notamment du droit de la protection des données (AIA:art19(1) pour le fournisseur, AIA:art26(6)
+      pour le déployeur). Ces journaux contenant des données personnelles de clients, le RGPD interdit
+      de les conserver sous une forme identifiante au-delà de la durée nécessaire aux finalités du traitement
+      (RGPD:art5(1)(e)) ; une conservation indéfinie « au cas où » n'est donc pas permise.
+    blind_units:
+    - AIA:art19(1)
+    - AIA:art26(6)
+    - RGPD:art5(1)(e)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g040
-  status: disputed
+  status: cross_checked
   type: cross_act
   lang: fr
   difficulty: hard
@@ -1338,22 +1405,25 @@ questions:
   units:
   - AIA:annIII(3)(a)
   - RGPD:art22(1)
+  - RGPD:art22(2)
   - RGPD:art9(1)
   - RGPD:art22(4)
   key_points:
   - Un système qui détermine l'admission dans un établissement d'enseignement figure à l'annexe III, point
     3 a).
   - Une personne a le droit de ne pas faire l'objet d'une décision fondée exclusivement sur un traitement
-    automatisé produisant des effets juridiques ou similaires.
+    automatisé produisant des effets juridiques ou similaires, sauf si la décision est nécessaire à un
+    contrat, autorisée par la loi ou fondée sur le consentement explicite.
   - Les données concernant la santé sont une catégorie particulière dont le traitement est interdit par
     principe.
   - Une décision automatisée admise par exception ne peut reposer sur ces catégories que si l'article
     9, paragraphe 2, point a) ou g), s'applique et que des mesures de sauvegarde appropriées sont en place.
   reference_answer: 'L''outil d''admission est un système à haut risque (AIA:annIII(3)(a)). Le candidat
     a le droit de ne pas faire l''objet d''une décision fondée exclusivement sur un traitement automatisé
-    (RGPD:art22(1)). Les données de santé sont une catégorie particulière (RGPD:art9(1)) : une décision
-    automatisée admise par exception ne peut se fonder sur elles que si l''article 9, paragraphe 2, point
-    a) ou g), s''applique et que des mesures appropriées de sauvegarde sont en place (RGPD:art22(4)).'
+    (RGPD:art22(1)), sauf si elle est nécessaire à un contrat, autorisée par la loi ou fondée sur son
+    consentement explicite (RGPD:art22(2)). Les données de santé sont une catégorie particulière (RGPD:art9(1))
+    : même dans ces cas, une décision automatisée ne peut se fonder sur elles que si l''article 9, paragraphe
+    2, point a) ou g), s''applique et que des mesures appropriées de sauvegarde sont en place (RGPD:art22(4)).'
   source: ''
   notes: ''
   reviewed_at: null
@@ -1414,3 +1484,29 @@ questions:
     disagreement: La réponse repose sur une « décision automatisée admise par exception » sans citer RGPD:art22(2),
       qui énumère ces exceptions (contrat, loi, consentement explicite) et auquel renvoie l'art. 22(4)
       ; selon R4, cette condition qui change la réponse pratique devrait figurer dans les unités.
+  - checked_at: '2026-12-24T15:06:45Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), passage après décisions du 24.12, à l'aveugle puis
+      sur la fiche avec R1-R5
+    blind_answer: 'En principe non : une décision d''admission prise exclusivement par un traitement automatisé
+      affecte le candidat de manière significative, et il a le droit de ne pas en faire l''objet (RGPD:art22(1)),
+      sauf si la décision est nécessaire au contrat, autorisée par le droit de l''Union ou national, ou
+      fondée sur son consentement explicite (RGPD:art22(2)). Les informations médicales sont des données
+      concernant la santé, catégorie particulière (RGPD:art9(1)) : une telle décision automatisée ne peut
+      se fonder sur elles que si le candidat y a explicitement consenti (art. 9(2)(a)) ou s''il existe
+      un motif d''intérêt public important prévu par la loi (art. 9(2)(g)), avec des mesures de sauvegarde
+      appropriées (RGPD:art22(4)). En outre, un système d''IA utilisé pour déterminer l''admission dans
+      un établissement d''enseignement est à haut risque au sens de l''AI Act (AIA:annIII(3)(a)), ce qui
+      impose notamment un contrôle humain.'
+    blind_units:
+    - RGPD:art22(1)
+    - RGPD:art22(2)
+    - RGPD:art9(1)
+    - RGPD:art22(4)
+    - AIA:annIII(3)(a)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''

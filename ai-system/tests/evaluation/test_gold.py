@@ -497,6 +497,20 @@ class TestStatusRiskAndLanguage:
         assert "[f1] 1.00" in text and "[e1]" not in text
         assert "relecture manuelle" in text
 
+    def test_more_than_five_units_is_flagged(self, tmp_path: Path) -> None:
+        six = tuple(f"AIA:art5(1)({c})" for c in "abcdef")
+        text = self._report(
+            tmp_path,
+            [
+                _strict(id="c1", type="classification", regime_tested="prohibited",
+                        expected_risk=("prohibited",), units=six),
+                _strict(id="c2", question="Autre ?", type="classification",
+                        regime_tested="prohibited", expected_risk=("minimal",), units=six[:5]),
+            ],
+        )  # fmt: skip
+        assert "## Plus de 5 unités attendues, R5 (1)" in text
+        assert "- [c1] 6 unités" in text and "[c2] 5" not in text
+
 
 class TestNotGpai:
     def _errors(self, **kw: object) -> list[str]:

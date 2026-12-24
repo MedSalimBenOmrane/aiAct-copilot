@@ -62,6 +62,7 @@ QUESTION_TYPES = frozenset(
 LANGS = frozenset({"fr", "en"})
 SPLITS = frozenset({"dev", "test"})
 STATUSES = ("draft", "cross_checked", "disputed", "validated", "rejected")
+MAX_UNITS = 5  # règle R5 du guide : au-delà, resserrer la question
 # Acceptées dans le jeu de test et la séparation dev/test. ``validated`` est
 # réservé à une décision de l'utilisateur (outil de relecture).
 ACCEPTED_STATUSES = frozenset({"cross_checked", "validated"})
@@ -677,6 +678,14 @@ def status_report(quotas: Quotas, *, root: Path = GOLD_DIR, unit_texts: Mapping[
     lines += ["", f"## Recopie au-dessus de {quotas.copy_threshold} ({len(flagged)})", ""]
     lines += flagged or ["Aucune."]
     lines += ["", f"Questions EN non contrôlées ({english}) : relecture manuelle de la recopie."]
+
+    too_many = [
+        f"- [{q.id}] {len(q.units)} unités : {q.question}"
+        for _, q in filled
+        if q.status != "rejected" and len(q.units) > MAX_UNITS
+    ]
+    lines += ["", f"## Plus de {MAX_UNITS} unités attendues, R5 ({len(too_many)})", ""]
+    lines += too_many or ["Aucune."]
     return "\n".join(lines) + "\n"
 
 

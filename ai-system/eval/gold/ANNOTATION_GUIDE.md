@@ -41,7 +41,7 @@ Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles 
   `classification` cite au moins un article ou une annexe **(contrôlé)**.
 - Chaque unité existe dans `data/processed/units.jsonl` **(contrôlé)**.
 
-Règles décidées après la première contre-vérification :
+Règles décidées après les contre-vérifications des lots 1 et 2 (à appliquer dès la rédaction) :
 
 - **R1. Définitions** : une définition (AIA art. 3, RGPD art. 4) n'est attendue que si la
   question porte sur la qualification elle-même (« est-ce une donnée biométrique ? »).
@@ -51,7 +51,12 @@ Règles décidées après la première contre-vérification :
 - **R3. Chapeau** : si le contenu utile est dans le chapeau (montant, délai, moment), citer
   le paragraphe (`AIA:art99(4)`), pas le point qui ne fait que nommer le cas.
 - **R4. Exceptions et conditions** : une exception ou une condition qui change la réponse
-  pratique figure dans les unités **et** dans les key_points.
+  pratique figure dans les unités **et** dans les key_points. R4 ne vaut que pour une
+  exception qui **peut s'appliquer aux faits décrits** (une exception pour les PME n'est pas
+  attendue si la question ne parle pas d'une PME).
+- **R5. Cinq unités au plus** : une question attend 5 unités au maximum. Si la réponse en
+  demande davantage, on resserre la question (un seul acte, un seul aspect) au lieu
+  d'allonger la liste. `--status` signale les questions qui dépassent.
 
 ## Key points (`key_points`)
 
@@ -146,8 +151,15 @@ Un **sous-agent IA neuf par question**, sans le contexte de la génération :
 Accord complet (tous les critères, et pour une classification `expected_risk` à
 l'aveugle = `expected_risk` de la fiche) → `cross_checked` ; sinon → `disputed`, avec le
 point de désaccord en une phrase **(contrôlé)**. Les deux réponses restent dans le
-fichier (`reference_answer` et `cross_checks[].blind_answer`). **On ne corrige pas une
-question pour obtenir l'accord** : seules les décisions de l'utilisateur la modifient.
+fichier (`reference_answer` et `cross_checks[].blind_answer`).
+
+**Correction** : à partir du lot 3, chaque lot a droit à **une seule passe de correction**
+après le premier passage, et seulement quand le **texte d'une unité** justifie le
+désaccord (une unité manque, un key_point n'est pas écrit dans le texte, la réponse le
+contredit). On ne corrige jamais pour obtenir l'accord sur un point de jugement. Les
+questions corrigées sont recontrôlées par de nouveaux sous-agents neufs ; ce qui reste en
+désaccord passe en `disputed` et attend la décision de l'utilisateur. Pour les lots 1 et
+2, seules les décisions de l'utilisateur ont modifié les questions.
 
 `cross_checks` est une liste, un enregistrement par passage, dans l'ordre. Après une
 correction décidée par l'utilisateur, la question est recontrôlée par un **nouveau**

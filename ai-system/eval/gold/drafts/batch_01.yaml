@@ -955,7 +955,7 @@ questions:
     agreement: true
     disagreement: ''
 - id: g019
-  status: disputed
+  status: cross_checked
   type: multi_article
   lang: fr
   difficulty: medium
@@ -966,22 +966,25 @@ questions:
   - AIA:art51(2)
   - AIA:art51(1)(a)
   - AIA:art52(1)
+  - AIA:art52(2)
   - AIA:art55(1)
   key_points:
   - Au-delà de 10^25 opérations en virgule flottante, le modèle est présumé avoir des capacités à fort
-    impact.
-  - Il est alors classé comme modèle d'IA à usage général présentant un risque systémique.
+    impact et il est classé comme modèle d'IA à usage général présentant un risque systémique.
   - Le fournisseur en informe la Commission sans tarder et au plus tard deux semaines après que le critère
     est rempli.
+  - 'La présomption est réfutable : avec sa notification, le fournisseur peut présenter des arguments
+    étayés montrant qu''exceptionnellement le modèle ne présente pas de risque systémique.'
   - Le fournisseur évalue le modèle, y compris par des essais contradictoires, et atténue les risques
     systémiques.
   - Il signale les incidents graves au Bureau de l'IA et assure un niveau approprié de cybersécurité.
   reference_answer: Au-delà de 10^25 FLOP, le modèle est présumé avoir des capacités à fort impact (AIA:art51(2))
     ; il est donc classé comme modèle présentant un risque systémique (AIA:art51(1)(a)). Vous devez en
-    informer la Commission sans tarder et au plus tard dans les deux semaines (AIA:art52(1)). En plus
-    des obligations des articles 53 et 54, vous devez évaluer le modèle avec des essais contradictoires,
-    évaluer et atténuer les risques systémiques, signaler les incidents graves au Bureau de l'IA et garantir
-    la cybersécurité du modèle (AIA:art55(1)).
+    informer la Commission sans tarder et au plus tard dans les deux semaines (AIA:art52(1)) ; vous pouvez
+    joindre à cette notification des arguments étayés montrant qu'exceptionnellement le modèle ne présente
+    pas de risque systémique (AIA:art52(2)). Sinon, en plus des obligations des articles 53 et 54, vous
+    devez évaluer le modèle avec des essais contradictoires, évaluer et atténuer les risques systémiques,
+    signaler les incidents graves au Bureau de l'IA et garantir la cybersécurité du modèle (AIA:art55(1)).
   source: ''
   notes: 'AIA:art55(1) entier : la réponse utilise les quatre points a) à d).'
   reviewed_at: null
@@ -1049,6 +1052,31 @@ questions:
     disagreement: 'Selon R4, il manque AIA:art52(2) dans les unités et un key_point : avec sa notification,
       le fournisseur peut démontrer qu''exceptionnellement le modèle ne présente pas de risque systémique,
       donc la présomption de l''art. 51(2) est réfutable et le classement n''est pas automatique.'
+  - checked_at: '2026-12-24T15:06:45Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), passage après décisions du 24.12, à l'aveugle puis
+      sur la fiche avec R1-R5
+    blind_answer: Au-delà de 10^25 FLOP de calcul cumulé d'entraînement, votre modèle est présumé avoir
+      des capacités à fort impact (AIA:art51(2)) et relève donc de la catégorie des modèles d'IA à usage
+      général présentant un risque systémique (AIA:art51(1)(a)). Vous devez le notifier à la Commission
+      sans tarder et au plus tard dans les deux semaines (AIA:art52(1)), notification à laquelle vous
+      pouvez joindre des arguments suffisamment étayés pour démontrer qu'exceptionnellement le modèle
+      ne présente pas de risque systémique, la présomption étant réfutable (AIA:art52(2)). À défaut, outre
+      les obligations des articles 53 et 54, vous devez évaluer le modèle (y compris par des essais contradictoires),
+      évaluer et atténuer les risques systémiques, suivre et signaler les incidents graves au Bureau de
+      l'IA et garantir un niveau approprié de cybersécurité (AIA:art55(1)).
+    blind_units:
+    - AIA:art51(2)
+    - AIA:art51(1)(a)
+    - AIA:art52(1)
+    - AIA:art52(2)
+    - AIA:art55(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g020
   status: cross_checked
   type: multi_article
