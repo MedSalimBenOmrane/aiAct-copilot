@@ -1,0 +1,49 @@
+# Phase 2b : fenêtre du reranker pour l'usage interactif (décision de l'utilisateur,
+# 2026-12-24). Écrite et commitée AVANT de calculer le moindre score de fenêtre réduite ;
+# jamais modifiée ensuite.
+#
+# Trio validé (ADR-001/ADR-002) : paragraph_header · Qwen3-Embedding-0.6B · dense.
+# Reranker : Qwen3-Reranker-0.6B (révision e61197ed4502), format officiel, instruction de
+# la phase 1. Split dev seulement (67 questions du corpus) ; le test n'est pas utilisé.
+phase: phase2b_window
+split: dev
+trio: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense}
+reranker: qwen3-reranker-0.6b
+task: "Given a question about EU law (AI Act or GDPR), retrieve the legal provisions that answer it"
+
+# 1. Accélération sans changer les scores : paires triées par longueur, lots limités en
+#    nombre de tokens (complément compris), SDPA (déjà actif). Contrôle : écart maximal
+#    de probabilité (sigmoïde du score) <= 0,001 avec les scores en cache de la phase 2,
+#    sur toutes les paires des 67 questions (fenêtre de 19 000 tokens). Sinon : arrêt.
+acceleration:
+  max_abs_prob_diff: 0.001
+
+# 2. Fenêtres (tokens o200k_base, passages entiers, au plus 200) ; 19 000 = référence.
+#    Scores : ceux du cache de la phase 2 (un cross-encoder note chaque paire
+#    indépendamment ; une fenêtre plus petite est un préfixe de la liste de recherche).
+#    Latence : mesurée seule, à chaud (3 questions d'échauffement), sur les 67 questions,
+#    par question : encodage de la requête + recherche dense + reranking de la fenêtre
+#    (aiact.evaluation.bench, sans cache de requête ni de reranking).
+windows: [5000, 6000, 8000, 10000, 12000, 19000]
+max_passages: 200
+
+# 3. Règle de choix, appliquée telle quelle :
+#    a. fenêtre interactive candidate = la plus grande fenêtre dont la latence p95 est
+#       <= 3 s sur cette machine (RTX 2000 Ada Laptop, fp16) ;
+#    b. un seul test : composite de cette fenêtre contre « aucun reranker » sur le même
+#       trio (0,550 en phase 2), apparié par question : Wilcoxon bilatéral, alpha 0,05,
+#       avec écart moyen > 0 ; IC 95 % par bootstrap apparié (10 000 tirages, graine 2026)
+#       donné à titre indicatif. Pas de correction : un seul test.
+#    c. significatif -> réglage interactif ; sinon, ou aucune fenêtre sous 3 s -> pas de
+#       reranker en interactif. Dans les deux cas, 19 000 tokens reste documentée comme
+#       option « analyse approfondie », non interactive.
+rule:
+  latency_p95_max_s: 3.0
+  test: wilcoxon_two_sided
+  alpha: 0.05
+  n_resamples: 10000
+  seed: 2026
+composite:   # identique aux phases 1 et 2
+  article_recall@4000tok: 0.50
+  paragraph_recall@4000tok: 0.25
+  article_ndcg@10: 0.25
