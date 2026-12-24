@@ -5,12 +5,16 @@ description = "AI Act Copilot : service IA (RAG et évaluation) sur l'AI Act et 
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "huggingface-hub>=0.30",
     "lxml>=5.3",
     "numpy>=2.0",
     "pgvector>=0.3.6",
     "psycopg[binary]>=3.2",
     "pyyaml>=6.0",
+    "rank-bm25>=0.2.2",
+    "sentence-transformers>=5.0",
     "tiktoken>=0.8",
+    "torch>=2.6",
 ]
 
 [dependency-groups]
@@ -28,6 +32,16 @@ eval = [
 
 [tool.uv]
 default-groups = ["dev", "eval"]  # la CI et `uv sync` installent aussi l'évaluation
+
+# PyTorch CUDA 12.6 : dernière série de roues qui garde les GPU Pascal (sm_61,
+# GTX 1050 Ti de la machine finale) tout en couvrant Ada (sm_89, développement).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
 
 [build-system]
 requires = ["hatchling"]
