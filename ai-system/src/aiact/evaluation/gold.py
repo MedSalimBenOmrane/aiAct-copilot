@@ -19,7 +19,8 @@ Format YAML :
         source: "Lignes directrices de la Commission, p. 12"   # facultatif
 
 Une question hors corpus (`out_of_corpus`) n'a pas d'unité : elle ne compte
-que dans les métriques de refus. Seules les questions acceptées entrent dans
+que dans les métriques de refus. Son champ ``refusal_reason`` dit pourquoi le
+refus est attendu (voir REFUSAL_REASONS). Seules les questions acceptées entrent dans
 la séparation dev/test et dans les phases d'évaluation : ``cross_checked``
 (accord complet d'une contre-vérification indépendante par un sous-agent IA)
 ou ``validated`` (décision de l'utilisateur, jamais attribuée automatiquement).
@@ -92,6 +93,11 @@ EXPECTED_RISKS = (
     "not_gpai",  # seulement si regime_tested = gpai
 )
 _EXCLUSIVE_RISKS = ("minimal", "not_ai_system", "not_gpai")  # ne se cumulent avec rien
+# Raison du refus attendu pour une question hors corpus :
+# - other_law : la question relève d'un autre texte que l'AI Act et le RGPD ;
+# - nonexistent_provision : elle cite une disposition qui n'existe pas ;
+# - not_in_corpus : elle demande un fait, un avis ou une donnée absents des textes.
+REFUSAL_REASONS = ("other_law", "nonexistent_provision", "not_in_corpus")
 # Citation d'un point par le paragraphe : « AIA:art5(1), point f) ».
 _POINT_CITATION_RE = re.compile(
     r"(?P<unit>(?:AIA|RGPD):(?:art|ann)[0-9IVXLC]+[a-z]?\([0-9A-Za-z.]+\))\)?,\s+points?\s+"
@@ -159,6 +165,7 @@ class GoldQuestion:
     reviewed_at: str | None = None
     regime_tested: str | None = None
     expected_risk: tuple[str, ...] = ()
+    refusal_reason: str | None = None  # out_of_corpus seulement
     cross_checks: tuple[CrossCheck, ...] = ()  # un par passage, dans l'ordre
 
     @property
@@ -212,6 +219,7 @@ def _question_from_dict(raw: dict[str, Any]) -> GoldQuestion:
         reviewed_at=raw.get("reviewed_at"),
         regime_tested=raw.get("regime_tested"),
         expected_risk=tuple(raw.get("expected_risk") or ()),
+        refusal_reason=raw.get("refusal_reason"),
         cross_checks=tuple(CrossCheck.from_dict(c) for c in raw.get("cross_checks") or ()),
     )
 
@@ -243,6 +251,7 @@ _FIELD_ORDER = (
     "lang",
     "difficulty",
     "question",
+    "refusal_reason",
     "units",
     "key_points",
     "reference_answer",
@@ -261,7 +270,7 @@ def question_to_dict(q: GoldQuestion) -> dict[str, Any]:
     row["key_points"] = list(q.key_points)
     row["expected_risk"] = list(q.expected_risk)
     row["cross_checks"] = [c.to_dict() for c in q.cross_checks]
-    optional = {"regime_tested", "expected_risk", "cross_checks"}  # absents si vides
+    optional = {"regime_tested", "expected_risk", "refusal_reason", "cross_checks"}  # si vides
     return {key: row[key] for key in _FIELD_ORDER if key not in optional or row[key]}
 
 
@@ -340,6 +349,7 @@ def validate_gold(
                 errors.append(f"{where} question dans le corpus sans key_points")
         elif q.units:
             errors.append(f"{where} question hors corpus avec des unités")
+        errors.extend(_refusal_errors(q, where, strict=strict))
         if q.type == "cross_act" and len({u.split(":", 1)[0] for u in q.units}) < 2:
             errors.append(f"{where} cross_act doit citer l'AI Act ET le RGPD")
         if q.type == "multi_article":
@@ -353,6 +363,21 @@ def validate_gold(
         if strict:
             errors.extend(_strict_errors(q, where))
     return errors
+
+
+def _refusal_errors(q: GoldQuestion, where: str, *, strict: bool) -> list[str]:
+    """Raison du refus : réservée au hors corpus, exigée en mode strict."""
+    if q.in_corpus:
+        return (
+            [f"{where} refusal_reason réservé aux questions hors corpus"]
+            if q.refusal_reason
+            else []
+        )
+    if q.refusal_reason is None:
+        return [f"{where} refusal_reason manquant (hors corpus)"] if strict else []
+    if q.refusal_reason not in REFUSAL_REASONS:
+        return [f"{where} refusal_reason {q.refusal_reason!r} hors de {list(REFUSAL_REASONS)}"]
+    return []
 
 
 def _cross_check_errors(q: GoldQuestion, where: str) -> list[str]:
@@ -381,6 +406,8 @@ def _cross_check_errors(q: GoldQuestion, where: str) -> list[str]:
             errors.append(f"{tag} : point de désaccord manquant")
     if q.status == "cross_checked" and not q.cross_checks[-1].agreement:
         errors.append(f"{where} cross_checked exige un accord complet au dernier passage")
+    if q.status == "cross_checked" and not q.in_corpus and q.cross_checks[-1].blind_units:
+        errors.append(f"{where} hors corpus cross_checked alors qu'une unité trouvée y répond")
     return errors
 
 

@@ -233,6 +233,7 @@ class TestStrictRules:
             key_points=(),
             reference_answer="Refus motivé.",
             difficulty="easy",
+            refusal_reason="not_in_corpus",
         )
         assert validate_gold([q], strict=True, known_units=self.KNOWN) == []
 
@@ -728,3 +729,54 @@ class TestMainUtf8:
         sys.stdout.flush()
         written = raw.getvalue().decode("utf-8").replace("\r\n", "\n")  # console Windows
         assert written == "écart (acceptées − quota)\n"
+
+
+class TestRefusalReason:
+    """Question hors corpus : refus motivé, avec la raison du refus (refusal_reason)."""
+
+    KNOWN = frozenset({"AIA:art5(1)"})
+
+    def _oc(self, **kw: object) -> GoldQuestion:
+        base = {
+            "type": "out_of_corpus",
+            "units": (),
+            "key_points": (),
+            "reference_answer": "Refus motivé.",
+            "difficulty": "easy",
+            "refusal_reason": "other_law",
+        }
+        base.update(kw)
+        return _q(**base)
+
+    def _errors(self, q: GoldQuestion) -> list[str]:
+        return validate_gold([q], strict=True, known_units=self.KNOWN)
+
+    @pytest.mark.parametrize("reason", ["other_law", "nonexistent_provision", "not_in_corpus"])
+    def test_known_reasons_are_valid(self, reason: str) -> None:
+        assert self._errors(self._oc(refusal_reason=reason)) == []
+
+    def test_unknown_reason_is_rejected(self) -> None:
+        errors = validate_gold([self._oc(refusal_reason="opinion")])
+        assert any("refusal_reason" in e for e in errors), errors
+
+    def test_strict_requires_a_reason(self) -> None:
+        errors = self._errors(self._oc(refusal_reason=None))
+        assert any("refusal_reason manquant" in e for e in errors), errors
+
+    def test_reserved_to_out_of_corpus(self) -> None:
+        errors = validate_gold([_q(refusal_reason="other_law")])
+        assert any("refusal_reason réservé" in e for e in errors), errors
+
+    def test_cross_checked_needs_no_unit_found(self) -> None:
+        found = _check(blind_units=("AIA:art5(1)",))
+        errors = self._errors(self._oc(status="cross_checked", cross_checks=(found,)))
+        assert any("unité trouvée" in e for e in errors), errors
+        none = _check(blind_units=())
+        assert self._errors(self._oc(status="cross_checked", cross_checks=(none,))) == []
+
+    def test_round_trip(self, tmp_path: Path) -> None:
+        q = self._oc(refusal_reason="nonexistent_provision")
+        dump_gold([q], tmp_path / "g.yaml")
+        assert load_gold(tmp_path / "g.yaml") == [q]
+        dump_gold([_q()], tmp_path / "h.yaml")
+        assert "refusal_reason" not in (tmp_path / "h.yaml").read_text(encoding="utf-8")

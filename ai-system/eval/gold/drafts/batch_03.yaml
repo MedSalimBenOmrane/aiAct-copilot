@@ -914,7 +914,7 @@ questions:
     agreement: true
     disagreement: ''
 - id: g056
-  status: disputed
+  status: cross_checked
   type: classification
   regime_tested: transparency
   expected_risk:
@@ -927,21 +927,24 @@ questions:
   units:
   - AIA:art50(4)
   - AIA:art50(5)
+  - AIA:art3(60)
   key_points:
+  - Un hypertrucage est une image, un contenu audio ou vidéo généré ou manipulé par l'IA, présentant une
+    ressemblance avec des personnes existantes et pouvant être perçu à tort comme authentique.
   - Le déployeur d'un système d'IA qui génère ou manipule une image constituant un hypertrucage indique
     que le contenu a été généré ou manipulé par une IA.
   - Lorsque le contenu fait partie d'une œuvre ou d'un programme manifestement satirique, l'obligation
-    se limite à divulguer l'existence du contenu manipulé.
-  - Cette divulgation se fait d'une manière appropriée qui n'entrave pas l'affichage ou la jouissance
-    de l'œuvre.
+    se limite à divulguer l'existence du contenu manipulé, d'une manière appropriée qui n'entrave pas
+    l'affichage ou la jouissance de l'œuvre.
   - L'information est fournie de manière claire et reconnaissable au plus tard lors de la première exposition,
     et respecte les exigences d'accessibilité.
-  reference_answer: Oui, mais de façon allégée. Le déployeur d'un système d'IA qui produit un hypertrucage
-    doit indiquer que le contenu a été généré ou manipulé par une IA ; pour une œuvre manifestement satirique,
-    l'obligation se limite à divulguer l'existence de ce contenu d'une manière appropriée qui n'entrave
-    pas l'affichage ou la jouissance de l'œuvre (AIA:art50(4)). Cette information doit être claire et
-    reconnaissable, donnée au plus tard lors de la première diffusion de l'image, et conforme aux exigences
-    d'accessibilité (AIA:art50(5)).
+  reference_answer: Oui, mais de façon allégée. Une image manipulée par l'IA qui ressemble à une personne
+    existante et peut être perçue à tort comme authentique est un hypertrucage (AIA:art3(60)). Le déployeur
+    d'un système d'IA qui produit un hypertrucage doit indiquer que le contenu a été généré ou manipulé
+    par une IA ; pour une œuvre manifestement satirique, l'obligation se limite à divulguer l'existence
+    de ce contenu d'une manière appropriée qui n'entrave pas l'affichage ou la jouissance de l'œuvre (AIA:art50(4)).
+    Cette information doit être claire et reconnaissable, donnée au plus tard lors de la première diffusion
+    de l'image, et conforme aux exigences d'accessibilité (AIA:art50(5)).
   source: Lignes directrices art. 50 (transparency-art50), p. 48, cas transparency-art50#56
   notes: ''
   reviewed_at: null
@@ -998,6 +1001,30 @@ questions:
     disagreement: 'Selon R1, il manque AIA:art3(60) : la conclusion repose sur la qualification d''hypertrucage
       (ressemblance avec une personne existante, contenu pouvant être perçu à tort comme authentique),
       un critère qui n''est écrit que dans cette définition.'
+  - checked_at: '2026-12-24T15:48:11Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), contre-vérification après décision de l'utilisateur
+      (g056 +art3(60), g059 key_point « favoriser »)
+    blind_answer: 'L''image retouchée par IA représentant un ministre réel, susceptible d''être perçue
+      à tort comme authentique, est un hypertrucage (AIA:art3(60)) : la production, en tant que déployeur,
+      doit en principe indiquer que le contenu a été généré ou manipulé par une IA (AIA:art50(4)). Comme
+      le contenu fait partie d''un programme manifestement satirique, l''obligation se limite à divulguer
+      l''existence de ce contenu manipulé d''une manière appropriée qui n''entrave pas l''affichage ou
+      la jouissance de l''œuvre (AIA:art50(4), AIA:rec134). Cette information doit être fournie de manière
+      claire et reconnaissable, au plus tard lors de la première exposition, et respecter les exigences
+      d''accessibilité (AIA:art50(5)).'
+    blind_units:
+    - AIA:art3(60)
+    - AIA:art50(4)
+    - AIA:art50(5)
+    - AIA:rec134
+    blind_expected_risk:
+    - transparency
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
 - id: g057
   status: cross_checked
   type: classification
@@ -1130,7 +1157,7 @@ questions:
     agreement: true
     disagreement: ''
 - id: g059
-  status: disputed
+  status: cross_checked
   type: classification
   regime_tested: minimal
   expected_risk:
@@ -1152,7 +1179,8 @@ questions:
   - Pour les systèmes autres qu'à haut risque, l'application de ces exigences relève de codes de conduite
     volontaires.
   - 'L''obligation de maîtrise de l''IA s''applique néanmoins : le fournisseur et la chaîne, déployeur,
-    prennent des mesures pour que leur personnel dispose d''un niveau suffisant de maîtrise de l''IA.'
+    prennent des mesures pour favoriser le développement de la maîtrise de l''IA par leur personnel, sans
+    être tenus de garantir un niveau spécifique.'
   reference_answer: 'Aucune exigence propre aux systèmes à haut risque : prévoir des commandes de marchandises
     n''est pas un usage listé à l''annexe III (AIA:art6(2)), et l''application volontaire de ces exigences
     relève seulement de codes de conduite (AIA:art95(1)). En revanche, le fournisseur et la chaîne, en
@@ -1215,6 +1243,28 @@ questions:
       de l''IA », ce qui n''est pas écrit dans AIA:art4(1) version consolidée : ce texte impose seulement
       de prendre des mesures pour favoriser le développement de la maîtrise de l''IA et précise que l''obligation
       ne contraint pas à garantir un niveau spécifique ; il faut aligner le key_point sur la reference_answer.'
+  - checked_at: '2026-12-24T15:48:11Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), contre-vérification après décision de l'utilisateur
+      (g056 +art3(60), g059 key_point « favoriser »)
+    blind_answer: 'Un système de prévision des commandes de denrées pour un supermarché n''est pas un
+      composant de sécurité d''un produit couvert par l''annexe I (AIA:art6(1)) et ne relève d''aucun
+      cas d''usage de l''annexe III (AIA:art6(2)) : il n''est donc pas à haut risque. Il ne constitue
+      pas non plus une pratique interdite et ne déclenche pas d''obligation de transparence, puisqu''il
+      n''interagit pas avec des personnes et ne génère pas de contenu. Il relève du risque minimal : la
+      seule exigence qui s''applique est l''obligation pour le fournisseur et le déployeur de prendre
+      des mesures pour favoriser la maîtrise de l''IA par leur personnel (AIA:art4).'
+    blind_units:
+    - AIA:art6(1)
+    - AIA:art6(2)
+    - AIA:art4
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: g060
   status: cross_checked
   type: definition

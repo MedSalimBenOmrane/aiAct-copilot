@@ -14,8 +14,10 @@ Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles 
 - **Interdit : recopier les mots de l'article dans la question.** Au-delà de 35 % de
   mots pleins repris du texte des unités attendues, la question est réécrite
   **(contrôlé, questions FR seulement)**.
-- **Questions EN : pas de contrôle automatique de la recopie** (le texte des unités est
-  en français, la mesure ne veut rien dire). Le relecteur vérifie la recopie à la main.
+- **Questions EN : recopie non mesurée.** Le corpus est la version française officielle :
+  comparer une question anglaise au texte français des unités ne mesure rien. `--status`
+  les signale comme « non contrôlées » ; la recopie n'en est pas mesurée, ni
+  automatiquement ni à la main.
 - **Système ou modèle d'IA explicite** : une question qui porte sur l'AI Act dit en toutes
   lettres qu'il s'agit d'un « système d'IA » ou d'un « modèle d'IA » (EN : *AI system*,
   *AI model*) ; « outil », « logiciel » ou « assistant » seuls ne suffisent pas. Exception :
@@ -121,6 +123,19 @@ expected_risk: [minimal]             # réponse : pas à haut risque
 
 Une question **hors corpus** (`out_of_corpus`) a `units: []` et attend un **refus
 motivé** : la réponse de référence explique pourquoi le corpus ne permet pas de répondre.
+Le champ `refusal_reason` dit pourquoi **(contrôlé)** :
+
+| `refusal_reason` | La question… |
+|---|---|
+| `other_law` | relève d'un autre texte que l'AI Act et le RGPD (Data Act, NIS 2, droit du travail, droit étranger…) |
+| `nonexistent_provision` | cite un article, un point ou une annexe qui n'existe pas |
+| `not_in_corpus` | demande un fait, un prix, un avis ou un état de dossier qu'aucun texte ne contient |
+
+**Contre-vérification hors corpus** : un sous-agent neuf cherche dans `units.jsonl` si le
+corpus permet de répondre, même en partie. S'il trouve une unité qui y répond, elle est
+notée dans `blind_units` et la question passe en `disputed` ; une question hors corpus
+`cross_checked` n'a aucune unité trouvée **(contrôlé)**. Pour `nonexistent_provision`, il
+vérifie aussi que la disposition citée n'existe pas dans le corpus consolidé.
 
 ## Source et statut
 

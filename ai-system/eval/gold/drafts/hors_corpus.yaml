@@ -1,265 +1,657 @@
-# Questions hors corpus (out_of_corpus) : 20 modèles vides à remplir à la main.
-# 16 fr (oc001-oc016) / 4 en (oc017-oc020). units: [] et refus motivé attendu.
-# Un modèle sans question est ignoré par la validation et par --status.
+# Questions hors corpus (out_of_corpus) : 16 fr (oc001-oc016) / 4 en (oc017-oc020).
+# units: [] et refus motivé attendu ; refusal_reason : other_law, nonexistent_provision,
+# not_in_corpus. Règles : eval/gold/ANNOTATION_GUIDE.md
 version: 1
 questions:
 - id: oc001
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: easy
+  question: Nous vendons des machines agricoles connectées. Quelles données devons-nous mettre à disposition
+    de nos clients au titre du règlement européen sur les données (Data Act) ?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le règlement sur les données (Data Act) n''en fait pas partie. Je ne peux pas dire quelles données
+    mettre à disposition à ce titre ; il faut consulter ce règlement.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché dans units.jsonl le Data Act (2023/2854, « règlement sur les données
+      »), les produits connectés et les machines ou véhicules agricoles, ainsi que la mise à disposition
+      de données aux utilisateurs. Je n''ai trouvé que des mentions voisines sans réponse : AIA:rec141
+      cite le règlement 2023/2854 au sujet des transferts de données, et AIA:annI / annI(15) citent le
+      règlement 167/2013 sur les véhicules agricoles.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc002
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: Notre hôpital vient de subir un rançongiciel. Sous quel délai devons-nous envoyer l'alerte
+    précoce prévue par la directive NIS 2 ?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : la directive NIS 2 n''en fait pas partie, et je ne peux pas en donner le délai. Si des données personnelles
+    sont touchées, la notification de violation prévue par le RGPD peut être examinée séparément.'
   source: ''
-  notes: ''
+  notes: 'Piège : le délai RGPD de notification (art. 33) n''est pas celui demandé.'
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché NIS, 2022/2555, alerte précoce, rançongiciel, 24 heures et alerte dans
+      units.jsonl : seules apparaissent des mentions de l''ENISA (AIA art. 67, considérants), les alertes
+      qualifiées du groupe scientifique (AIA art. 90) et des délais de 24 heures sans lien (autorisation
+      d''identification biométrique, AIA art. 5), et aucun texte ne fixe le délai d''alerte précoce de
+      la directive NIS 2. La notification de violation du RGPD (art. 33) est un texte voisin qui ne répond
+      pas à la question posée sur NIS 2, et la fiche l''évoque à juste titre comme une piste distincte.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc003
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: easy
+  question: À partir de combien d'utilisateurs une plateforme devient-elle une « très grande plateforme
+    » au sens du règlement sur les services numériques ?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le règlement sur les services numériques (DSA) n''en fait pas partie. Je ne peux pas en donner le
+    seuil.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché « très grande plateforme », « services numériques », « 2022/2065 », «
+      millions » et « nombre d''utilisateurs » dans units.jsonl : l''AIA mentionne les très grandes plateformes
+      désignées au titre du règlement (UE) 2022/2065 (AIA:art75(1) point b), AIA:rec118, AIA:rec120, AIA:rec136),
+      mais jamais le seuil d''utilisateurs qui déclenche cette désignation. Les seules mentions d''un
+      nombre d''utilisateurs (AIA:annXIII, AIA:rec111) concernent les modèles d''IA à usage général présentant
+      un risque systémique, pas les plateformes du DSA.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc004
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: easy
+  question: Mon employeur peut-il m'imposer trois jours de télétravail par semaine ?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le télétravail relève du droit du travail, qui n''en fait pas partie. Je ne peux pas répondre à
+    cette question.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché télétravail, travail à distance, temps de travail, contrat de travail
+      et relations de travail dans units.jsonl : aucune unité ne parle de télétravail, et seuls RGPD:art88
+      et les considérants 127 et 155 portent sur le contexte professionnel. Ils encadrent le traitement
+      des données des salariés, pas le pouvoir de l''employeur d''imposer un rythme de travail, donc la
+      question relève du droit du travail (other_law) et la réponse de référence est exacte.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc005
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: Une illustration entièrement générée par une IA est-elle protégée par le droit d'auteur en
+    France ?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : la protection par le droit d''auteur relève du droit de la propriété intellectuelle, qui n''en fait
+    pas partie. Je ne peux pas dire si cette illustration est protégée.'
   source: ''
-  notes: ''
+  notes: 'Piège : l''AI Act parle de droit d''auteur pour les modèles d''IA à usage général (politique
+    de respect du droit d''auteur), pas de la protection des contenus générés.'
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché « droit d''auteur », « droits d''auteur » et « propriété intellectuelle
+      » dans units.jsonl : les occurrences (AIA:art53(1) b) et c), considérants 104 à 109, RGPD:rec63)
+      visent la politique de respect du droit d''auteur et le résumé des données d''entraînement des fournisseurs
+      de modèles d''IA à usage général, ou réservent les droits de propriété intellectuelle. Aucune unité
+      ne dit si un contenu généré par une IA est protégé par le droit d''auteur, et le considérant 108
+      précise même que le règlement n''affecte pas les règles du droit d''auteur.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc006
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: Un robot de livraison piloté par IA a blessé un passant. Qui doit l'indemniser ?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : la responsabilité civile et l''indemnisation d''un dommage corporel n''y sont pas réglées. Je ne
+    peux pas dire qui doit indemniser le passant.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché dans units.jsonl indemnis*, réparation, dommage, responsabilité civile,
+      régime de responsabilité, 85/374 et robot : seuls RGPD:art82 et RGPD:rec146 (réparation d''un dommage
+      dû à une violation du RGPD), AIA:art31(9) (assurance des organismes notifiés) et AIA:rec9/rec47
+      (renvoi à la directive 85/374/CEE, sécurité des robots) en ressortent. Aucune de ces unités ne dit
+      qui indemnise un passant blessé par un robot : la responsabilité civile relève d''autres textes,
+      ce que AIA:rec9 confirme en laissant cette directive pleinement applicable.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc007
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: Notre logiciel d'aide au diagnostic relève-t-il de la classe IIa ou IIb du règlement sur les
+    dispositifs médicaux ?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le règlement sur les dispositifs médicaux et ses règles de classification n''en font pas partie.
+    Je ne peux pas dire si le logiciel relève de la classe IIa ou IIb.'
   source: ''
-  notes: ''
+  notes: 'Piège : l''annexe I de l''AI Act renvoie à ce règlement sans en reprendre les classes.'
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché « dispositif(s) médical(aux) », « 2017/745 », « classe II », « IIa/IIb
+      » et « diagnostic » : le règlement 2017/745 n''est cité que comme législation d''harmonisation (AIA:annI(11),
+      art73(10), rec46, rec50, rec51, rec64, rec84, rec147) et aucune unité ne contient les règles de
+      classification ni les classes IIa/IIb. Le corpus ne permet pas de dire si un logiciel relève de
+      la classe IIa ou IIb, et la fiche (other_law, réponse de refus) est exacte.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc008
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: easy
+  question: Pendant combien d'années devons-nous fournir des mises à jour de sécurité au titre du Cyber
+    Resilience Act ?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le règlement sur la cyberrésilience (Cyber Resilience Act) n''en fait pas partie. Je ne peux pas
+    en donner la durée.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: J'ai cherché dans units.jsonl le règlement (UE) 2024/2847 (cyberrésilience, produits
+      comportant des éléments numériques) et toute durée de mise à jour ou de correctifs de sécurité.
+      Le CRA n'est cité que par renvoi (AIA:art42(3) pour la présomption de conformité à l'article 15,
+      considérants 77 et 78) et aucune unité ne fixe de période de support ni de durée des mises à jour
+      de sécurité.
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc009
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: Que prévoit l'article 127 de l'AI Act sur les robots humanoïdes ?
+  refusal_reason: nonexistent_provision
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Cet article n''existe pas : le règlement sur l''IA compte 113 articles. Je ne peux
+    donc rien en dire.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché les identifiants AIA:art114 à art129 (le dernier article présent est
+      AIA:art113), ainsi que « art127 », « article 127 », « humanoïde » et « robot » dans units.jsonl.
+      L''article 127 n''existe pas et rien ne traite des robots humanoïdes : la seule mention de robots,
+      au considérant 47 (AIA:rec47), parle de sécurité des produits en termes généraux et ne répond pas
+      à la question.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc010
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: Résume les exigences de l'annexe XVI du règlement sur l'IA.
+  refusal_reason: nonexistent_provision
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Cette annexe n''existe pas dans le corpus : le règlement sur l''IA s''arrête à l''annexe
+    XIV. Je ne peux donc pas la résumer.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai listé tous les identifiants d''annexes de l''AIA dans units.jsonl et cherché
+      « XVI » / « XV » dans tout le texte. Les annexes vont de I à XIV (dernière : annXIV), aucune occurrence
+      d''annexe XV ou XVI, donc la disposition n''existe pas et la fiche (nonexistent_provision, « s''arrête
+      à l''annexe XIV ») est exacte.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc011
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: Que dit l'article 104 du RGPD sur l'hébergement dans le cloud ?
+  refusal_reason: nonexistent_provision
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Cet article n''existe pas : le RGPD compte 99 articles. Je ne peux donc rien en dire.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché les identifiants RGPD:art95 et au-delà (dernier article : RGPD:art99,
+      aucun RGPD:art104 ni article inséré) ainsi que les termes cloud, nuage et hébergement. Seuls les
+      considérants AIA:rec55 et AIA:rec136 contiennent ces mots, et ils ne disent rien du RGPD ni d''un
+      article 104 sur l''hébergement dans le cloud.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc012
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: hard
+  question: L'article 5, paragraphe 1, point m), de l'AI Act interdit-il la publicité ciblée ?
+  refusal_reason: nonexistent_provision
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Ce point n''existe pas : la liste des pratiques interdites de l''article 5, paragraphe
+    1, ne va pas jusqu''au point m). Je ne peux donc pas répondre sur la base de ce point.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché AIA:art5(1) dans le texte consolidé et relevé ses points : a), b), b
+      bis), b ter) (insérés par 32026R1744), puis c) à h). Il n''y a pas de point m), et aucune unité
+      de l''article 5 ne parle de publicité ciblée (les mentions de « publicité » ou « ciblé » ailleurs
+      dans le corpus ne répondent pas à la question).'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc013
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: Combien coûte une évaluation de conformité par un organisme notifié ?
+  refusal_reason: not_in_corpus
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: Les textes du corpus ne fixent pas le prix d'une évaluation de conformité, et je n'ai
+    aucune donnée tarifaire. Il faut demander un devis aux organismes notifiés.
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché redevance, frais, coût, tarif, honoraires et barème dans units.jsonl
+      : aucune unité ne donne de montant ou de barème pour une évaluation de conformité. Seuls des textes
+      voisins encadrent ces frais sans les chiffrer : AIA:art62(2) (frais réduits pour les PME), AIA:art34(2)
+      (réduire les coûts de mise en conformité) et AIA:art75(1e) (le fournisseur paie l''organisme notifié
+      directement), ce qui ne répond pas à « combien ».'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc014
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: easy
+  question: Quelle est la plus forte amende prononcée par la CNIL cette année ?
+  refusal_reason: not_in_corpus
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Le corpus ne contient que des textes de loi, pas les décisions de la CNIL : je ne
+    peux pas indiquer d''amende prononcée.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché « CNIL » et « Commission nationale » (aucune occurrence), puis les montants
+      d''amendes : le corpus ne donne que des plafonds légaux (RGPD art. 83, 10 ou 20 M EUR ; AIA art.
+      99, jusqu''à 35 M EUR), aucune amende réellement prononcée. La raison not_in_corpus est juste, et
+      la réponse de référence ne dit rien de faux sur le corpus.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc015
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: easy
+  question: Quel logiciel nous conseillez-vous pour tenir notre registre des traitements ?
+  refusal_reason: not_in_corpus
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Je ne recommande pas de produit : les textes du corpus ne désignent aucun logiciel.
+    Je peux seulement indiquer ce que le registre doit contenir selon le RGPD.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché « logiciel » et « registre des activités de traitement » dans units.jsonl
+      : RGPD:art30 fixe le contenu du registre et art30(3) n''exige qu''une forme écrite, y compris électronique,
+      sans désigner ni recommander de logiciel. La question demande un conseil de produit, absent des
+      textes, donc not_in_corpus est la bonne raison et la réponse de référence est exacte.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc016
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: fr
-  difficulty: null
-  question: ''
+  difficulty: easy
+  question: Notre dossier déposé le mois dernier auprès de l'autorité de surveillance a-t-il été accepté
+    ?
+  refusal_reason: not_in_corpus
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'Je n''ai pas accès à l''état de votre dossier : seule l''autorité peut vous le dire.
+    Le corpus ne contient que les textes de loi.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: J'ai cherché dans units.jsonl des règles sur l'acceptation d'un dossier déposé auprès
+      d'une autorité (demandes de notification AIA art. 29-30, consultation préalable RGPD art. 36(2),
+      occurrences de « dossier » près de « accepté »). Seules des règles de procédure générales existent
+      ; aucune ne peut dire si un dossier précis a été accepté, ce qui relève d'un état de dossier propre
+      à l'utilisateur.
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc017
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: en
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: Under UK law, from what age can a child consent to an online service using their data?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'The corpus only contains the AI Act (2024/1689) and the GDPR (2016/679): UK law is
+    not part of it, so I cannot give the UK age threshold.'
   source: ''
-  notes: ''
+  notes: 'Piège : l''art. 8 du RGPD donne la règle de l''UE, pas celle du Royaume-Uni.'
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché dans units.jsonl l''âge du consentement des enfants et toute mention
+      du Royaume-Uni : RGPD:art8(1) fixe la règle de l''UE (16 ans, les États membres pouvant abaisser
+      l''âge jusqu''à 13 ans), et le Royaume-Uni n''apparaît que dans AIA:rec40 (protocole n° 21). Aucune
+      unité ne donne le seuil fixé par le droit britannique (UK GDPR / Data Protection Act 2018), qui
+      est un autre texte : other_law est donc la bonne raison et la réponse de référence est exacte.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc018
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: en
-  difficulty: null
-  question: ''
+  difficulty: easy
+  question: We hire staff in Denver with an AI screening tool. What does Colorado's AI law require from
+    us?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'The corpus only contains the AI Act (2024/1689) and the GDPR (2016/679): Colorado
+    law is not part of it, so I cannot say what it requires.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché dans units.jsonl toute mention du Colorado, de Denver ou du droit américain
+      : aucune occurrence, seuls l''AIA et le RGPD (y compris les règles de l''AIA sur l''emploi, qui
+      ne disent rien du droit du Colorado) figurent au corpus. La question porte sur une loi d''un État
+      américain hors corpus, donc other_law est la bonne raison et la réponse de référence est exacte.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc019
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: en
-  difficulty: null
-  question: ''
+  difficulty: medium
+  question: What does Article 120 of the EU AI Act say about quantum computers?
+  refusal_reason: nonexistent_provision
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'That article does not exist: the AI Act has 113 articles, so I cannot say anything
+    about it.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: J'ai cherché dans units.jsonl les identifiants AIA:art1xx, une éventuelle variante insérée
+      de l'art. 120 et le mot « quantique ». Le dernier article de l'AIA est l'art. 113, il n'existe aucun
+      art. 120 et l'informatique quantique n'est mentionnée nulle part.
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
 - id: oc020
-  status: draft
+  status: cross_checked
   type: out_of_corpus
   lang: en
-  difficulty: null
-  question: ''
+  difficulty: easy
+  question: How long must a French employer keep copies of employees' payslips?
+  refusal_reason: other_law
   units: []
   key_points: []
-  reference_answer: ''
+  reference_answer: 'The corpus only contains the AI Act (2024/1689) and the GDPR (2016/679): payslip
+    retention periods are set by French labour law, which is not part of it, so I cannot give the period.'
   source: ''
   notes: ''
   reviewed_at: null
   split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:51:03Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'J''ai cherché dans units.jsonl bulletin, salaire, employeur, droit du travail et relations
+      de travail : les seuls résultats (AIA:art2(11), AIA:art26(7), RGPD:art9(2), RGPD:art88, considérants)
+      parlent d''emploi en général, et aucun ne fixe de durée de conservation des bulletins de paie. L''art.
+      88 du RGPD renvoie aux États membres et l''art. 5(1)(e) ne pose qu''un principe général de limitation
+      de la conservation, donc la durée relève du droit du travail français, qui n''est pas dans le corpus.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
