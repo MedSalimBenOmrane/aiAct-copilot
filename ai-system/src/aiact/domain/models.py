@@ -12,11 +12,17 @@ class LegalUnit:
         id: Identifiant canonique (cf. `aiact.domain.legal`), ex. "AIA:art6(1)".
         text: Texte officiel de l'unité (version française).
         heading: Intitulé de l'article ou de l'annexe parente, s'il existe.
+        kind: Type d'unité (article, paragraphe, point, annexe, point_annexe, considerant).
+        parent: Identifiant de l'article ou de l'annexe parente (None au premier niveau).
+        path: Chemin dans l'acte, ex. "Chapitre I › Article premier".
     """
 
     id: str
     text: str
     heading: str = ""
+    kind: str = ""
+    parent: str | None = None
+    path: str = ""
 
 
 @dataclass
