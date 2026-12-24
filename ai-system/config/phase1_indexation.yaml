@@ -10,8 +10,9 @@
 #   (révisions et formats d'instruction : aiact.adapters.embedding.sentence_transformer)
 #
 # Budget de tokens : 4000 (o200k_base), PROPOSÉ. Contrôle du budget (fenêtre fixe
-# + BM25, dev, 67 questions du corpus) : aucun des budgets 2000 / 4000 / 6000 n'est
-# saturé (rappel article très en dessous de 0,95), tous départagent ; 4000 est
+# + BM25, dev, 67 questions du corpus, MLflow « phase1_budget_check ») : rappel
+# article 0,080 / 0,152 / 0,219 et paragraphe 0,061 / 0,079 / 0,129 à 2000 / 4000 /
+# 6000 tokens. Aucun budget n'est saturé (< 0,95) : tous départagent ; 4000 est
 # proche du contexte réellement donné au LLM (budget.total 6000 - réserve 800 -
 # consignes), à confirmer en phase 3.
 phase: phase1_indexation
