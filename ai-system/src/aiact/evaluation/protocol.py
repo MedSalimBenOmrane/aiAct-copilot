@@ -69,6 +69,9 @@ class DecisionRule:
     n_resamples: int = 10_000
     seed: int = 0
     max_finalists: int = 1
+    # Départage des ex aequo : clés croissantes (« cost », « latency » ou une clé
+    # d'empreinte fournie par candidat, ex. « peak_vram_gb », « dim »).
+    tiebreak: tuple[str, ...] = ("cost", "latency")
 
 
 @dataclass(frozen=True)
@@ -119,7 +122,7 @@ def parse_phase(raw: Mapping[str, Any]) -> PhaseSpec:
             split=str(raw["split"]),
             weights=weights,
             guardrails=tuple(Guardrail(**g) for g in raw.get("guardrails") or ()),
-            decision=DecisionRule(**(raw.get("decision") or {})),
+            decision=_decision_rule(raw.get("decision") or {}),
             candidates=candidates,
             repetitions=int(raw.get("repetitions", 1)),
             description=str(raw.get("description", "")),
@@ -128,6 +131,13 @@ def parse_phase(raw: Mapping[str, Any]) -> PhaseSpec:
         raise ProtocolError(f"protocole mal formé : {exc}") from exc
     _validate(spec)
     return spec
+
+
+def _decision_rule(raw: Mapping[str, Any]) -> DecisionRule:
+    values = dict(raw)
+    if "tiebreak" in values:
+        values["tiebreak"] = tuple(str(k) for k in values["tiebreak"])
+    return DecisionRule(**values)
 
 
 def _validate(spec: PhaseSpec) -> None:

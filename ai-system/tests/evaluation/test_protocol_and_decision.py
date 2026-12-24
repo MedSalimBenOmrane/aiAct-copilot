@@ -155,3 +155,39 @@ class TestDecide:
         )
         assert set(d.finalists) == {"strong", "tie"}
         assert d.finalists[0] == d.winner
+
+
+class TestTiebreak:
+    """Départage des ex aequo : VRAM au pic, puis dimension, puis latence (décision du 17/12)."""
+
+    def test_footprint_keys_order_the_tied_candidates(self) -> None:
+        from aiact.evaluation.protocol import DecisionRule
+
+        rule = DecisionRule(n_resamples=200, seed=0, tiebreak=("peak_vram_gb", "dim", "latency"))
+        same = [0.5, 0.6, 0.7, 0.4, 0.55] * 4
+        outcomes = [
+            CandidateOutcome("big", same, 0.0, 0.01, footprint={"peak_vram_gb": 3.2, "dim": 1024}),
+            CandidateOutcome(
+                "small", same, 0.0, 0.50, footprint={"peak_vram_gb": 1.3, "dim": 1024}
+            ),
+            CandidateOutcome("bm25", same, 0.0, 0.90, footprint={"peak_vram_gb": 0.0, "dim": 0}),
+        ]
+        assert decide(outcomes, rule).winner == "bm25"
+        assert decide(outcomes[:2], rule).winner == "small"
+
+    def test_missing_footprint_key_is_an_error(self) -> None:
+        from aiact.evaluation.protocol import DecisionRule
+
+        rule = DecisionRule(n_resamples=200, seed=0, tiebreak=("peak_vram_gb",))
+        with pytest.raises(KeyError, match="peak_vram_gb"):
+            decide([CandidateOutcome("a", [0.5] * 10, 0.0, 0.1)], rule)
+
+    def test_tiebreak_is_part_of_the_locked_protocol(self) -> None:
+        from aiact.evaluation.protocol import parse_phase
+
+        raw = {"phase": "p", "split": "dev", "composite": {"weights": {"m": 1.0}},
+               "candidates": [{"name": "a"}],
+               "decision": {"tiebreak": ["peak_vram_gb", "dim", "latency"]}}  # fmt: skip
+        spec = parse_phase(raw)
+        assert spec.decision.tiebreak == ("peak_vram_gb", "dim", "latency")
+        assert parse_phase({**raw, "decision": {}}).protocol_hash() != spec.protocol_hash()

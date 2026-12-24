@@ -1,20 +1,31 @@
 # Phase 1 : découpage × embeddings × méthode de recherche, recherche SEULE
-# (ni reranker, ni sélecteur, ni LLM). PROPOSITION, NON VERROUILLÉE : le
-# protocole (poids, garde-fous, règle de décision, split) est figé dans
-# eval/runs/phase1/protocol.lock.json au premier lancement, après accord.
+# (ni reranker, ni sélecteur, ni LLM). Protocole figé dans
+# eval/runs/phase1_indexation/protocol.lock.json au premier lancement.
 #
 # Candidats fournis par l'utilisateur (ticket T-12) : 28 configurations =
-# 4 BM25 + 12 dense + 12 hybrides RRF (k = 60), 4 découpages × 3 modèles :
-#   paragraph, paragraph_header, article, fixed_512_64 (aiact.adapters.chunking.legal)
+# 4 BM25 + 12 dense + 12 hybrides RRF, 4 découpages × 3 modèles :
+#   paragraph, paragraph_header, article, fixed (aiact.adapters.chunking.legal)
 #   bge-m3 5617a9f61b02, e5-large-instruct 274baa43b0e1, qwen3-0.6b 97b0c614be4d
-#   (révisions et formats d'instruction : aiact.adapters.embedding.sentence_transformer)
+#   (révisions, dimensions et formats d'instruction : aiact.adapters.embedding.sentence_transformer)
 #
-# Budget de tokens : 4000 (o200k_base), PROPOSÉ. Contrôle du budget (fenêtre fixe
-# + BM25, dev, 67 questions du corpus, MLflow « phase1_budget_check ») : rappel
-# article 0,080 / 0,152 / 0,219 et paragraphe 0,061 / 0,079 / 0,129 à 2000 / 4000 /
-# 6000 tokens. Aucun budget n'est saturé (< 0,95) : tous départagent ; 4000 est
-# proche du contexte réellement donné au LLM (budget.total 6000 - réserve 800 -
-# consignes), à confirmer en phase 3.
+# Réglages validés par l'utilisateur avant verrouillage :
+# - budget de tokens 4000 (o200k_base) ; garde-fou article_recall@20 >= 0,20 ;
+#   instruction de recherche ci-dessous (e5 et Qwen3 ; bge-m3 n'en a pas) ;
+# - taille des passages (seuil de coupe des paragraphes et fenêtre fixe) : 384 tokens,
+#   chevauchement 48 (1/8) : la plus grande taille parmi 448 / 384 / 320 qui laisse au
+#   plus 1 % de passages tronqués pour e5, choisie sur les troncatures seulement
+#   (448 -> 4,8 % de fenêtres tronquées ; 384 -> 0 %). Les articles entiers restent
+#   tronqués pour e5 (512 tokens) : limite réelle du modèle ;
+# - BM25 : analyse française standard (élisions, mots vides et racinisation Snowball),
+#   pondération Lucene (idf toujours positive, k1 = 1,2, b = 0,75), réglage unique ;
+# - hybride RRF : k = 60, profondeur de chaque liste avant la fusion = 100 ;
+# - départage des ex aequo : VRAM au pic, puis dimension des vecteurs, puis latence
+#   (décision du 17/12).
+#
+# Contrôle du budget (fenêtre fixe + BM25, dev, 67 questions du corpus), rappel article
+# à 2000 / 4000 / 6000 tokens : 0,080 / 0,152 / 0,219 avant correction (fenêtre 512/64,
+# BM25 sans analyse) ; 0,152 / 0,296 / 0,393 après (fenêtre 384/48, analyse française).
+# Aucun budget saturé (< 0,95).
 phase: phase1_indexation
 description: "Découpage × embeddings × recherche, recherche seule, sur dev (80 questions, 67 du corpus)."
 split: dev            # le split test n'est jamais utilisé ici
@@ -25,46 +36,45 @@ composite:
     paragraph_recall@4000tok: 0.25   # rappel paragraphe au même budget
     article_ndcg@10: 0.25
 guardrails:
-  # PROPOSÉ, à valider avant verrouillage. Les modèles au-dessus de 4 Go de VRAM
-  # (machine finale) sont refusés AVANT les essais (aiact.evaluation.model_probe),
-  # ils n'apparaissent pas comme candidats.
+  # Les modèles au-dessus de 4 Go de VRAM (machine finale) sont refusés AVANT les
+  # essais (aiact.evaluation.model_probe) ; aucun ne l'a été.
   - {metric: article_recall@20, min: 0.20}   # plancher : élimine une config cassée
 decision:
-  # Règle commune (aiact.evaluation.decision) : meilleur composite parmi les
-  # éligibles ; Wilcoxon apparié par question + Holm (alpha 0,05), bootstrap
-  # apparié IC 95 % ; si l'écart n'est pas significatif, le moins cher puis le
-  # plus rapide (coût nul en phase 1 : la latence départage).
+  # Règle commune (aiact.evaluation.decision) : meilleur composite parmi les éligibles ;
+  # Wilcoxon apparié par question + Holm (alpha 0,05), bootstrap apparié IC 95 % ;
+  # ex aequo départagés par `tiebreak`.
   alpha: 0.05
   n_resamples: 10000
   seed: 2026
-  max_finalists: 2     # deux trios peuvent être départagés en phase 2
+  max_finalists: 2
+  tiebreak: [peak_vram_gb, dim, latency]
 task: &task "Given a question about EU law (AI Act or GDPR), retrieve the legal provisions that answer it"
 candidates:
-  - {name: paragraph__bm25, params: {chunking: paragraph, method: bm25, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph_header__bm25, params: {chunking: paragraph_header, method: bm25, retrieve_k: 100, token_budget: 4000}}
-  - {name: article__bm25, params: {chunking: article, method: bm25, retrieve_k: 100, token_budget: 4000}}
-  - {name: fixed_512_64__bm25, params: {chunking: fixed_512_64, method: bm25, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph__bge-m3__dense, params: {chunking: paragraph, embedding: bge-m3, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph_header__bge-m3__dense, params: {chunking: paragraph_header, embedding: bge-m3, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: article__bge-m3__dense, params: {chunking: article, embedding: bge-m3, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: fixed_512_64__bge-m3__dense, params: {chunking: fixed_512_64, embedding: bge-m3, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph__e5-large-instruct__dense, params: {chunking: paragraph, embedding: e5-large-instruct, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph_header__e5-large-instruct__dense, params: {chunking: paragraph_header, embedding: e5-large-instruct, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: article__e5-large-instruct__dense, params: {chunking: article, embedding: e5-large-instruct, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: fixed_512_64__e5-large-instruct__dense, params: {chunking: fixed_512_64, embedding: e5-large-instruct, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph__qwen3-0.6b__dense, params: {chunking: paragraph, embedding: qwen3-0.6b, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph_header__qwen3-0.6b__dense, params: {chunking: paragraph_header, embedding: qwen3-0.6b, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: article__qwen3-0.6b__dense, params: {chunking: article, embedding: qwen3-0.6b, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: fixed_512_64__qwen3-0.6b__dense, params: {chunking: fixed_512_64, embedding: qwen3-0.6b, method: dense, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph__bge-m3__hybrid, params: {chunking: paragraph, embedding: bge-m3, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph_header__bge-m3__hybrid, params: {chunking: paragraph_header, embedding: bge-m3, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: article__bge-m3__hybrid, params: {chunking: article, embedding: bge-m3, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: fixed_512_64__bge-m3__hybrid, params: {chunking: fixed_512_64, embedding: bge-m3, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph__e5-large-instruct__hybrid, params: {chunking: paragraph, embedding: e5-large-instruct, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph_header__e5-large-instruct__hybrid, params: {chunking: paragraph_header, embedding: e5-large-instruct, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: article__e5-large-instruct__hybrid, params: {chunking: article, embedding: e5-large-instruct, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: fixed_512_64__e5-large-instruct__hybrid, params: {chunking: fixed_512_64, embedding: e5-large-instruct, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph__qwen3-0.6b__hybrid, params: {chunking: paragraph, embedding: qwen3-0.6b, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: paragraph_header__qwen3-0.6b__hybrid, params: {chunking: paragraph_header, embedding: qwen3-0.6b, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: article__qwen3-0.6b__hybrid, params: {chunking: article, embedding: qwen3-0.6b, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
-  - {name: fixed_512_64__qwen3-0.6b__hybrid, params: {chunking: fixed_512_64, embedding: qwen3-0.6b, method: hybrid_rrf, rrf_k: 60, task: *task, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph__bm25, params: {chunking: paragraph, method: bm25, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph_header__bm25, params: {chunking: paragraph_header, method: bm25, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: article__bm25, params: {chunking: article, method: bm25, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: fixed__bm25, params: {chunking: fixed, method: bm25, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph__bge-m3__dense, params: {chunking: paragraph, embedding: bge-m3, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph_header__bge-m3__dense, params: {chunking: paragraph_header, embedding: bge-m3, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: article__bge-m3__dense, params: {chunking: article, embedding: bge-m3, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: fixed__bge-m3__dense, params: {chunking: fixed, embedding: bge-m3, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph__e5-large-instruct__dense, params: {chunking: paragraph, embedding: e5-large-instruct, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph_header__e5-large-instruct__dense, params: {chunking: paragraph_header, embedding: e5-large-instruct, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: article__e5-large-instruct__dense, params: {chunking: article, embedding: e5-large-instruct, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: fixed__e5-large-instruct__dense, params: {chunking: fixed, embedding: e5-large-instruct, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph__qwen3-0.6b__dense, params: {chunking: paragraph, embedding: qwen3-0.6b, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph_header__qwen3-0.6b__dense, params: {chunking: paragraph_header, embedding: qwen3-0.6b, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: article__qwen3-0.6b__dense, params: {chunking: article, embedding: qwen3-0.6b, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: fixed__qwen3-0.6b__dense, params: {chunking: fixed, embedding: qwen3-0.6b, method: dense, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph__bge-m3__hybrid, params: {chunking: paragraph, embedding: bge-m3, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph_header__bge-m3__hybrid, params: {chunking: paragraph_header, embedding: bge-m3, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: article__bge-m3__hybrid, params: {chunking: article, embedding: bge-m3, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: fixed__bge-m3__hybrid, params: {chunking: fixed, embedding: bge-m3, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph__e5-large-instruct__hybrid, params: {chunking: paragraph, embedding: e5-large-instruct, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph_header__e5-large-instruct__hybrid, params: {chunking: paragraph_header, embedding: e5-large-instruct, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: article__e5-large-instruct__hybrid, params: {chunking: article, embedding: e5-large-instruct, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: fixed__e5-large-instruct__hybrid, params: {chunking: fixed, embedding: e5-large-instruct, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph__qwen3-0.6b__hybrid, params: {chunking: paragraph, embedding: qwen3-0.6b, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: paragraph_header__qwen3-0.6b__hybrid, params: {chunking: paragraph_header, embedding: qwen3-0.6b, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: article__qwen3-0.6b__hybrid, params: {chunking: article, embedding: qwen3-0.6b, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}
+  - {name: fixed__qwen3-0.6b__hybrid, params: {chunking: fixed, embedding: qwen3-0.6b, method: hybrid_rrf, rrf_k: 60, rrf_depth: 100, task: *task, chunk_tokens: 384, retrieve_k: 100, token_budget: 4000}}

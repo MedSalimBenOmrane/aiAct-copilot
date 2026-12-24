@@ -30,6 +30,7 @@ class EmbeddingModelSpec:
     model_id: str
     revision: str
     query_template: str  # {task} et {query}
+    dim: int = 1024  # dimension des vecteurs (départage de la phase 1)
 
 
 EMBEDDING_MODELS = {
@@ -99,7 +100,10 @@ class SentenceTransformerEmbedder:
         out = self.model.encode(
             texts, batch_size=self.batch_size, normalize_embeddings=True, convert_to_numpy=True
         )
-        return np.asarray(out, dtype=np.float32)
+        matrix = np.asarray(out, dtype=np.float32)
+        if matrix.shape[1] != self.spec.dim:
+            raise ValueError(f"{self.spec.name} : dimension {matrix.shape[1]} != {self.spec.dim}")
+        return matrix
 
     def _cached(self, kind: str, texts: list[str], prepared: list[str]) -> np.ndarray:
         if not texts:

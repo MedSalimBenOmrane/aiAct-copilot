@@ -16,7 +16,7 @@ construit le candidat et mesure SEULEMENT l'étape de la phase), puis :
 
 import json
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -127,7 +127,9 @@ class PhaseRunner:
         run_dir: Path,
         tracker: MlflowTracker | None = None,
         allow_test: bool = False,
+        footprint: Mapping[str, Mapping[str, float]] | None = None,
     ) -> None:
+        self.footprint = dict(footprint or {})  # clés de départage par candidat (VRAM, dim…)
         self.spec = spec
         self.allow_test = allow_test  # le split test ne sert qu'une fois (rapport final)
         self.all_questions = list(questions)
@@ -189,6 +191,7 @@ class PhaseRunner:
                 cost=s.cost,
                 latency=s.latency,
                 violations=tuple(s.violations),
+                footprint=self.footprint.get(s.name, {}),
             )
             for s in summaries.values()
         ]
@@ -204,6 +207,7 @@ class PhaseRunner:
             "n_questions": len(questions),
             "n_common_questions": len(common),
             "repetitions": self.spec.repetitions,
+            "footprint": self.footprint,
             "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
         }
         report = PhaseReport(self.spec.phase, decision, summaries, manifest, common)

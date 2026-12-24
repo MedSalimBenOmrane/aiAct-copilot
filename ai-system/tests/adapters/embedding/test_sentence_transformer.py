@@ -21,7 +21,7 @@ class FakeModel:
 
     def encode(self, texts, batch_size, normalize_embeddings, convert_to_numpy, **_):
         self.calls.append(list(texts))
-        out = np.array([[len(t), 1.0] for t in texts], dtype=np.float64)
+        out = np.array([[len(t), 1.0] + [0.0] * 1022 for t in texts], dtype=np.float64)
         return out / np.linalg.norm(out, axis=1, keepdims=True)
 
 
@@ -30,6 +30,7 @@ class TestFormats:
         assert EMBEDDING_MODELS["bge-m3"].revision.startswith("5617a9f61b02")
         assert EMBEDDING_MODELS["e5-large-instruct"].revision.startswith("274baa43b0e1")
         assert EMBEDDING_MODELS["qwen3-0.6b"].revision.startswith("97b0c614be4d")
+        assert {m.dim for m in EMBEDDING_MODELS.values()} == {1024}
 
     @pytest.mark.parametrize(
         ("name", "expected"),

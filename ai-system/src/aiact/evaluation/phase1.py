@@ -10,6 +10,7 @@ Commandes (aucune ne lance les 28 configurations ni ne touche au split test) :
 
     uv run python -m aiact.evaluation.phase1 --budget-check   # rappel fenêtre fixe + BM25, dev
     uv run python -m aiact.evaluation.phase1 --dry-run        # 28 configs sur le mini jeu factice
+    uv run python -m aiact.evaluation.phase1 --run            # verrouille et lance la phase (dev)
 """
 
 import sys
@@ -20,7 +21,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from aiact.adapters.chunking.legal import make_chunker
+from aiact.adapters.chunking.legal import CHUNK_TOKENS, make_chunker
 from aiact.adapters.retrieval.bm25 import BM25Retriever
 from aiact.adapters.retrieval.dense import DenseRetriever
 from aiact.adapters.retrieval.hybrid_rrf import HybridRRFRetriever
@@ -52,30 +53,30 @@ class RetrieverFactory:
         self.corpus = corpus
         self.count = count
         self.load_embedder = load_embedder
-        self.chunks: dict[str, list[Chunk]] = {}
+        self.chunks: dict[tuple[str, int], list[Chunk]] = {}
         self.embedders: dict[str, MatrixEmbedder] = {}
-        self._bm25: dict[str, BM25Retriever] = {}
-        self._vectors: dict[tuple[str, str, str], np.ndarray] = {}
+        self._bm25: dict[tuple[str, int], BM25Retriever] = {}
+        self._vectors: dict[tuple[str, int, str, str], np.ndarray] = {}
 
-    def chunks_for(self, chunking: str) -> list[Chunk]:
-        if chunking not in self.chunks:
-            chunker = make_chunker(chunking, self.count)
-            self.chunks[chunking] = [
+    def chunks_for(self, chunking: str, size: int = CHUNK_TOKENS) -> list[Chunk]:
+        if (chunking, size) not in self.chunks:
+            chunker = make_chunker(chunking, self.count, size)
+            self.chunks[(chunking, size)] = [
                 c for act, units in self.corpus.items() for c in chunker.chunk(act, units)
             ]
-        return self.chunks[chunking]
+        return self.chunks[(chunking, size)]
 
-    def _bm25_for(self, chunking: str) -> BM25Retriever:
-        if chunking not in self._bm25:
-            self._bm25[chunking] = BM25Retriever(self.chunks_for(chunking))
-        return self._bm25[chunking]
+    def _bm25_for(self, chunking: str, size: int) -> BM25Retriever:
+        if (chunking, size) not in self._bm25:
+            self._bm25[(chunking, size)] = BM25Retriever(self.chunks_for(chunking, size))
+        return self._bm25[(chunking, size)]
 
-    def _dense_for(self, chunking: str, embedding: str, task: str) -> DenseRetriever:
+    def _dense_for(self, chunking: str, size: int, embedding: str, task: str) -> DenseRetriever:
         if embedding not in self.embedders:
             self.embedders[embedding] = self.load_embedder(embedding, task)
         embedder = self.embedders[embedding]
-        key = (chunking, embedding, task)
-        chunks = self.chunks_for(chunking)
+        key = (chunking, size, embedding, task)
+        chunks = self.chunks_for(chunking, size)
         if key not in self._vectors:
             self._vectors[key] = embedder.embed_matrix([c.text for c in chunks])
         return DenseRetriever(embedder, chunks, self._vectors[key])  # type: ignore[arg-type]
@@ -83,13 +84,17 @@ class RetrieverFactory:
     def __call__(self, candidate: Candidate) -> Retriever:
         p = candidate.params
         method = p.get("method")
+        size = int(p.get("chunk_tokens", CHUNK_TOKENS))
         if method == "bm25":
-            return self._bm25_for(p["chunking"])
+            return self._bm25_for(p["chunking"], size)
         if method == "dense":
-            return self._dense_for(p["chunking"], p["embedding"], p["task"])
+            return self._dense_for(p["chunking"], size, p["embedding"], p["task"])
         if method == "hybrid_rrf":
-            dense = self._dense_for(p["chunking"], p["embedding"], p["task"])
-            return HybridRRFRetriever(dense, self._bm25_for(p["chunking"]), rrf_k=int(p["rrf_k"]))
+            dense = self._dense_for(p["chunking"], size, p["embedding"], p["task"])
+            return HybridRRFRetriever(
+                dense, self._bm25_for(p["chunking"], size), rrf_k=int(p["rrf_k"]),
+                depth=int(p["rrf_depth"]),
+            )  # fmt: skip
         raise ValueError(f"méthode inconnue : {method!r} ({list(METHODS)})")
 
 
@@ -98,7 +103,7 @@ def budget_recalls(
     questions: Sequence[GoldQuestion],
     *,
     budgets: Sequence[int] = BUDGETS,
-    chunking: str = "fixed_512_64",
+    chunking: str = "fixed",
     retrieve_k: int = 200,
 ) -> dict[str, float]:
     """Rappel moyen (article, paragraphe) à budget de tokens, avec une config neutre : BM25."""
@@ -158,7 +163,7 @@ def _budget_check(config: dict[str, Any]) -> dict[str, Any]:
     dev = select_split(load_gold(GOLD_V1_PATH), "dev")  # jamais le split test
     recalls = budget_recalls(factory, dev)
     result = {
-        "config": "fixed_512_64 + BM25",
+        "config": f"fixed {CHUNK_TOKENS}/{CHUNK_TOKENS // 8} + BM25 (analyse française)",
         "split": "dev",
         "n_questions": sum(q.in_corpus for q in dev),
         "recalls": recalls,
@@ -169,13 +174,88 @@ def _budget_check(config: dict[str, Any]) -> dict[str, Any]:
     )
     tracker.log_run(
         "phase1_budget_check",
-        "fixed_512_64+bm25",
-        params={"chunking": "fixed_512_64", "method": "bm25", "budgets": list(BUDGETS)},
+        f"fixed_{CHUNK_TOKENS}+bm25_fr",
+        params={
+            "chunking": "fixed",
+            "chunk_tokens": CHUNK_TOKENS,
+            "method": "bm25",
+            "analysis": "fr_snowball_lucene_idf",
+            "budgets": list(BUDGETS),
+        },
         tags={"role": "budget_check", "split": "dev"},
         metrics=recalls,
         artifacts={"budget_check.json": result},
     )
     return result
+
+
+def footprints(spec: Any, probe: Mapping[str, Any]) -> dict[str, dict[str, float]]:
+    """Clés de départage par candidat : VRAM au pic (model_probe) et dimension des vecteurs."""
+    from aiact.adapters.embedding.sentence_transformer import EMBEDDING_MODELS
+
+    out: dict[str, dict[str, float]] = {}
+    for c in spec.candidates:
+        name = c.params.get("embedding")
+        if c.params["method"] == "bm25" or name is None:
+            out[c.name] = {"peak_vram_gb": 0.0, "dim": 0.0}
+        else:
+            out[c.name] = {
+                "peak_vram_gb": float(probe["models"][name]["peak_vram_gb"]),
+                "dim": float(EMBEDDING_MODELS[name].dim),
+            }
+    return out
+
+
+def _evaluator(spec: Any, factory: RetrieverFactory, cache: Any = None) -> Any:
+    from aiact.evaluation.retrieval_eval import make_retrieval_evaluator
+
+    settings = spec.candidates[0].params
+    return make_retrieval_evaluator(
+        factory,
+        retrieve_k=int(settings["retrieve_k"]),
+        ks=(10, 20),
+        ndcg_k=10,
+        token_budgets=(int(settings["token_budget"]),),
+        cache=cache,
+    )
+
+
+def _run(config: dict[str, Any]) -> dict[str, Any]:
+    import json
+
+    from aiact.adapters.chunking.legal import load_corpus
+    from aiact.adapters.tokens.tiktoken_counter import create_token_counter
+    from aiact.cache import JsonCache, resolve_cache_root
+    from aiact.config import AI_SYSTEM_ROOT
+    from aiact.evaluation.gold import GOLD_V1_PATH, UNITS_PATH, load_gold, verify_frozen
+    from aiact.evaluation.protocol import load_phase
+    from aiact.evaluation.runner import PhaseRunner
+    from aiact.evaluation.tracking import MlflowTracker
+
+    verify_frozen(GOLD_V1_PATH)
+    spec = load_phase(AI_SYSTEM_ROOT / "config" / "phase1_indexation.yaml")
+    if spec.split != "dev":
+        raise ValueError("la phase 1 se lance sur dev")
+    probe = json.loads((AI_SYSTEM_ROOT / "eval" / "runs" / "phase1_probe.json").read_text("utf-8"))
+    factory = RetrieverFactory(
+        load_corpus(UNITS_PATH),
+        create_token_counter(config["token_counter"]),
+        load_embedder=real_loader(config),
+    )
+    runner = PhaseRunner(
+        spec,
+        load_gold(GOLD_V1_PATH),  # le lanceur ne garde que dev ; test refusé sans allow_test
+        _evaluator(spec, factory, JsonCache(resolve_cache_root(config), "retrieval")),
+        run_dir=AI_SYSTEM_ROOT / config["tracking"]["runs_dir"] / spec.phase,
+        tracker=MlflowTracker(
+            AI_SYSTEM_ROOT / config["tracking"]["db"],
+            AI_SYSTEM_ROOT / config["tracking"]["artifacts"],
+        ),
+        footprint=footprints(spec, probe),
+    )
+    report = runner.run()
+    return {"winner": report.decision.winner, "finalists": list(report.decision.finalists),
+            "tied": list(report.decision.tied), "reason": report.decision.reason}  # fmt: skip
 
 
 def _dry_run(config: dict[str, Any]) -> dict[str, Any]:
@@ -184,7 +264,6 @@ def _dry_run(config: dict[str, Any]) -> dict[str, Any]:
     from aiact.config import AI_SYSTEM_ROOT
     from aiact.evaluation.gold import load_gold
     from aiact.evaluation.protocol import load_phase
-    from aiact.evaluation.retrieval_eval import make_retrieval_evaluator
     from aiact.evaluation.runner import PhaseRunner
     from aiact.evaluation.tracking import MlflowTracker
 
@@ -195,14 +274,7 @@ def _dry_run(config: dict[str, Any]) -> dict[str, Any]:
         create_token_counter(config["token_counter"]),
         load_embedder=real_loader(config),
     )
-    settings = spec.candidates[0].params
-    evaluate = make_retrieval_evaluator(
-        factory,
-        retrieve_k=int(settings["retrieve_k"]),
-        ks=(10, 20),
-        ndcg_k=10,
-        token_budgets=(int(settings["token_budget"]),),
-    )
+    evaluate = _evaluator(spec, factory)
     # Windows : la base SQLite de MLflow reste ouverte jusqu'à la fin du processus.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         runner = PhaseRunner(
@@ -211,6 +283,15 @@ def _dry_run(config: dict[str, Any]) -> dict[str, Any]:
             evaluate,
             run_dir=Path(tmp) / "run",
             tracker=MlflowTracker(Path(tmp) / "mlflow.db", Path(tmp) / "mlruns"),
+            footprint=footprints(
+                spec,
+                {
+                    "models": {
+                        m: {"peak_vram_gb": 1.0}
+                        for m in ("bge-m3", "e5-large-instruct", "qwen3-0.6b")
+                    }
+                },
+            ),
         )
         report = runner.run()
     return {
@@ -232,8 +313,10 @@ def main(argv: list[str] | None = None) -> int:
         result = _budget_check(config)
     elif args == ["--dry-run"]:
         result = _dry_run(config)
+    elif args == ["--run"]:
+        result = _run(config)
     else:
-        print("usage : python -m aiact.evaluation.phase1 --budget-check | --dry-run")
+        print("usage : python -m aiact.evaluation.phase1 --budget-check | --dry-run | --run")
         return 2
     print(json.dumps(result, indent=1, ensure_ascii=False))
     return 0

@@ -11,7 +11,7 @@ from aiact.adapters.retrieval.bm25 import BM25Retriever
 from aiact.adapters.retrieval.dense import DenseRetriever
 from aiact.adapters.retrieval.hybrid_rrf import HybridRRFRetriever
 from aiact.evaluation.phase1 import RetrieverFactory, budget_recalls, saturated_budgets
-from aiact.evaluation.protocol import Candidate, load_phase
+from aiact.evaluation.protocol import Candidate, DecisionRule, load_phase
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 PHASE1 = Path(__file__).parents[2] / "config" / "phase1_indexation.yaml"
@@ -56,7 +56,7 @@ class TestFactory:
                                         "embedding": "bge-m3", "task": "t"}))  # fmt: skip
         hybrid = factory(Candidate("h", {"chunking": "article", "method": "hybrid_rrf",
                                          "embedding": "bge-m3", "task": "t",
-                                         "rrf_k": 60}))  # fmt: skip
+                                         "rrf_k": 60, "rrf_depth": 100}))  # fmt: skip
         assert isinstance(bm25, BM25Retriever)
         assert isinstance(dense, DenseRetriever)
         assert isinstance(hybrid, HybridRRFRetriever)
@@ -65,7 +65,7 @@ class TestFactory:
     def test_chunks_and_vectors_are_built_once(self, factory: RetrieverFactory) -> None:
         params = {"chunking": "paragraph", "embedding": "bge-m3", "task": "t"}
         factory(Candidate("d", {**params, "method": "dense"}))
-        factory(Candidate("h", {**params, "method": "hybrid_rrf", "rrf_k": 60}))
+        factory(Candidate("h", {**params, "method": "hybrid_rrf", "rrf_k": 60, "rrf_depth": 100}))
         assert factory.embedders["bge-m3"].documents == 1
 
     def test_unknown_method(self, factory: RetrieverFactory) -> None:
@@ -103,3 +103,26 @@ class TestPhase1Protocol:
 def test_saturated_budgets() -> None:
     recalls = {"article_recall@2000tok": 0.9, "article_recall@4000tok": 0.96}
     assert saturated_budgets(recalls, (2000, 4000)) == [4000]
+
+
+def test_footprints() -> None:
+    from aiact.evaluation.phase1 import footprints
+    from aiact.evaluation.protocol import PhaseSpec
+
+    spec = PhaseSpec(
+        "p", "dev", {"m": 1.0}, (), DecisionRule(),
+        (Candidate("b", {"method": "bm25"}),
+         Candidate("h", {"method": "hybrid_rrf", "embedding": "qwen3-0.6b"})),
+    )  # fmt: skip
+    fp = footprints(spec, {"models": {"qwen3-0.6b": {"peak_vram_gb": 3.2}}})
+    assert fp == {"b": {"peak_vram_gb": 0.0, "dim": 0.0}, "h": {"peak_vram_gb": 3.2, "dim": 1024.0}}
+
+
+@pytest.mark.skipif(not PHASE1.exists(), reason="protocole pas encore écrit")
+def test_phase1_settings() -> None:
+    spec = load_phase(PHASE1)
+    assert spec.decision.tiebreak == ("peak_vram_gb", "dim", "latency")
+    assert {c.params["chunk_tokens"] for c in spec.candidates} == {384}
+    hybrids = [c for c in spec.candidates if c.params["method"] == "hybrid_rrf"]
+    assert {(c.params["rrf_k"], c.params["rrf_depth"]) for c in hybrids} == {(60, 100)}
+    assert spec.guardrails[0].metric == "article_recall@20" and spec.guardrails[0].min == 0.20

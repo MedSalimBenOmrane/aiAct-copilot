@@ -171,3 +171,16 @@ class TestEndToEnd:
             PhaseRunner(spec, mini_gold, evaluate, run_dir=tmp_path / run_dir).run()
         assert built[0].calls == 8
         assert len(built) == 1  # second passage : tout vient du cache, aucun retriever construit
+
+
+def test_footprint_breaks_ties(tmp_path: Path, mini_corpus, mini_gold) -> None:
+    from aiact.evaluation.protocol import DecisionRule
+
+    spec = load_phase(PHASE)
+    spec = replace(spec, decision=replace(spec.decision, tiebreak=("peak_vram_gb", "latency")))
+    footprint = {"overlap": {"peak_vram_gb": 0.0}, "overlap_fast": {"peak_vram_gb": 2.0},
+                 "reverse": {"peak_vram_gb": 0.0}}  # fmt: skip
+    report = PhaseRunner(spec, mini_gold, _evaluator(mini_corpus), run_dir=tmp_path,
+                         footprint=footprint).run()  # fmt: skip
+    assert isinstance(spec.decision, DecisionRule)
+    assert report.decision.winner == "overlap"  # ex aequo, moins de VRAM malgré la latence
