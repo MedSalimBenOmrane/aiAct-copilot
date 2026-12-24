@@ -72,6 +72,9 @@ class DecisionRule:
     # Départage des ex aequo : clés croissantes (« cost », « latency » ou une clé
     # d'empreinte fournie par candidat, ex. « peak_vram_gb », « dim »).
     tiebreak: tuple[str, ...] = ("cost", "latency")
+    # Tolérance relative par clé (phase 2 : {"latency": 0.20}) : un écart inférieur
+    # compte comme une égalité ; sans tolérance, la comparaison est stricte.
+    tiebreak_tolerance: Mapping[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -103,7 +106,7 @@ class PhaseSpec:
             "repetitions": self.repetitions,
             "weights": self.weights,
             "guardrails": [g.__dict__ for g in self.guardrails],
-            "decision": self.decision.__dict__,
+            "decision": _decision_dict(self.decision),
         }
 
     def protocol_hash(self) -> str:
@@ -137,7 +140,21 @@ def _decision_rule(raw: Mapping[str, Any]) -> DecisionRule:
     values = dict(raw)
     if "tiebreak" in values:
         values["tiebreak"] = tuple(str(k) for k in values["tiebreak"])
+    if "tiebreak_tolerance" in values:
+        values["tiebreak_tolerance"] = {
+            str(k): float(v) for k, v in (values["tiebreak_tolerance"] or {}).items()
+        }
     return DecisionRule(**values)
+
+
+def _decision_dict(rule: DecisionRule) -> dict[str, Any]:
+    """Sans tolérance, la clé est omise : les protocoles déjà verrouillés gardent leur hash."""
+    out = dict(rule.__dict__)
+    if out.get("tiebreak_tolerance"):
+        out["tiebreak_tolerance"] = dict(out["tiebreak_tolerance"])
+    else:
+        out.pop("tiebreak_tolerance", None)
+    return out
 
 
 def _validate(spec: PhaseSpec) -> None:

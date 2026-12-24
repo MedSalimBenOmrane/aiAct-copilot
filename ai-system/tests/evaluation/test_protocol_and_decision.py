@@ -191,3 +191,65 @@ class TestTiebreak:
         spec = parse_phase(raw)
         assert spec.decision.tiebreak == ("peak_vram_gb", "dim", "latency")
         assert parse_phase({**raw, "decision": {}}).protocol_hash() != spec.protocol_hash()
+
+
+class TestLatencyTolerance:
+    """Phase 2 : VRAM, puis latence ; un écart de latence < 20 % est une égalité,
+    tranchée par le composite."""
+
+    @staticmethod
+    def _tied_pair() -> tuple[list[float], list[float]]:
+        base = [0.5, 0.6, 0.7, 0.4, 0.55] * 4
+        bump = [0.02, -0.02, 0.01, -0.005] * 5
+        return base, [b + d for b, d in zip(base, bump, strict=True)]  # b : un peu meilleur
+
+    def _decide(self, lat_fast: float, lat_slow: float) -> str:
+        from aiact.evaluation.protocol import DecisionRule
+
+        rule = DecisionRule(n_resamples=200, seed=0, tiebreak=("peak_vram_gb", "latency"),
+                            tiebreak_tolerance={"latency": 0.20})  # fmt: skip
+        low, high = self._tied_pair()
+        d = decide([CandidateOutcome("fast", low, 0.0, lat_fast, footprint={"peak_vram_gb": 1.0}),
+                    CandidateOutcome("slow", high, 0.0, lat_slow, footprint={"peak_vram_gb": 1.0})],
+                   rule)  # fmt: skip
+        assert set(d.tied) == {"fast", "slow"}
+        return d.winner
+
+    def test_latency_gap_under_tolerance_goes_to_composite(self) -> None:
+        assert self._decide(0.100, 0.115) == "slow"
+
+    def test_latency_gap_over_tolerance_goes_to_faster(self) -> None:
+        assert self._decide(0.100, 0.130) == "fast"
+
+    def test_vram_stays_strict(self) -> None:
+        from aiact.evaluation.protocol import DecisionRule
+
+        rule = DecisionRule(n_resamples=200, seed=0, tiebreak=("peak_vram_gb", "latency"),
+                            tiebreak_tolerance={"latency": 0.20})  # fmt: skip
+        low, high = self._tied_pair()
+        d = decide([CandidateOutcome("light", low, 0.0, 0.5, footprint={"peak_vram_gb": 1.0}),
+                    CandidateOutcome("heavy", high, 0.0, 0.1, footprint={"peak_vram_gb": 1.1})],
+                   rule)  # fmt: skip
+        assert d.winner == "light"
+
+    def test_tolerance_is_parsed_and_locked(self) -> None:
+        from aiact.evaluation.protocol import parse_phase
+
+        raw = {"phase": "p", "split": "dev", "composite": {"weights": {"m": 1.0}},
+               "candidates": [{"name": "a"}],
+               "decision": {"tiebreak": ["peak_vram_gb", "latency"],
+                            "tiebreak_tolerance": {"latency": 0.2}}}  # fmt: skip
+        spec = parse_phase(raw)
+        assert spec.protocol()["decision"]["tiebreak_tolerance"] == {"latency": 0.2}
+        other = parse_phase({**raw, "decision": {**raw["decision"], "tiebreak_tolerance": {}}})
+        assert spec.protocol_hash() != other.protocol_hash()
+
+    def test_phase1_lock_hash_unchanged(self) -> None:
+        import json
+
+        from aiact.config import AI_SYSTEM_ROOT
+        from aiact.evaluation.protocol import load_phase
+
+        lock = json.loads((AI_SYSTEM_ROOT / "config" / "phase1_indexation.lock.json").read_text())
+        spec = load_phase(AI_SYSTEM_ROOT / "config" / "phase1_indexation.yaml")
+        assert spec.protocol_hash() == lock["protocol_hash"]

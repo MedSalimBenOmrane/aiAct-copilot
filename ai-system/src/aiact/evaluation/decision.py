@@ -6,7 +6,8 @@
    « ex aequo » regroupe le meilleur et ceux dont l'écart n'est pas significatif.
 4. Gagnant : départage de l'ensemble ex aequo selon `rule.tiebreak` (par
    défaut le moins cher, puis le plus rapide ; en phase 1 : VRAM au pic, puis
-   dimension des vecteurs, puis latence), puis le meilleur score.
+   dimension des vecteurs, puis latence ; en phase 2 : VRAM, puis latence avec
+   une tolérance de 20 %), puis le meilleur score.
 5. Finalistes (`max_finalists` > 1, phase 1) : le gagnant, puis les autres ex
    aequo par score décroissant, jusqu'à `max_finalists`. Ils sont départagés
    à la phase suivante.
@@ -53,6 +54,23 @@ class Decision:
     reason: str
 
 
+def _tiebreak(
+    by_score: Sequence[str], by_name: Mapping[str, CandidateOutcome], rule: DecisionRule
+) -> str:
+    """Filtre successif par clé : garde les candidats au minimum de la clé (ou à moins
+    de `tiebreak_tolerance[clé]` en relatif, écart strictement inférieur), puis le
+    meilleur score parmi eux (`by_score` est trié par score décroissant)."""
+    pool = list(by_score)
+    for key in rule.tiebreak:
+        tol = rule.tiebreak_tolerance.get(key, 0.0)
+        low = min(by_name[n].key(key) for n in pool)
+        pool = [
+            n for n in pool
+            if by_name[n].key(key) == low or by_name[n].key(key) < low * (1.0 + tol)
+        ]  # fmt: skip
+    return pool[0]
+
+
 class NoEligibleCandidateError(RuntimeError):
     pass
 
@@ -73,10 +91,7 @@ def decide(outcomes: Sequence[CandidateOutcome], rule: DecisionRule) -> Decision
     )
     tied = [name for name, c in comparisons.items() if not c.significant]
     by_score = sorted(tied, key=lambda n: -comparisons[n].mean.mean)
-    winner = min(
-        by_score,
-        key=lambda n: (*(by_name[n].key(k) for k in rule.tiebreak), -comparisons[n].mean.mean),
-    )
+    winner = _tiebreak(by_score, by_name, rule)
     finalists = [winner] + [n for n in by_score if n != winner]
     finalists = finalists[: rule.max_finalists]
     if winner == best:
