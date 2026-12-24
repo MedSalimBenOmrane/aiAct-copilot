@@ -1,0 +1,1025 @@
+# Lot 4 du jeu de test gold-v1 (ticket T-11) : 19 factuelles + 1 définition,
+# 16 fr / 4 en, statut draft. Règles R1 à R5 appliquées dès la rédaction.
+# Relecture : python -m aiact.evaluation.review drafts/batch_04.yaml
+# Règles : eval/gold/ANNOTATION_GUIDE.md
+version: 1
+questions:
+- id: g061
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Cela fait trois années que nous avons cessé de vendre notre produit d'IA à haut risque. Peut-on
+    jeter tout le dossier rédigé pour sa certification ?
+  units:
+  - AIA:art18(1)
+  key_points:
+  - Le fournisseur tient la documentation à la disposition des autorités nationales compétentes pendant
+    10 ans après la mise sur le marché ou la mise en service du système.
+  - Cette conservation couvre notamment la documentation technique et la documentation du système de gestion
+    de la qualité.
+  - Elle couvre aussi la déclaration UE de conformité et, le cas échéant, les documents émis par les organismes
+    notifiés.
+  - 'Trois ans après l''arrêt de la commercialisation, le délai de dix ans n''est pas écoulé : il faut
+    garder ces documents.'
+  reference_answer: Non. Le fournisseur doit tenir à la disposition des autorités nationales compétentes,
+    pendant 10 ans après la mise sur le marché ou la mise en service, la documentation technique, la documentation
+    du système de gestion de la qualité, les documents des organismes notifiés le cas échéant et la déclaration
+    UE de conformité (AIA:art18(1)). Le délai court depuis la mise sur le marché, pas depuis l'arrêt des
+    ventes.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Non. Le fournisseur d''un système d''IA à haut risque doit tenir à la disposition des
+      autorités nationales compétentes, pendant une période prenant fin 10 ans après la mise sur le marché
+      ou la mise en service du système, la documentation technique (art. 11), la documentation du système
+      de gestion de la qualité (art. 17), les modifications approuvées et décisions des organismes notifiés
+      le cas échéant, et la déclaration UE de conformité (art. 47) (AIA:art18(1)). L''arrêt de la commercialisation
+      ne fait pas courir ce délai : trois ans après, le dossier doit encore être conservé.'
+    blind_units:
+    - AIA:art18(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g062
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: medium
+  question: Une jeune pousse de quinze salariés a utilisé un système d'IA interdit. Comment le plafond
+    de son amende est-il calculé, par rapport à celui d'un grand groupe ?
+  units:
+  - AIA:art99(6)
+  - AIA:art99(3)
+  key_points:
+  - Une pratique interdite est passible d'une amende jusqu'à 35 000 000 EUR ou 7 % du chiffre d'affaires
+    annuel mondial.
+  - Pour une grande entreprise, le montant le plus élevé des deux est retenu.
+  - Pour les PME, y compris les jeunes pousses, le plafond est le pourcentage ou le montant le plus faible
+    des deux.
+  reference_answer: Pour une pratique interdite, le plafond est de 35 000 000 EUR ou 7 % du chiffre d'affaires
+    annuel mondial, le plus élevé des deux étant retenu pour une grande entreprise (AIA:art99(3)). Pour
+    une PME, y compris une jeune pousse, c'est au contraire le chiffre le plus faible des deux qui sert
+    de plafond (AIA:art99(6)).
+  source: ''
+  notes: art99(3) cité pour les montants ; la règle testée est l'art. 99(6) (g008 testait 99(3) seul).
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Une pratique interdite au titre de l''article 5 est passible d''une amende pouvant
+      aller jusqu''à 35 000 000 EUR ou, pour une entreprise, jusqu''à 7 % du chiffre d''affaires annuel
+      mondial total de l''exercice précédent (AIA:art99(3)). Pour un grand groupe, le plafond retenu est
+      le plus élevé de ces deux montants (AIA:art99(3)). Une jeune pousse de quinze salariés relève des
+      PME au sens de la recommandation 2003/361/CE (AIA:art3(14a)) : pour elle, le plafond est le plus
+      faible des deux, soit le moindre entre 35 000 000 EUR et 7 % de son chiffre d''affaires (AIA:art99(6)).'
+    blind_units:
+    - AIA:art99(3)
+    - AIA:art99(6)
+    - AIA:art3(14a)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g063
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Une société américaine veut vendre en Europe son système d'IA à haut risque, sans y avoir
+    de filiale. Que doit-elle faire avant de le proposer aux clients européens ?
+  units:
+  - AIA:art22(1)
+  key_points:
+  - Un fournisseur établi dans un pays tiers désigne un mandataire établi dans l'Union.
+  - Cette désignation se fait par mandat écrit.
+  - Elle doit intervenir avant la mise à disposition du système à haut risque sur le marché de l'Union.
+  reference_answer: Avant de mettre son système d'IA à haut risque à disposition sur le marché de l'Union,
+    la société doit désigner, par mandat écrit, un mandataire établi dans l'Union (AIA:art22(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Fournisseur établi dans un pays tiers, la société doit, avant de mettre son système
+      d''IA à haut risque à disposition sur le marché de l''Union, désigner par mandat écrit un mandataire
+      établi dans l''Union (AIA:art22(1)), habilité notamment à vérifier la déclaration UE de conformité,
+      la documentation technique et l''évaluation de la conformité, et à servir d''interlocuteur aux autorités
+      (AIA:art22(3)). Elle reste soumise aux obligations du fournisseur : soumettre le système à la procédure
+      d''évaluation de la conformité de l''article 43 avant sa mise sur le marché (AIA:art16(f)), établir
+      la déclaration UE de conformité (AIA:art16(g)) et apposer le marquage CE (AIA:art16(h)).'
+    blind_units:
+    - AIA:art22(1)
+    - AIA:art22(3)
+    - AIA:art16(f)
+    - AIA:art16(g)
+    - AIA:art16(h)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g064
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: medium
+  question: Un revendeur achète des licences d'un logiciel de recrutement dopé à l'IA, déjà certifié,
+    et l'écoule sous son propre logo. Devient-il responsable comme l'éditeur d'origine ?
+  units:
+  - AIA:annIII(4)(a)
+  - AIA:art25(1)(a)
+  - AIA:art25(2)
+  key_points:
+  - 'Un système d''IA destiné au recrutement ou à la sélection des candidats figure à l''annexe III :
+    il est à haut risque.'
+  - Un distributeur qui commercialise sous son propre nom ou sa propre marque un système à haut risque
+    déjà mis sur le marché est considéré comme un fournisseur, soumis aux obligations de l'article 16.
+  - Un contrat peut toutefois prévoir une autre répartition des obligations.
+  - Le fournisseur initial n'est plus considéré comme le fournisseur de ce système, mais il coopère étroitement
+    avec le nouveau fournisseur et lui donne les informations et l'accès technique nécessaires.
+  reference_answer: Un logiciel d'IA de recrutement figure à l'annexe III et il est donc à haut risque
+    (AIA:annIII(4)(a)). En le revendant sous sa propre marque, le revendeur est considéré comme un fournisseur
+    et doit remplir les obligations du fournisseur prévues à l'article 16, sans préjudice d'un contrat
+    qui répartirait autrement ces obligations (AIA:art25(1)(a)). Il prend la place de l'éditeur d'origine,
+    qui n'est plus considéré comme le fournisseur de ce système mais doit coopérer étroitement avec lui
+    et lui fournir les informations et l'accès technique nécessaires (AIA:art25(2)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Un logiciel d''IA destiné au recrutement ou à la sélection de candidats est un système
+      d''IA à haut risque (AIA:art6(2), AIA:annIII(4)(a)). Le revendeur qui commercialise sous son propre
+      nom ou sa propre marque un tel système déjà mis sur le marché est considéré comme un fournisseur
+      et soumis aux obligations de l''article 16, même si le système était déjà certifié, sauf répartition
+      contractuelle différente des obligations (AIA:art25(1)(a)). Il ne s''ajoute pas à l''éditeur d''origine
+      : il le remplace, puisque le fournisseur initial n''est plus considéré comme fournisseur de ce système,
+      et l''éditeur initial doit coopérer étroitement avec le revendeur (documentation technique, limitations
+      connues, accès technique) (AIA:art25(2)).'
+    blind_units:
+    - AIA:art25(1)(a)
+    - AIA:art25(2)
+    - AIA:annIII(4)(a)
+    - AIA:art6(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: La réponse dépend du statut haut risque du logiciel de recrutement, que la question
+      ne donne pas expressément (« déjà certifié » ne le dit pas), donc selon R2 la fiche devrait citer
+      AIA:annIII(4)(a) ; AIA:art25(2) pourrait aussi être ajouté, puisque l'éditeur d'origine cesse d'être
+      considéré comme fournisseur, ce qui répond directement à « comme l'éditeur d'origine ».
+  - checked_at: '2026-12-24T15:30:17Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), contre-vérification du lot 4 après la passe de correction,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: Oui. Un logiciel d'IA destiné au recrutement et à la sélection des candidats est un
+      système d'IA à haut risque (AIA:art6(2), AIA:annIII(4)(a)). Le revendeur qui le commercialise sous
+      son propre nom ou sa propre marque, alors qu'il est déjà mis sur le marché, est considéré comme
+      un fournisseur et doit respecter les obligations du fournisseur de l'article 16 (AIA:art25(1)(a)),
+      sauf si des dispositions contractuelles répartissent autrement les obligations. L'éditeur d'origine
+      n'est alors plus considéré comme le fournisseur de ce système précis, mais il doit coopérer étroitement
+      avec le nouveau fournisseur (documentation, limitations connues, accès technique) (AIA:art25(2)).
+    blind_units:
+    - AIA:art25(1)(a)
+    - AIA:art25(2)
+    - AIA:art6(2)
+    - AIA:annIII(4)(a)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g065
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Un hôpital alimente lui-même, avec ses propres dossiers, un système d'IA à haut risque d'aide
+    au diagnostic acheté à un éditeur. Le règlement lui impose-t-il quelque chose sur ces données ?
+  units:
+  - AIA:art26(4)
+  key_points:
+  - L'obligation vaut pour le déployeur dans la mesure où il exerce un contrôle sur les données d'entrée.
+  - Il veille à ce que ces données soient pertinentes au regard de la destination du système.
+  - Elles doivent aussi être suffisamment représentatives.
+  reference_answer: Oui. Comme il contrôle les données d'entrée, l'hôpital, déployeur, doit veiller à
+    ce qu'elles soient pertinentes et suffisamment représentatives au regard de la destination du système
+    (AIA:art26(4)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Oui. L'hôpital, qui utilise sous sa propre autorité le système acheté, est déployeur
+      ; les dossiers qu'il fournit au système pour obtenir une sortie sont des données d'entrée (AIA:art3(33)).
+      Dans la mesure où il exerce un contrôle sur ces données d'entrée, il doit veiller à ce qu'elles
+      soient pertinentes et suffisamment représentatives au regard de la destination du système d'IA à
+      haut risque (AIA:art26(4)). Les exigences de qualité des données d'entraînement de l'article 10
+      restent à la charge du fournisseur, pas de l'hôpital.
+    blind_units:
+    - AIA:art26(4)
+    - AIA:art3(33)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g066
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Un candidat pense qu'un logiciel de présélection fondé sur l'IA, utilisé par une enseigne,
+    enfreint le règlement européen. Auprès de qui peut-il s'en plaindre ?
+  units:
+  - AIA:art85
+  key_points:
+  - Toute personne physique ou morale qui a des motifs de penser que le règlement a été violé peut déposer
+    une réclamation.
+  - La réclamation est adressée à l'autorité de surveillance du marché concernée.
+  - Ce droit s'exerce sans préjudice des autres recours administratifs ou judiciaires.
+  reference_answer: Il peut déposer une réclamation auprès de l'autorité de surveillance du marché concernée,
+    s'il a des motifs de considérer que le règlement a été violé ; ce droit s'ajoute aux autres recours
+    administratifs ou judiciaires (AIA:art85).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Toute personne physique ou morale qui a des motifs de considérer qu'il y a eu violation
+      du règlement sur l'IA, comme ce candidat, peut déposer une réclamation auprès de l'autorité de surveillance
+      du marché concernée (AIA:art85). Ce droit s'exerce sans préjudice d'autres recours administratifs
+      ou judiciaires, et la réclamation est prise en compte et traitée selon les procédures de surveillance
+      du marché prévues par le règlement (UE) 2019/1020 (AIA:art85).
+    blind_units:
+    - AIA:art85
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g067
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Une équipe universitaire conçoit un outil d'IA réservé à ses expériences scientifiques, qui
+    ne sera jamais vendu. Le texte européen sur l'IA la concerne-t-il ?
+  units:
+  - AIA:art2(6)
+  key_points:
+  - Le règlement ne s'applique pas aux systèmes ou modèles d'IA spécifiquement développés et mis en service
+    uniquement à des fins de recherche et développement scientifiques.
+  - L'exclusion couvre aussi leurs sorties.
+  - Un système développé seulement pour la recherche du laboratoire en bénéficie.
+  reference_answer: 'Non : le règlement ne s''applique pas aux systèmes d''IA spécifiquement développés
+    et mis en service uniquement à des fins de recherche et développement scientifiques, ni à leurs sorties
+    (AIA:art2(6)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Non, en principe : le règlement ne s''applique pas aux systèmes ou modèles d''IA spécifiquement
+      développés et mis en service uniquement à des fins de recherche et développement scientifiques,
+      ni à leurs sorties (AIA:art2(6)). De même, les activités de recherche, d''essai et de développement
+      menées avant toute mise sur le marché ou mise en service sont exclues, sous réserve du droit de
+      l''Union applicable, mais les essais en conditions réelles ne bénéficient pas de cette exclusion
+      (AIA:art2(8)). L''exclusion cesserait si l''outil était ensuite mis sur le marché ou utilisé à d''autres
+      fins que la recherche.'
+    blind_units:
+    - AIA:art2(6)
+    - AIA:art2(8)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g068
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Un contrôle interne montre que notre outil d'IA classé à haut risque, déjà vendu, n'est pas
+    conforme. Que faut-il faire, et qui avertir ?
+  units:
+  - AIA:art20(1)
+  - AIA:art20(2)
+  key_points:
+  - Le fournisseur prend immédiatement les mesures correctives nécessaires.
+  - Selon le cas, il met le système en conformité, le retire, le désactive ou le rappelle.
+  - Il informe les distributeurs et, le cas échéant, les déployeurs, le mandataire et les importateurs.
+  - Si le système présente un risque au sens de l'article 79, paragraphe 1, le fournisseur en recherche
+    immédiatement les causes et informe les autorités de surveillance du marché et, le cas échéant, l'organisme
+    notifié.
+  reference_answer: 'Vous devez prendre immédiatement les mesures correctives nécessaires : mettre le
+    système en conformité, le retirer, le désactiver ou le rappeler selon le cas, et en informer les distributeurs
+    et, le cas échéant, les déployeurs, le mandataire et les importateurs (AIA:art20(1)). Si le système
+    présente en outre un risque au sens de l''article 79, paragraphe 1, vous devez en rechercher immédiatement
+    les causes et informer les autorités de surveillance du marché compétentes et, le cas échéant, l''organisme
+    notifié, en précisant la nature de la non-conformité et les mesures correctives prises (AIA:art20(2)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: En tant que fournisseur, vous devez prendre immédiatement les mesures correctives nécessaires
+      pour mettre le système en conformité, ou le retirer, le désactiver ou le rappeler selon le cas,
+      et en informer les distributeurs et, le cas échéant, les déployeurs, le mandataire et les importateurs
+      (AIA:art20(1)). Si le système présente en outre un risque pour la santé, la sécurité ou les droits
+      fondamentaux des personnes (AIA:art79(1)), vous devez immédiatement en rechercher les causes, avec
+      le déployeur à l'origine du signalement le cas échéant, et informer les autorités de surveillance
+      du marché compétentes et, le cas échéant, l'organisme notifié qui a délivré le certificat, en précisant
+      la nature de la non-conformité et les mesures correctives prises (AIA:art20(2)).
+    blind_units:
+    - AIA:art20(1)
+    - AIA:art20(2)
+    - AIA:art79(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La question demande qui avertir : par R4, il manque AIA:art20(2) (si le système présente
+      un risque au sens de l''art. 79(1), le fournisseur recherche les causes et informe les autorités
+      de surveillance du marché et, le cas échéant, l''organisme notifié), une condition qui peut s''appliquer
+      aux faits et qui change la réponse pratique.'
+  - checked_at: '2026-12-24T15:30:17Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), contre-vérification du lot 4 après la passe de correction,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: En tant que fournisseur, vous devez prendre immédiatement les mesures correctives nécessaires
+      pour mettre le système en conformité, ou, selon le cas, le retirer, le désactiver ou le rappeler,
+      et en informer les distributeurs ainsi que, le cas échéant, les déployeurs, le mandataire et les
+      importateurs (AIA:art20(1)). Si le système présente en outre un risque au sens de l'article 79,
+      paragraphe 1, vous devez immédiatement en rechercher les causes, avec le déployeur à l'origine du
+      signalement le cas échéant, et informer les autorités de surveillance du marché compétentes et,
+      le cas échéant, l'organisme notifié qui a délivré le certificat, en précisant la nature de la non-conformité
+      et les mesures correctives prises (AIA:art20(2)).
+    blind_units:
+    - AIA:art20(1)
+    - AIA:art20(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g069
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: medium
+  question: La Commission européenne a réclamé des pièces à l'éditeur d'un grand modèle généraliste, qui
+    a volontairement ignoré la demande. Que risque-t-il, et qui le sanctionne ?
+  units:
+  - AIA:art101(1)
+  key_points:
+  - C'est la Commission qui peut infliger l'amende au fournisseur du modèle d'IA à usage général.
+  - Ne pas donner suite à une demande de documents ou d'informations, de manière délibérée ou par négligence,
+    est un cas d'amende.
+  - L'amende peut atteindre 3 % du chiffre d'affaires annuel mondial ou 15 000 000 EUR, le montant le
+    plus élevé étant retenu.
+  - Son montant tient compte de la nature, de la gravité et de la durée de la violation.
+  reference_answer: La Commission peut lui infliger une amende, car il n'a pas donné suite, délibérément,
+    à une demande de documents ; le plafond est de 3 % du chiffre d'affaires annuel mondial ou de 15 000
+    000 EUR, le montant le plus élevé étant retenu, et le montant tient compte de la nature, de la gravité
+    et de la durée de la violation (AIA:art101(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: La Commission peut exiger du fournisseur d'un modèle d'IA à usage général la documentation
+      prévue aux articles 53 et 55 ou toute information nécessaire (AIA:art91(1)). Si le fournisseur,
+      de manière délibérée ou par négligence, ne donne pas suite à cette demande, c'est la Commission
+      elle-même qui peut lui infliger une amende pouvant atteindre 3 % de son chiffre d'affaires annuel
+      mondial total de l'exercice précédent ou 15 000 000 EUR, le montant le plus élevé étant retenu,
+      en tenant compte de la nature, de la gravité et de la durée de la violation (AIA:art101(1)).
+    blind_units:
+    - AIA:art101(1)
+    - AIA:art91(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g070
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Un client nous a écrit pour obtenir une copie de ses données. Combien de temps avons-nous
+    pour lui répondre, et peut-on prendre plus de temps ?
+  units:
+  - RGPD:art12(3)
+  key_points:
+  - Le responsable répond dans les meilleurs délais et au plus tard dans un mois à compter de la réception
+    de la demande.
+  - Ce délai peut être prolongé de deux mois, compte tenu de la complexité et du nombre de demandes.
+  - La personne est informée de la prolongation et de ses motifs dans le délai d'un mois.
+  reference_answer: Vous devez répondre dans les meilleurs délais et au plus tard un mois après réception
+    de la demande. Ce délai peut être prolongé de deux mois si la demande est complexe ou si les demandes
+    sont nombreuses, à condition d'informer le client de la prolongation et de ses motifs dans le premier
+    mois (RGPD:art12(3)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'La demande de copie relève du droit d''accès : le responsable du traitement doit fournir
+      une copie des données traitées (RGPD:art15(3)). Il doit répondre dans les meilleurs délais et au
+      plus tard dans un délai d''un mois à compter de la réception de la demande (RGPD:art12(3)). Ce délai
+      peut être prolongé de deux mois au besoin, compte tenu de la complexité et du nombre de demandes,
+      à condition d''informer la personne de la prolongation et de ses motifs dans le mois suivant la
+      réception de la demande (RGPD:art12(3)).'
+    blind_units:
+    - RGPD:art12(3)
+    - RGPD:art15(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g071
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Une abonnée d'une application de course à pied veut emporter son historique d'entraînements
+    chez un concurrent. L'éditeur doit-il l'aider, et sous quelle forme ?
+  units:
+  - RGPD:art20(1)
+  - RGPD:art20(2)
+  key_points:
+  - La personne peut recevoir les données qu'elle a fournies dans un format structuré, couramment utilisé
+    et lisible par machine.
+  - Elle peut les transmettre à un autre responsable sans que le premier y fasse obstacle.
+  - Ce droit vaut lorsque le traitement repose sur le consentement ou un contrat et qu'il est automatisé
+    ; c'est le cas d'un abonnement traité par l'application.
+  - Elle peut aussi obtenir que les données soient transmises directement au concurrent, lorsque c'est
+    techniquement possible.
+  reference_answer: 'Oui. Le traitement repose sur le contrat d''abonnement et il est automatisé : l''abonnée
+    a le droit de recevoir les données qu''elle a fournies dans un format structuré, couramment utilisé
+    et lisible par machine, et de les transmettre au concurrent sans que l''éditeur y fasse obstacle (RGPD:art20(1)).
+    Elle peut aussi exiger que l''éditeur les transmette directement au concurrent, lorsque c''est techniquement
+    possible (RGPD:art20(2)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Oui : au titre du droit à la portabilité, l''abonnée peut recevoir les données personnelles
+      qu''elle a fournies (son historique d''entraînements) dans un format structuré, couramment utilisé
+      et lisible par machine, et les transmettre à un concurrent sans que l''éditeur y fasse obstacle,
+      dès lors que le traitement repose sur son consentement ou sur le contrat d''abonnement et est effectué
+      à l''aide de procédés automatisés (RGPD:art20(1)). Elle peut aussi exiger que l''éditeur transmette
+      directement les données au concurrent lorsque cela est techniquement possible (RGPD:art20(2)).'
+    blind_units:
+    - RGPD:art20(1)
+    - RGPD:art20(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: La question demande sous quelle forme l'éditeur doit aider l'abonnée, et la fiche omet
+      RGPD:art20(2) (droit d'obtenir la transmission directe au concurrent lorsque c'est techniquement
+      possible), qui s'applique aux faits et devrait figurer dans les unités et un key_point.
+  - checked_at: '2026-12-24T15:30:17Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), contre-vérification du lot 4 après la passe de correction,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: 'Oui : l''abonnée exerce son droit à la portabilité. Elle peut recevoir les données
+      qu''elle a fournies sur ses entraînements dans un format structuré, couramment utilisé et lisible
+      par machine, et les transmettre à un autre responsable du traitement sans que l''éditeur y fasse
+      obstacle. Ce droit suppose que le traitement repose sur le consentement ou sur le contrat d''abonnement
+      et qu''il soit automatisé, ce qui est le cas d''une application (RGPD:art20(1)). Elle peut aussi
+      demander que l''éditeur transmette les données directement au concurrent, lorsque c''est techniquement
+      possible (RGPD:art20(2)).'
+    blind_units:
+    - RGPD:art20(1)
+    - RGPD:art20(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g072
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Un client demande à une enseigne de ne plus utiliser ses données pour lui envoyer des offres
+    ciblées. L'enseigne peut-elle refuser en invoquant son intérêt commercial ?
+  units:
+  - RGPD:art21(2)
+  - RGPD:art21(3)
+  key_points:
+  - La personne peut s'opposer à tout moment au traitement de ses données à des fins de prospection.
+  - Ce droit couvre aussi le profilage lié à la prospection.
+  - 'Après l''opposition, les données ne sont plus traitées à ces fins : l''enseigne ne peut pas refuser.'
+  reference_answer: Non. Le client peut s'opposer à tout moment au traitement de ses données à des fins
+    de prospection, y compris au profilage lié à cette prospection (RGPD:art21(2)) ; ses données ne peuvent
+    alors plus être traitées à ces fins (RGPD:art21(3)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Non. Lorsque les données sont traitées à des fins de prospection, la personne concernée
+      peut s''y opposer à tout moment, y compris au profilage lié à cette prospection, sans avoir à se
+      justifier (RGPD:art21(2)). Dès qu''elle s''oppose, les données ne sont plus traitées à ces fins
+      (RGPD:art21(3)) : contrairement à l''opposition de droit commun, le responsable ne peut pas invoquer
+      des motifs légitimes et impérieux, tels que son intérêt commercial, pour poursuivre le traitement.'
+    blind_units:
+    - RGPD:art21(2)
+    - RGPD:art21(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g073
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: medium
+  question: Un réseau social destiné aux adolescents veut s'appuyer sur le consentement des utilisateurs
+    de 14 ans pour traiter leurs données. Ce consentement suffit-il ?
+  units:
+  - RGPD:art8(1)
+  key_points:
+  - Pour une offre directe de services en ligne fondée sur le consentement, le traitement des données
+    d'un enfant est licite à partir de 16 ans.
+  - En dessous de 16 ans, le consentement doit être donné ou autorisé par le titulaire de la responsabilité
+    parentale.
+  - Les États membres peuvent abaisser cet âge, sans descendre en dessous de 13 ans.
+  - À 14 ans, le consentement seul ne suffit que si le droit national a fixé l'âge à 14 ans ou moins.
+  reference_answer: 'Pas en principe. Le consentement d''un enfant suffit à partir de 16 ans ; en dessous,
+    il doit être donné ou autorisé par le titulaire de la responsabilité parentale. Les États membres
+    peuvent toutefois abaisser cet âge jusqu''à 13 ans : le consentement d''un adolescent de 14 ans ne
+    suffit seul que si le droit national applicable l''a prévu (RGPD:art8(1)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Pas en principe. Lorsque le traitement repose sur le consentement pour l''offre directe
+      d''un service de la société de l''information à un enfant, il n''est licite sans autre condition
+      qu''à partir de 16 ans ; en dessous, le consentement doit être donné ou autorisé par le titulaire
+      de la responsabilité parentale, sauf si l''État membre a fixé par la loi un âge inférieur, qui ne
+      peut descendre sous 13 ans : le consentement seul d''un adolescent de 14 ans ne suffit donc que
+      si le droit national applicable a abaissé le seuil à 14 ans ou moins (RGPD:art8(1)). À défaut, le
+      réseau social doit s''efforcer raisonnablement de vérifier, compte tenu des moyens technologiques
+      disponibles, que le consentement est donné ou autorisé par le titulaire de la responsabilité parentale
+      (RGPD:art8(2)).'
+    blind_units:
+    - RGPD:art8(1)
+    - RGPD:art8(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g074
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Un groupe de cliniques privées traite chaque jour les dossiers médicaux de dizaines de milliers
+    de patients. Doit-il nommer un délégué à la protection des données ?
+  units:
+  - RGPD:art37(1)(c)
+  - RGPD:art9(1)
+  key_points:
+  - La désignation d'un délégué est obligatoire lorsque les activités de base consistent en un traitement
+    à grande échelle de catégories particulières de données.
+  - Les données de santé font partie de ces catégories particulières.
+  - 'Le traitement des dossiers médicaux est l''activité de base des cliniques et il est à grande échelle
+    : un délégué doit être désigné.'
+  reference_answer: Oui. Les données concernant la santé font partie des catégories particulières de données
+    (RGPD:art9(1)) ; les activités de base du groupe consistent en un traitement à grande échelle de ces
+    données, ce qui rend obligatoire la désignation d'un délégué à la protection des données (RGPD:art37(1)(c)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Oui. Les données de santé sont une catégorie particulière de données au sens de l'article
+      9 (RGPD:art9(1)). Le cœur de métier du groupe consiste à traiter à grande échelle ces données (dossiers
+      de dizaines de milliers de patients chaque jour). Il relève donc de l'obligation de désigner un
+      délégué à la protection des données (RGPD:art37(1)(c)). Le groupe peut désigner un seul délégué
+      pour toutes ses cliniques, à condition qu'il soit facilement joignable depuis chaque établissement
+      (RGPD:art37(2)).
+    blind_units:
+    - RGPD:art37(1)(c)
+    - RGPD:art9(1)
+    - RGPD:art37(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'Le key_point « les données de santé font partie de ces catégories particulières » ne
+      repose sur aucune unité citée, car l''art. 37(1)(c) se contente de renvoyer à l''article 9 : il
+      manque RGPD:art9(1).'
+  - checked_at: '2026-12-24T15:30:17Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), contre-vérification du lot 4 après la passe de correction,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: Oui. Les dossiers médicaux sont des données concernant la santé (RGPD:art4(15)), catégorie
+      particulière de données visée à l'article 9 (RGPD:art9(1)) ; or le traitement des dossiers de dizaines
+      de milliers de patients par un groupe de cliniques relève de ses activités de base et s'effectue
+      à grande échelle, ce qui impose la désignation d'un délégué à la protection des données (RGPD:art37(1)(c)).
+      Le groupe peut désigner un seul délégué pour l'ensemble de ses entités, à condition qu'il soit facilement
+      joignable depuis chaque établissement (RGPD:art37(2)).
+    blind_units:
+    - RGPD:art37(1)(c)
+    - RGPD:art9(1)
+    - RGPD:art4(15)
+    - RGPD:art37(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g075
+  status: cross_checked
+  type: factual
+  lang: fr
+  difficulty: easy
+  question: Après une fuite de ses données de santé chez un prestataire, une patiente se dit très angoissée
+    mais n'a perdu aucun argent. Peut-elle demander réparation ?
+  units:
+  - RGPD:art82(1)
+  - RGPD:art82(2)
+  key_points:
+  - Toute personne ayant subi un dommage du fait d'une violation du RGPD a droit à réparation.
+  - 'Le dommage peut être matériel ou moral : l''angoisse sans perte d''argent peut être réparée.'
+  - Le responsable du traitement répond du dommage causé par un traitement contraire au RGPD.
+  - Le prestataire sous-traitant n'en répond que s'il a manqué à ses obligations propres ou agi en dehors
+    des instructions licites du responsable.
+  reference_answer: Oui. Toute personne ayant subi un dommage matériel ou moral du fait d'une violation
+    du RGPD a droit à réparation ; un préjudice moral suffit (RGPD:art82(1)). Elle peut s'adresser au
+    responsable du traitement, qui répond du dommage causé par un traitement contraire au règlement ;
+    le prestataire sous-traitant n'en répond que s'il a manqué à ses obligations propres de sous-traitant
+    ou agi en dehors des instructions licites du responsable (RGPD:art82(2)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Oui. Toute personne ayant subi un dommage matériel ou moral du fait d''une violation
+      du RGPD a droit à réparation du préjudice subi, auprès du responsable du traitement ou du sous-traitant
+      (RGPD:art82(1)) : l''angoisse est un dommage moral, et l''absence de perte d''argent n''empêche
+      donc pas la demande, à condition que la fuite résulte d''une violation du règlement. Le responsable
+      du traitement répond du dommage causé par un traitement contraire au RGPD ; le prestataire sous-traitant
+      n''en répond que s''il a manqué à ses obligations propres ou agi hors des instructions licites du
+      responsable (RGPD:art82(2)).'
+    blind_units:
+    - RGPD:art82(1)
+    - RGPD:art82(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La fuite a eu lieu chez un prestataire (sous-traitant), or RGPD:art82(2) limite la
+      responsabilité du sous-traitant aux manquements à ses obligations propres ou aux instructions du
+      responsable : selon R4, cette condition s''applique aux faits et devrait figurer dans les unités
+      (RGPD:art82(2)) et nuancer le key_point sur la réparation demandée au sous-traitant.'
+  - checked_at: '2026-12-24T15:30:17Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), contre-vérification du lot 4 après la passe de correction,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: 'Oui : toute personne ayant subi un dommage matériel ou moral du fait d''une violation
+      du RGPD a droit à réparation (RGPD:art82(1)) ; l''angoisse causée par la fuite constitue un dommage
+      moral, sans qu''une perte financière soit exigée. Elle peut agir contre le responsable du traitement,
+      et contre le prestataire sous-traitant s''il a manqué à ses obligations propres de sous-traitant
+      ou agi hors des instructions licites du responsable (RGPD:art82(2)), à condition d''établir la violation
+      du règlement et le lien avec son préjudice.'
+    blind_units:
+    - RGPD:art82(1)
+    - RGPD:art82(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g076
+  status: cross_checked
+  type: factual
+  lang: en
+  difficulty: easy
+  question: For how long must the provider of a high-risk AI system keep its EU declaration of conformity,
+    and what form must that declaration take?
+  units:
+  - AIA:art47(1)
+  key_points:
+  - The provider draws up a written, machine-readable EU declaration of conformity, signed by hand or
+    electronically, for each high-risk AI system.
+  - It keeps the declaration at the disposal of the national competent authorities for ten years after
+    the system is placed on the market or put into service.
+  - A copy is given to the relevant national competent authorities upon request.
+  reference_answer: The provider draws up a written, machine-readable EU declaration of conformity, signed
+    by hand or electronically, for each high-risk AI system, and keeps it at the disposal of the national
+    competent authorities for ten years after the system is placed on the market or put into service;
+    a copy is given to them on request (AIA:art47(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Le fournisseur doit tenir la déclaration UE de conformité à la disposition des autorités
+      nationales compétentes pendant dix ans à compter de la mise sur le marché ou de la mise en service
+      du système d'IA à haut risque (AIA:art47(1)). La déclaration doit être écrite, lisible par machine
+      et signée à la main ou électroniquement, établie pour chaque système d'IA à haut risque qu'elle
+      identifie ; une copie est communiquée sur demande aux autorités nationales compétentes (AIA:art47(1)).
+    blind_units:
+    - AIA:art47(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g077
+  status: cross_checked
+  type: factual
+  lang: en
+  difficulty: medium
+  question: A newsletter subscriber who agreed to profiling now wants to withdraw that consent. Can we
+    make them fill in a paper form, and does the withdrawal invalidate the profiling already done?
+  units:
+  - RGPD:art7(3)
+  key_points:
+  - The data subject can withdraw consent at any time.
+  - Withdrawing consent must be as easy as giving it.
+  - Withdrawal does not affect the lawfulness of processing carried out before it.
+  - The data subject must be informed of this right before giving consent.
+  reference_answer: 'No paper form if consent was given more easily: withdrawing consent must be as easy
+    as giving it, and it can be done at any time. The withdrawal does not affect the lawfulness of the
+    profiling carried out before it; the subscriber should have been told of this right before consenting
+    (RGPD:art7(3)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Non : la personne peut retirer son consentement à tout moment et il doit être aussi
+      simple de le retirer que de le donner ; si le consentement a été donné en ligne (par exemple une
+      case cochée lors de l''inscription à la newsletter), exiger un formulaire papier rend le retrait
+      plus difficile et n''est donc pas conforme (RGPD:art7(3)). Le retrait ne vaut que pour l''avenir
+      : il ne compromet pas la licéité du profilage fondé sur le consentement et effectué avant le retrait,
+      mais tout profilage fondé sur ce consentement doit cesser ensuite (RGPD:art7(3)).'
+    blind_units:
+    - RGPD:art7(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g078
+  status: cross_checked
+  type: factual
+  lang: en
+  difficulty: easy
+  question: Before an importer places a high-risk AI system from a non-EU provider on the EU market, what
+    must it check?
+  units:
+  - AIA:art23(1)
+  key_points:
+  - The importer checks that the provider has carried out the relevant conformity assessment procedure.
+  - It checks that the provider has drawn up the technical documentation.
+  - It checks that the system bears the CE marking and comes with the EU declaration of conformity and
+    the instructions for use.
+  - It checks that the provider has appointed an authorised representative.
+  reference_answer: The importer must verify that the provider carried out the relevant conformity assessment,
+    drew up the technical documentation, affixed the CE marking and supplied the EU declaration of conformity
+    and instructions for use, and appointed an authorised representative in the Union (AIA:art23(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Avant de mettre sur le marché un système d''IA à haut risque, l''importateur doit s''assurer
+      qu''il est conforme au règlement en vérifiant quatre éléments (AIA:art23(1)) : que le fournisseur
+      a suivi la procédure pertinente d''évaluation de la conformité de l''article 43 (point a) ; qu''il
+      a établi la documentation technique conformément à l''article 11 et à l''annexe IV (point b) ; que
+      le système porte le marquage CE requis et est accompagné de la déclaration UE de conformité de l''article
+      47 et de la notice d''utilisation (point c) ; et que le fournisseur a désigné un mandataire conformément
+      à l''article 22, paragraphe 1 (point d).'
+    blind_units:
+    - AIA:art23(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g079
+  status: cross_checked
+  type: factual
+  lang: en
+  difficulty: medium
+  question: Our firm has 40 employees and processes staff payroll data every month. Since we are under
+    250 employees, are we exempt from keeping a record of processing activities?
+  units:
+  - RGPD:art30(5)
+  - RGPD:art30(1)
+  key_points:
+  - Each controller keeps a record of the processing activities under its responsibility.
+  - Organisations with fewer than 250 employees are exempt from this record.
+  - The exemption does not apply if the processing is likely to result in a risk, is not occasional, or
+    covers special categories of data.
+  - 'Monthly payroll processing is not occasional: the firm must keep the record for it.'
+  reference_answer: No. Every controller must keep a record of its processing activities (RGPD:art30(1)).
+    The exemption for organisations under 250 employees does not apply where the processing is likely
+    to result in a risk, is not occasional or covers special categories of data (RGPD:art30(5)); monthly
+    payroll processing is not occasional, so it must be recorded.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: No. The under-250-employee derogation (RGPD:art30(5)) does not apply where the processing
+      is not occasional, is likely to result in a risk to data subjects' rights and freedoms, or includes
+      special categories of data (art. 9(1)) or criminal-conviction data (art. 10). Monthly payroll processing
+      is regular, so not occasional, and the derogation is lost for that processing. The firm, as controller,
+      must therefore keep a record of processing activities containing the information listed in RGPD:art30(1).
+    blind_units:
+    - RGPD:art30(5)
+    - RGPD:art30(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g080
+  status: cross_checked
+  type: definition
+  lang: fr
+  difficulty: medium
+  question: La notice d'un système d'IA de tri de courriels interdit de l'utiliser pour noter les salariés,
+    mais l'éditeur sait que des managers le font. Comment le règlement appelle-t-il cet usage ?
+  units:
+  - AIA:art3(13)
+  - AIA:art3(12)
+  key_points:
+  - Il s'agit d'une mauvaise utilisation raisonnablement prévisible.
+  - C'est une utilisation non conforme à la destination du système, qui peut résulter d'un comportement
+    humain raisonnablement prévisible.
+  - La destination est l'utilisation prévue par le fournisseur, telle que précisée notamment dans la notice
+    d'utilisation.
+  - Noter les salariés, que la notice exclut et que l'éditeur sait pratiqué par des managers, relève de
+    ce cas.
+  reference_answer: 'C''est une « mauvaise utilisation raisonnablement prévisible » : une utilisation
+    non conforme à la destination du système, mais qui peut résulter d''un comportement humain raisonnablement
+    prévisible ou d''une interaction raisonnablement prévisible avec d''autres systèmes (AIA:art3(13)).
+    La destination est l''utilisation prévue par le fournisseur, telle que précisée notamment dans la
+    notice d''utilisation (AIA:art3(12)) : noter les salariés en sort.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:27:33Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 4, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Le règlement qualifie cet usage de « mauvaise utilisation raisonnablement prévisible
+      » : il s''agit d''utiliser un système d''IA d''une manière qui n''est pas conforme à sa destination,
+      mais qui peut résulter d''un comportement humain raisonnablement prévisible (AIA:art3(13)). La notation
+      des salariés sort de la destination, c''est-à-dire de l''utilisation prévue par le fournisseur telle
+      que précisée notamment dans la notice d''utilisation (AIA:art3(12)) ; comme l''éditeur sait que
+      des managers le font, ce comportement est raisonnablement prévisible.'
+    blind_units:
+    - AIA:art3(13)
+    - AIA:art3(12)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'Il manque AIA:art3(12) : la conclusion que noter les salariés est non conforme à la
+      destination repose sur le critère, écrit seulement dans cette définition, que la destination est
+      celle précisée par le fournisseur dans la notice d''utilisation (R1).'
+  - checked_at: '2026-12-24T15:30:17Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), contre-vérification du lot 4 après la passe de correction,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: 'Le règlement appelle cet usage une « mauvaise utilisation raisonnablement prévisible
+      » : c''est l''utilisation d''un système d''IA d''une manière non conforme à sa destination, mais
+      qui peut résulter d''un comportement humain raisonnablement prévisible (AIA:art3(13)). La destination
+      est l''usage prévu par le fournisseur tel que précisé notamment dans la notice d''utilisation (AIA:art3(12))
+      ; ici, la notice exclut la notation des salariés, et l''éditeur sait que des managers le font, ce
+      qui rend ce comportement raisonnablement prévisible.'
+    blind_units:
+    - AIA:art3(13)
+    - AIA:art3(12)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
