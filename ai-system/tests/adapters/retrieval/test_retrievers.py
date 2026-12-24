@@ -86,3 +86,55 @@ class TestHybridRRF:
     def test_ties_are_broken_by_id(self) -> None:
         results = HybridRRFRetriever(Fixed(["x"]), Fixed(["a"]), rrf_k=60).retrieve("q", k=2)
         assert [r.chunk.id for r in results] == ["a", "x"]
+
+
+class TestFrenchAnalysis:
+    def test_lowercase_elisions_stopwords_stemming(self) -> None:
+        from aiact.adapters.retrieval.bm25 import analyze
+
+        assert analyze("L'Intelligence artificielle d'un système qu'il utilise") == [
+            "intelligent", "artificiel", "system", "utilis",
+        ]  # fmt: skip
+
+    def test_inflections_meet(self) -> None:
+        from aiact.adapters.retrieval.bm25 import analyze
+
+        assert analyze("interdites") == analyze("interdite")
+        assert analyze("systèmes") == analyze("système")
+        assert analyze("données") == analyze("donnée")
+
+
+class TestLuceneIdf:
+    def test_idf_is_positive_and_decreasing(self) -> None:
+        from aiact.adapters.retrieval.bm25 import idf
+
+        values = [idf(n, 10) for n in range(1, 11)]
+        assert all(v > 0 for v in values)
+        assert values == sorted(values, reverse=True)
+
+    def test_exact_passage_text_is_found_first(self, chunks: list[Chunk]) -> None:
+        retriever = BM25Retriever(chunks)
+        for c in chunks:
+            assert retriever.retrieve(c.text, k=1)[0].chunk.id == c.id
+
+    def test_frequent_word_cannot_outweigh_rare_one(self) -> None:
+        docs = [Chunk(id=f"d{i}", text="données " + ("registre" if i == 0 else "autre"),
+                      source="RGPD", n_tokens=2) for i in range(5)]  # fmt: skip
+        top = BM25Retriever(docs).retrieve("données registre", k=1)[0]
+        assert top.chunk.id == "d0"
+
+
+class Recording(Fixed):
+    def __init__(self, ids: list[str]) -> None:
+        super().__init__(ids)
+        self.asked: list[int] = []
+
+    def retrieve(self, query: str, k: int) -> list[ScoredChunk]:
+        self.asked.append(k)
+        return super().retrieve(query, k)
+
+
+def test_rrf_depth_before_fusion() -> None:
+    dense, sparse = Recording(["a", "b"]), Recording(["c"])
+    HybridRRFRetriever(dense, sparse, rrf_k=60, depth=100).retrieve("q", k=10)
+    assert dense.asked == [100] and sparse.asked == [100]
