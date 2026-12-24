@@ -192,6 +192,10 @@ class FixedWindowChunker:
                 used += words[end][2]
                 end += 1
             text = " ".join(w for w, _, _ in words[start:end])
+            # Les comptes par mot ne s'additionnent pas exactement : on retire des mots si besoin.
+            while end - start > 1 and self.count(text) > self.size:
+                end -= 1
+                text = " ".join(w for w, _, _ in words[start:end])
             ids = list(dict.fromkeys(u for _, u, _ in words[start:end]))
             chunks.append(
                 Chunk(

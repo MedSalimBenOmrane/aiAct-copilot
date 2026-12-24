@@ -156,3 +156,11 @@ def test_load_corpus(tmp_path: Path) -> None:
         id="AIA:art1(1)", text="1. a", heading="Article premier — Objet", kind="paragraphe",
         parent="AIA:art1", path="Chapitre I › Article premier",
     )  # fmt: skip
+
+
+def test_fixed_window_never_exceeds_size_with_a_non_additive_counter() -> None:
+    def chars(text: str) -> int:  # le texte entier compte plus que la somme de ses mots
+        return len(text) + len(text) // 20
+
+    chunks = FixedWindowChunker(chars, size=60, overlap=10).chunk("AIA", ACT)
+    assert all(c.n_tokens <= 60 for c in chunks)
