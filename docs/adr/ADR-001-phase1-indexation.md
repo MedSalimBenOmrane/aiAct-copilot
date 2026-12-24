@@ -1,6 +1,6 @@
 # ADR-001 : découpage, embeddings et méthode de recherche (phase 1)
 
-- Statut : **brouillon**, à valider par l'utilisateur
+- Statut : **acceptée** le 2026-12-24 par l'utilisateur, avec les ajouts ci-dessous
 - Date : 2026-12-24
 - Ticket : T-12
 - Rapport : `ai-system/eval/reports/phase1_report.md`
@@ -22,20 +22,33 @@ Contraintes :
 - un seul facteur change à la fois ;
 - les poids, garde-fous et règles sont écrits avant les essais.
 
-## Décision proposée
+## Décision
 
-Deux trios passent en phase 2, comme le prévoit le protocole (`max_finalists: 2`). C'est la
-phase 2 qui les départagera :
+Trois trios passent en phase 2, qui les départagera :
 
-1. **fixed + e5-large-instruct + dense**, gagnant par départage. Passages en fenêtre fixe de
-   384 tokens, chevauchement 48. Pic de VRAM : 1,18 Go. Composite : 0,485 [0,401 ; 0,570].
-2. **paragraph_header + Qwen3-Embedding-0.6B + dense**, meilleur composite. Pic de VRAM :
+1. **fixed + e5-large-instruct + dense** : gagnant de la règle verrouillée. Fenêtre
+   fixe de 384 tokens, chevauchement 48. Pic de VRAM : 1,18 Go. Composite : 0,485 [0,401 ; 0,570].
+2. **paragraph_header + Qwen3-Embedding-0.6B + dense** : meilleur composite. Pic de VRAM :
    3,60 Go. Composite : 0,550 [0,468 ; 0,630].
+3. **paragraph_header + e5-large-instruct + dense** : ajouté par l'utilisateur.
+   Composite : 0,531 [0,447 ; 0,617]. Pic de VRAM : 1,18 Go.
 
-L'écart entre les deux n'est pas significatif : Δ = −0,065, IC 95 % [−0,160 ; +0,026],
-p Holm = 1,000.
+Aucun écart entre ces trois trios n'est significatif.
 
-En commun aux deux trios :
+### Écart au protocole (documenté)
+
+Le protocole prévoyait au plus 2 finalistes (`max_finalists: 2`). L'utilisateur ajoute un
+troisième finaliste, parce que le départage entre les configurations e5 repose sur
+environ 1 ms de latence (2,4 contre 3,5 ms), ce qui est de l'ordre du bruit de mesure.
+Aucun finaliste n'est retiré. Le fichier verrouillé de la phase 1 n'est pas modifié ;
+l'écart est consigné ici et dans le YAML de la phase 2.
+
+### Hybride RRF non retenu
+
+L'hybride RRF prévu au cahier des charges n'est pas retenu à ce stade : il n'apporte aucun
+gain mesuré face au dense (Δ moyen −0,034, positif dans 2 cas sur 12).
+
+En commun aux trois trios :
 - budget de 4000 tokens ;
 - recherche dense exacte, à indexer ensuite dans pgvector ;
 - vecteurs normalisés de dimension 1024.
@@ -55,11 +68,10 @@ En commun aux deux trios :
 - **En-tête** : il aide les modèles à instruction (e5 +0,162, Qwen3 +0,068, tous deux
   significatifs).
 
-## Points ouverts, à trancher par l'utilisateur
+## Points ouverts
 
 - **Latence et départage** : le départage final tient à environ 1 ms de latence, ce qui est
-  de l'ordre du bruit. La règle a été appliquée telle quelle. La phase 2 portera sur les
-  deux finalistes.
+  de l'ordre du bruit. D'où le troisième finaliste.
 - **Limite d'e5** : e5 tronque les articles entiers (140 sur 585) à cause de sa limite de
   512 tokens. C'est sans effet sur le finaliste e5, qui utilise des fenêtres de 384 tokens.
 - **Qwen3 sur la machine finale** : son pic de 3,60 Go, plus le contexte CUDA, est proche
@@ -67,11 +79,18 @@ En commun aux deux trios :
 - **Taille du jeu** : avec 67 questions, les intervalles sont larges, et la catégorie
   définitions ne compte que 7 questions.
 
+## Limites
+
+- 67 questions du corpus seulement : intervalles larges (environ ± 0,08 sur le composite).
+- Questions rédigées par IA, en majorité sous forme de mises en situation : elles
+  partagent peu de mots avec le texte de loi, ce qui peut désavantager BM25 (et donc
+  l'hybride) par rapport à des questions d'utilisateurs réels.
+
 ## Conséquences
 
 - **Index** : le trio retenu à l'issue de la phase 2 sera indexé dans pgvector. Les
   vecteurs déjà calculés sont réutilisables tels quels (cache `.npy` float32, portable).
-- **Phase 2** : rerankers sur les deux finalistes, « sans reranker » compris.
+- **Phase 2** : rerankers sur les trois finalistes, « sans reranker » compris.
 - **Code** : les changements adoptés pendant la phase restent en place dans le code :
   - BM25 avec l'analyse française et la pondération de Lucene ;
   - taille de passage de 384 tokens ;
