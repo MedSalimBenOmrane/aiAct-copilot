@@ -4,11 +4,11 @@
   d'annexe, considérant, article ou annexe sans subdivision) par passage ;
 - ``paragraph_header`` : idem, précédé de l'en-tête « acte › chapitre › article, titre » ;
 - ``article`` : une unité de premier niveau (article, annexe, considérant) entière ;
-- ``fixed_512_64`` : fenêtres de 512 tokens, chevauchement 64, sur le texte
+- ``fixed`` : fenêtres de `size` tokens (384), chevauchement 1/8, sur le texte
   continu de l'acte (repris de ``FixedSizeChunker`` du dépôt de référence, en
   temps linéaire : tokens comptés mot par mot puis cumulés).
 
-Pour les deux premiers, une unité plus longue que le budget est coupée aux
+Pour les deux premiers, une unité plus longue que `size` est coupée aux
 points (fins de phrase), puis aux mots si une phrase dépasse seule : chaque
 morceau garde l'identifiant de l'unité. Chaque passage renseigne `units`
 (niveau paragraphe), ce qui rend les métriques comparables entre découpages.
@@ -216,18 +216,23 @@ class FixedWindowChunker:
         return chunks
 
 
-CHUNKERS = ("paragraph", "paragraph_header", "article", "fixed_512_64")
+CHUNKERS = ("paragraph", "paragraph_header", "article", "fixed")
+# Taille retenue (ticket T-12) : la plus grande parmi 448 / 384 / 320 tokens qui laisse
+# au plus 1 % de passages tronqués pour e5 (512 tokens XLM-R) ; choisie sur les
+# troncatures seulement : 448 -> 4,8 % de fenêtres tronquées, 384 -> 0 %.
+CHUNK_TOKENS = 384
 
 
 def make_chunker(
-    name: str, count: CountTokens
+    name: str, count: CountTokens, size: int = CHUNK_TOKENS
 ) -> ParagraphChunker | ArticleChunker | FixedWindowChunker:
+    """`size` : seuil de coupe des paragraphes et taille de la fenêtre (chevauchement 1/8)."""
     if name == "paragraph":
-        return ParagraphChunker(count, max_tokens=512)
+        return ParagraphChunker(count, max_tokens=size)
     if name == "paragraph_header":
-        return ParagraphChunker(count, max_tokens=512, header=True)
+        return ParagraphChunker(count, max_tokens=size, header=True)
     if name == "article":
         return ArticleChunker(count)
-    if name == "fixed_512_64":
-        return FixedWindowChunker(count, size=512, overlap=64)
+    if name == "fixed":
+        return FixedWindowChunker(count, size=size, overlap=size // 8)
     raise ValueError(f"découpage inconnu : {name!r} ({list(CHUNKERS)})")

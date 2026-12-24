@@ -129,13 +129,16 @@ class TestFixedWindow:
             FixedWindowChunker(words, size=10, overlap=10)
 
 
-def test_factory_names() -> None:
-    names = ("paragraph", "paragraph_header", "article", "fixed_512_64")
-    assert [type(make_chunker(n, words)).__name__ for n in names] == [
+def test_factory_names_and_size() -> None:
+    names = ("paragraph", "paragraph_header", "article", "fixed")
+    assert [type(make_chunker(n, words, size=384)).__name__ for n in names] == [
         "ParagraphChunker", "ParagraphChunker", "ArticleChunker", "FixedWindowChunker",
     ]  # fmt: skip
+    fixed = make_chunker("fixed", words, size=384)
+    assert (fixed.size, fixed.overlap) == (384, 48)  # chevauchement 1/8
+    assert make_chunker("paragraph_header", words, size=384).max_tokens == 384
     with pytest.raises(ValueError):
-        make_chunker("inconnu", words)
+        make_chunker("inconnu", words, size=384)
 
 
 def test_load_corpus(tmp_path: Path) -> None:
