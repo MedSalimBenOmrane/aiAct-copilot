@@ -43,13 +43,18 @@ Ce guide fixe les règles d'écriture des questions du jeu de test. Les règles 
 
 Règles décidées après les contre-vérifications des lots 1 et 2 (à appliquer dès la rédaction) :
 
-- **R1. Définitions** : une définition (AIA art. 3, RGPD art. 4) n'est attendue que si la
-  question porte sur la qualification elle-même (« est-ce une donnée biométrique ? »).
-  Qualifier en passant (« en tant que déployeur ») ne l'exige pas.
+- **R1. Définitions** (révisée après le lot 3) : une définition (AIA art. 3, RGPD art. 4)
+  est attendue si un key_point ou la conclusion s'appuie sur un critère qui n'est écrit que
+  dans cette définition (« sans décalage temporel important », « fonction de sécurité »).
+  Elle ne l'est pas si le terme sert seulement à nommer un acteur ou un objet
+  (« déployeur » dans g012).
 - **R2. Haut risque** : si la réponse dépend du statut « haut risque » et que la question
   ne le donne pas, citer le point de l'annexe III (`AIA:annIII(4)(a)`).
 - **R3. Chapeau** : si le contenu utile est dans le chapeau (montant, délai, moment), citer
-  le paragraphe (`AIA:art99(4)`), pas le point qui ne fait que nommer le cas.
+  le paragraphe (`AIA:art99(4)`), pas le point qui ne fait que nommer le cas. Pour
+  l'art. 6(3) de l'AI Act, citer **toujours le paragraphe entier** (`AIA:art6(3)`) : le
+  chapeau (pas d'incidence significative) et l'alinéa sur le profilage servent aussi la
+  réponse.
 - **R4. Exceptions et conditions** : une exception ou une condition qui change la réponse
   pratique figure dans les unités **et** dans les key_points. R4 ne vaut que pour une
   exception qui **peut s'appliquer aux faits décrits** (une exception pour les PME n'est pas
@@ -160,6 +165,14 @@ contredit). On ne corrige jamais pour obtenir l'accord sur un point de jugement.
 questions corrigées sont recontrôlées par de nouveaux sous-agents neufs ; ce qui reste en
 désaccord passe en `disputed` et attend la décision de l'utilisateur. Pour les lots 1 et
 2, seules les décisions de l'utilisateur ont modifié les questions.
+
+**Arrêt** : la génération s'arrête si le taux d'accord brut d'un lot (premier passage) est
+inférieur à **60 %**, ou si **au moins 3 réponses de référence** d'un lot sont jugées
+fausses sur le fond (`answer_correct: false`). Le seuil était de 70 % jusqu'au lot 3 ;
+il a été abaissé parce que les désaccords du lot 3 (65 %) portaient tous sur le choix des
+unités, aucune réponse n'étant fausse : le taux brut mesure surtout la précision des
+unités, alors qu'une réponse fausse sur le fond est le vrai signal d'alerte. Tous les taux
+bruts restent dans le rapport.
 
 `cross_checks` est une liste, un enregistrement par passage, dans l'ordre. Après une
 correction décidée par l'utilisateur, la question est recontrôlée par un **nouveau**

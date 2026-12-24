@@ -210,38 +210,31 @@ questions:
   type: cross_act
   lang: en
   difficulty: hard
-  question: My mortgage application was turned down by a bank that relies on an AI system to score applicants.
-    What can I demand from the bank about how that outcome was reached, under the AI Act and the GDPR?
+  question: My mortgage application was turned down automatically by a bank that relies on an AI system
+    to score applicants. What explanation of how that outcome was reached can I ask the bank for, under
+    the AI Act and the GDPR?
   units:
   - AIA:annIII(5)(b)
   - AIA:art86(1)
   - AIA:art86(3)
   - RGPD:art22(1)
-  - RGPD:art22(2)
-  - RGPD:art22(3)
   - RGPD:art15(1)(h)
   key_points:
   - AI systems intended to evaluate the creditworthiness of natural persons are listed in Annex III, point
     5(b).
   - A person affected by a decision based on an Annex III high-risk system can obtain from the deployer
-    clear and meaningful explanations of the system's role and of the main elements of the decision, unless
-    Union law already provides for this.
-  - Under the GDPR, a data subject has the right not to be subject to a decision based solely on automated
-    processing with legal or similarly significant effects, unless it is necessary for a contract, authorised
-    by law or based on explicit consent.
-  - In the contract and consent cases, the person can at least obtain human intervention, express their
-    point of view and contest the decision.
-  - The right of access includes meaningful information about the logic involved in automated decision-making
-    and its envisaged consequences.
+    clear and meaningful explanations of the system's role and of the main elements of the decision.
+  - This AI Act right applies only to the extent it is not otherwise provided under Union law.
+  - The GDPR covers decisions based solely on automated processing that produce legal or similarly significant
+    effects.
+  - For such decisions, the right of access includes meaningful information about the logic involved and
+    the envisaged consequences of the processing.
   reference_answer: Credit scoring of natural persons is an Annex III high-risk use (AIA:annIII(5)(b)),
     so you can ask the bank, as deployer, for clear and meaningful explanations of the AI system's role
-    in the decision and of its main elements (AIA:art86(1)), a right that applies only where Union law
-    does not already provide it (AIA:art86(3)). Under the GDPR, you may not be subject to a decision based
-    solely on automated processing with such effects (RGPD:art22(1)), unless it is necessary for the contract,
-    authorised by law or based on your explicit consent (RGPD:art22(2)); in the contract and consent cases
-    you can at least obtain human intervention, express your point of view and contest the decision (RGPD:art22(3)).
-    Your access right also covers meaningful information about the logic involved and its consequences
-    (RGPD:art15(1)(h)).
+    in the decision and of its main elements (AIA:art86(1)); this right applies only to the extent Union
+    law does not already provide it (AIA:art86(3)). Under the GDPR, an automatic refusal is a decision
+    based solely on automated processing with significant effects (RGPD:art22(1)), and your right of access
+    then covers meaningful information about the logic involved and its envisaged consequences (RGPD:art15(1)(h)).
   source: ''
   notes: ''
   reviewed_at: null
@@ -293,6 +286,31 @@ questions:
     - RGPD:art22(1)
     - RGPD:art22(2)(a)
     - RGPD:art22(3)
+    - RGPD:art15(1)(h)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: Un système d'IA d'évaluation de la solvabilité ou de notation de crédit est à haut risque
+      (AIA:annIII(5)(b)) ; la personne visée par une décision du déployeur fondée sur ses sorties et qui
+      l'affecte significativement a droit à des explications claires et pertinentes sur le rôle du système
+      d'IA dans la procédure décisionnelle et sur les principaux éléments de la décision (AIA:art86(1)),
+      ce droit ne jouant que dans la mesure où le droit de l'Union ne le prévoit pas déjà (AIA:art86(3)).
+      Côté RGPD, un refus fondé exclusivement sur un traitement automatisé, y compris le profilage, et
+      produisant des effets significatifs relève de l'article 22 (RGPD:art22(1)) ; la personne peut alors
+      obtenir de la banque, au titre du droit d'accès, des informations utiles sur la logique sous-jacente
+      ainsi que sur l'importance et les conséquences prévues de ce traitement pour elle (RGPD:art15(1)(h)).
+    blind_units:
+    - AIA:annIII(5)(b)
+    - AIA:art86(1)
+    - AIA:art86(3)
+    - RGPD:art22(1)
     - RGPD:art15(1)(h)
     blind_expected_risk: []
     answer_correct: true
@@ -1065,13 +1083,13 @@ questions:
   type: cross_act
   lang: en
   difficulty: hard
-  question: A bug in our high-risk AI hiring system exposed applicants' files online and caused it to
-    reject candidates on discriminatory grounds. Which reports do we owe under the AI Act and the GDPR?
+  question: A bug in the high-risk AI hiring system we supply exposed applicants' files online and caused
+    it to reject candidates on discriminatory grounds. As the provider, which reports do we owe under
+    the AI Act and the GDPR?
   units:
   - AIA:art3(49)(c)
   - AIA:art73(1)
   - AIA:art73(2)
-  - AIA:art26(5)
   - RGPD:art33(1)
   - RGPD:art34(1)
   key_points:
@@ -1079,8 +1097,6 @@ questions:
     fundamental rights.
   - Providers of high-risk systems report serious incidents to the market surveillance authorities where
     they occurred, immediately once a causal link is established and at the latest 15 days after awareness.
-  - A deployer that detects a serious incident immediately informs the provider first, then the importer
-    or distributor and the market surveillance authorities.
   - The controller notifies a personal data breach to the supervisory authority without undue delay and,
     where feasible, within 72 hours, and communicates it to the data subjects without undue delay where
     it is likely to result in a high risk.
@@ -1088,12 +1104,11 @@ questions:
   reference_answer: Discriminatory rejections can be a serious incident, as they infringe obligations
     protecting fundamental rights (AIA:art3(49)(c)). As provider, you must report it to the market surveillance
     authorities where it occurred (AIA:art73(1)), immediately once a causal link is established and at
-    the latest 15 days after becoming aware of it (AIA:art73(2)); if you only deploy the system, you must
-    immediately inform the provider first, then the importer or distributor and the market surveillance
-    authorities (AIA:art26(5)). The exposure of applicants' files is a personal data breach to notify
-    to the supervisory authority without undue delay and, where feasible, within 72 hours (RGPD:art33(1));
-    as it is likely to result in a high risk to the applicants, you must also communicate it to them without
-    undue delay (RGPD:art34(1)).
+    the latest 15 days after becoming aware of it (AIA:art73(2)). The exposure of applicants' files is
+    a personal data breach to notify to the supervisory authority without undue delay and, where feasible,
+    within 72 hours (RGPD:art33(1)); as it is likely to result in a high risk to the applicants, you must
+    also communicate it to them without undue delay (RGPD:art34(1)). These reports are distinct and are
+    all owed for the same event.
   source: ''
   notes: ''
   reviewed_at: null
@@ -1147,6 +1162,32 @@ questions:
     - AIA:art73(1)
     - AIA:art73(2)
     - AIA:art26(5)
+    - RGPD:art33(1)
+    - RGPD:art34(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: 'Sous l''AI Act, le rejet discriminatoire de candidats est un incident grave car le
+      dysfonctionnement entraîne la violation d''obligations du droit de l''Union protégeant les droits
+      fondamentaux (AIA:art3(49)(c)) ; en tant que fournisseur d''un système à haut risque, vous devez
+      le signaler aux autorités de surveillance du marché des États membres où il s''est produit (AIA:art73(1)),
+      immédiatement après avoir établi le lien de causalité ou sa probabilité raisonnable et au plus tard
+      15 jours après en avoir eu connaissance (AIA:art73(2)). Sous le RGPD, l''exposition en ligne des
+      dossiers est une violation de données : le responsable du traitement la notifie à l''autorité de
+      contrôle dans les meilleurs délais et si possible sous 72 heures, sauf absence de risque (RGPD:art33(1)),
+      et, le risque étant élevé pour les candidats, il la communique aussi aux personnes concernées dans
+      les meilleurs délais (RGPD:art34(1)).'
+    blind_units:
+    - AIA:art73(1)
+    - AIA:art73(2)
+    - AIA:art3(49)(c)
     - RGPD:art33(1)
     - RGPD:art34(1)
     blind_expected_risk: []
@@ -1233,34 +1274,30 @@ questions:
   type: cross_act
   lang: fr
   difficulty: hard
-  question: Une néobanque veut que son système d'IA accorde ou refuse les crédits à la consommation sans
-    aucun analyste dans la boucle. Quelles garanties les deux règlements imposent-ils ?
+  question: Une néobanque veut que son système d'IA accorde ou refuse seul les crédits à la consommation.
+    Quel contrôle humain doit-elle organiser en tant qu'utilisatrice du système, et quelles garanties
+    le RGPD offre-t-il à l'emprunteur ?
   units:
   - AIA:annIII(5)(b)
-  - AIA:art14(4)(d)
   - AIA:art26(2)
   - RGPD:art22(1)
   - RGPD:art22(2)
   - RGPD:art22(3)
   key_points:
   - Évaluer la solvabilité des personnes physiques est un usage à haut risque (annexe III, point 5 b)).
-  - Le système doit permettre aux personnes chargées du contrôle humain de ne pas l'utiliser ou d'ignorer,
-    remplacer ou inverser sa sortie.
   - Le déployeur confie le contrôle humain à des personnes physiques disposant des compétences, de la
     formation et de l'autorité nécessaires.
   - Le RGPD donne le droit de ne pas faire l'objet d'une décision fondée exclusivement sur un traitement
-    automatisé aux effets juridiques ou similaires.
+    automatisé aux effets juridiques ou similaires, sauf contrat, loi ou consentement explicite.
   - Lorsqu'une telle décision est admise (contrat, consentement explicite), le responsable garantit au
     moins une intervention humaine, l'expression du point de vue et la contestation.
-  reference_answer: Le modèle relève du haut risque (AIA:annIII(5)(b)) et doit être conçu pour qu'une
-    personne puisse l'écarter ou ignorer, remplacer ou inverser sa sortie (AIA:art14(4)(d)) ; la néobanque,
-    déployeur, doit confier ce contrôle humain à des personnes physiques compétentes, formées et dotées
-    de l'autorité nécessaire (AIA:art26(2)), ce qui exclut un fonctionnement sans aucun humain chargé
-    du contrôle. Côté RGPD, le client a le droit de ne pas subir une décision exclusivement automatisée
-    aux effets significatifs (RGPD:art22(1)), sauf si elle est nécessaire au contrat, autorisée par la
-    loi ou fondée sur son consentement explicite (RGPD:art22(2)) ; dans les cas du contrat et du consentement,
-    la banque doit garantir une intervention humaine, l'expression du point de vue et la contestation
-    de la décision (RGPD:art22(3)).
+  reference_answer: Le modèle relève du haut risque (AIA:annIII(5)(b)) ; la néobanque, déployeur, doit
+    confier son contrôle humain à des personnes physiques compétentes, formées et dotées de l'autorité
+    nécessaire (AIA:art26(2)), ce qui exclut un fonctionnement sans aucun humain chargé du contrôle. Côté
+    RGPD, l'emprunteur a le droit de ne pas subir une décision exclusivement automatisée aux effets significatifs
+    (RGPD:art22(1)), sauf si elle est nécessaire au contrat, autorisée par la loi ou fondée sur son consentement
+    explicite (RGPD:art22(2)) ; dans les cas du contrat et du consentement, la banque doit garantir une
+    intervention humaine, l'expression du point de vue et la contestation de la décision (RGPD:art22(3)).
   source: ''
   notes: ''
   reviewed_at: null
@@ -1319,6 +1356,31 @@ questions:
     - AIA:annIII(5)(b)
     - AIA:art14(1)
     - AIA:art26(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: Un système d'IA destiné à évaluer la solvabilité des personnes physiques est à haut
+      risque (AIA:annIII(5)(b)) ; en tant que déployeur, la néobanque doit confier le contrôle humain
+      à des personnes physiques disposant des compétences, de la formation, de l'autorité et du soutien
+      nécessaires (AIA:art26(2)). Côté RGPD, l'emprunteur a en principe le droit de ne pas faire l'objet
+      d'une décision fondée exclusivement sur un traitement automatisé produisant des effets juridiques
+      ou significatifs, comme l'octroi ou le refus d'un crédit (RGPD:art22(1)), sauf si la décision est
+      nécessaire au contrat, autorisée par la loi ou fondée sur son consentement explicite (RGPD:art22(2)).
+      Dans les cas du contrat ou du consentement, la banque doit au moins lui garantir le droit d'obtenir
+      une intervention humaine, d'exprimer son point de vue et de contester la décision (RGPD:art22(3)).
+    blind_units:
+    - AIA:annIII(5)(b)
+    - AIA:art26(2)
+    - RGPD:art22(1)
+    - RGPD:art22(2)
+    - RGPD:art22(3)
     blind_expected_risk: []
     answer_correct: true
     units_minimal_sufficient: true

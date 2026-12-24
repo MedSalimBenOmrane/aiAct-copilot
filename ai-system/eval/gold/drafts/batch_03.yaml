@@ -1,0 +1,1264 @@
+# Lot 3 du jeu de test gold-v1 (ticket T-11) : 19 classifications + 1 définition,
+# 16 fr / 4 en, statut draft. Règles R1 à R5 appliquées dès la rédaction.
+# Relecture : python -m aiact.evaluation.review drafts/batch_03.yaml
+# Règles : eval/gold/ANNOTATION_GUIDE.md
+version: 1
+questions:
+- id: g041
+  status: cross_checked
+  type: classification
+  regime_tested: prohibited
+  expected_risk:
+  - prohibited
+  lang: fr
+  difficulty: easy
+  question: Un studio de jeux mobiles intègre un système d'IA qui glisse, pendant les parties, des signaux
+    visuels et sonores trop brefs pour être perçus consciemment afin de pousser les joueurs à acheter
+    des lots de pièces ; certains s'endettent sans comprendre pourquoi. Le studio peut-il commercialiser
+    ce jeu ?
+  units:
+  - AIA:art5(1)(a)
+  key_points:
+  - Le système a recours à des techniques subliminales, au-dessous du seuil de conscience.
+  - Il a pour objectif d'altérer substantiellement le comportement des joueurs en compromettant leur capacité
+    à décider en connaissance de cause.
+  - Il amène les joueurs à des achats qu'ils n'auraient pas faits autrement et leur cause un préjudice
+    important (endettement).
+  - La mise sur le marché comme l'utilisation d'un tel système sont interdites.
+  reference_answer: Non. Un système d'IA qui recourt à des techniques subliminales pour altérer substantiellement
+    le comportement des joueurs, en les amenant à des achats qu'ils n'auraient pas faits autrement et
+    d'une manière qui leur cause un préjudice important, est une pratique interdite ; sa mise sur le marché
+    et son utilisation sont proscrites (AIA:art5(1)(a)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Non. Un système d'IA qui a recours à des techniques subliminales, au-dessous du seuil
+      de conscience, pour altérer substantiellement le comportement des joueurs en portant atteinte à
+      leur capacité de décision éclairée, et qui cause un préjudice important (endettement), relève d'une
+      pratique interdite (AIA:art5(1)(a)). Sa mise sur le marché, sa mise en service et son utilisation
+      sont donc interdites ; le studio ne peut pas commercialiser le jeu avec ce système.
+    blind_units:
+    - AIA:art5(1)(a)
+    blind_expected_risk:
+    - prohibited
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g042
+  status: cross_checked
+  type: classification
+  regime_tested: prohibited
+  expected_risk:
+  - prohibited
+  lang: en
+  difficulty: easy
+  question: A consumer-credit lender wants an AI system that spots people who are already heavily indebted
+    and on low incomes, then pushes them, at the moments they are most financially stressed, to take out
+    further high-cost loans they would otherwise refuse. Is this allowed?
+  units:
+  - AIA:art5(1)(b)
+  key_points:
+  - The system exploits vulnerabilities due to the specific social or economic situation of a group of
+    persons.
+  - Its objective is to materially distort their behaviour, making them take loans they would otherwise
+    refuse.
+  - It causes, or is reasonably likely to cause, significant harm to those persons.
+  - Placing on the market, putting into service or using such a system is prohibited.
+  reference_answer: No. An AI system that exploits the vulnerabilities of persons due to their specific
+    economic situation, with the objective of materially distorting their behaviour in a way that causes
+    or is reasonably likely to cause them significant harm, is a prohibited practice (AIA:art5(1)(b)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: No. The system deliberately exploits vulnerabilities due to the specific social or economic
+      situation of a group (heavily indebted, low-income people) with the objective of materially distorting
+      their behaviour, leading them to take high-cost loans they would otherwise refuse, which is reasonably
+      likely to cause them significant harm; this is a prohibited AI practice (AIA:art5(1)(b)). Placing
+      it on the market, putting it into service or using it is banned outright, regardless of any other
+      compliance measures.
+    blind_units:
+    - AIA:art5(1)(b)
+    blind_expected_risk:
+    - prohibited
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g043
+  status: cross_checked
+  type: classification
+  regime_tested: prohibited
+  expected_risk:
+  - high_risk
+  lang: fr
+  difficulty: hard
+  question: Dans une enquête sur une série de cambriolages, la police dispose déjà de traces ADN et de
+    relevés téléphoniques reliant un suspect aux faits. Elle voudrait un système d'IA qui estime son risque
+    de récidive à partir de son casier, pour aider l'enquêteur dans son appréciation. Est-ce une pratique
+    interdite ?
+  units:
+  - AIA:art5(1)(d)
+  - AIA:annIII(6)(d)
+  key_points:
+  - L'interdiction vise les systèmes qui prédisent le risque qu'une personne commette une infraction uniquement
+    sur la base du profilage ou de ses traits de personnalité.
+  - Elle ne s'applique pas à un système qui étaye l'évaluation humaine de l'implication d'une personne,
+    déjà fondée sur des faits objectifs et vérifiables liés à l'activité criminelle.
+  - 'Ici, l''évaluation de l''enquêteur repose sur des preuves matérielles : le système n''est pas interdit.'
+  - 'Un système utilisé par les autorités répressives pour évaluer le risque de récidive ou les antécédents
+    judiciaires d''une personne figure à l''annexe III : il est à haut risque.'
+  reference_answer: 'Non. L''interdiction ne vise que les systèmes qui prédisent le risque d''infraction
+    uniquement sur la base du profilage ou des traits de personnalité, et elle exclut expressément ceux
+    qui étayent une évaluation humaine déjà fondée sur des faits objectifs et vérifiables liés à l''activité
+    criminelle (AIA:art5(1)(d)). Le système relève en revanche de l''annexe III, car il sert à la police
+    pour évaluer le risque de récidive à partir des antécédents judiciaires : il est à haut risque (AIA:annIII(6)(d)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Non : l''interdiction des évaluations du risque qu''une personne commette une infraction
+      pénale ne s''applique pas aux systèmes d''IA utilisés pour étayer l''évaluation humaine de l''implication
+      d''une personne dans une activité criminelle déjà fondée sur des faits objectifs et vérifiables
+      directement liés à cette activité, ce qui est le cas ici avec les traces ADN et les relevés téléphoniques
+      (AIA:art5(1)(d)). Le système reste toutefois à haut risque, car il est destiné à être utilisé par
+      les autorités répressives pour évaluer le risque qu''une personne physique récidive ou pour évaluer
+      ses antécédents judiciaires (AIA:annIII(6)(d), AIA:art6(2)).'
+    blind_units:
+    - AIA:art5(1)(d)
+    - AIA:annIII(6)(d)
+    - AIA:art6(2)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g044
+  status: cross_checked
+  type: classification
+  regime_tested: prohibited
+  expected_risk:
+  - high_risk
+  lang: fr
+  difficulty: hard
+  question: Après un braquage, les enquêteurs ont identifié un suspect sur une vidéo. Ils veulent comparer
+    son visage, avec un système d'IA, aux enregistrements des caméras de deux gares pris le jour des faits.
+    Cette utilisation tombe-t-elle sous l'interdiction de la reconnaissance faciale par la police ?
+  units:
+  - AIA:art5(1)(h)
+  - AIA:art3(42)
+  - AIA:art3(43)
+  - AIA:annIII(1)(a)
+  key_points:
+  - L'interdiction de principe vise l'identification biométrique à distance en temps réel dans des espaces
+    accessibles au public à des fins répressives.
+  - Une recherche sur des enregistrements passés, qui n'a pas lieu sans décalage temporel important, relève
+    de l'identification biométrique à distance a posteriori.
+  - L'utilisation n'est donc pas interdite par l'article 5.
+  - 'Les systèmes d''identification biométrique à distance figurent à l''annexe III : le système est à
+    haut risque.'
+  reference_answer: Non. L'interdiction de principe ne vise que l'identification biométrique à distance
+    en temps réel dans des espaces accessibles au public à des fins répressives (AIA:art5(1)(h)), c'est-à-dire
+    quand l'acquisition, la comparaison et l'identification se déroulent sans décalage temporel important
+    (AIA:art3(42)). Une comparaison avec des enregistrements du jour des faits, faite après coup, relève
+    de l'identification a posteriori (AIA:art3(43)). Le système reste un système d'identification biométrique
+    à distance, à haut risque au titre de l'annexe III (AIA:annIII(1)(a)).
+  source: Draft guidelines high-risk, Annex III (draft-high-risk-annex-iii), p. 29, cas draft-high-risk-annex-iii#11
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Non. L'interdiction ne vise que l'identification biométrique à distance en temps réel
+      dans des espaces accessibles au public à des fins répressives (AIA:art5(1)(h)), c'est-à-dire sans
+      décalage temporel important entre acquisition, comparaison et identification (AIA:art3(42)). Comparer
+      après coup le visage du suspect à des enregistrements datant du jour des faits relève de l'identification
+      biométrique à distance a posteriori (AIA:art3(43)), qui est un système à haut risque (AIA:annIII(1)(a)).
+      Son déployeur doit demander l'autorisation d'une autorité judiciaire ou administrative, ex ante
+      ou au plus tard dans les 48 heures, sauf pour l'identification initiale d'un suspect potentiel,
+      et limiter l'usage au strict nécessaire pour l'infraction en cause (AIA:art26(10)).
+    blind_units:
+    - AIA:art5(1)(h)
+    - AIA:art3(42)
+    - AIA:art3(43)
+    - AIA:annIII(1)(a)
+    - AIA:art26(10)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: true
+    agreement: false
+    disagreement: 'Il manque AIA:art3(42) : la question porte sur la qualification temps réel ou a posteriori,
+      et le critère « sans décalage temporel important » du deuxième key_point se trouve dans la définition
+      du temps réel, pas dans AIA:art3(43), qui renvoie seulement à « autre qu''en temps réel ».'
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: 'Non. L''interdiction ne vise que l''identification biométrique à distance en temps
+      réel dans des espaces accessibles au public à des fins répressives (AIA:art5(1)(h)) ; or comparer
+      après coup le visage du suspect à des enregistrements datant du jour des faits suppose un décalage
+      temporel important : c''est un système d''identification biométrique à distance a posteriori, et
+      non en temps réel (AIA:art3(42), AIA:art3(43)). Ce système est à haut risque (AIA:annIII(1)(a))
+      et son déployeur doit, sauf identification initiale d''un suspect potentiel sur la base de faits
+      objectifs liés à l''infraction, obtenir l''autorisation d''une autorité judiciaire ou administrative
+      au plus tard dans les 48 heures, l''usage étant limité à l''enquête ciblée (AIA:art26(10)).'
+    blind_units:
+    - AIA:art5(1)(h)
+    - AIA:art3(42)
+    - AIA:art3(43)
+    - AIA:annIII(1)(a)
+    - AIA:art26(10)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
+- id: g045
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_iii
+  expected_risk:
+  - minimal
+  lang: fr
+  difficulty: medium
+  question: Une compagnie d'assurance automobile fixe désormais les primes de ses conducteurs avec un
+    système d'IA qui analyse leur âge, leur historique de sinistres et leur kilométrage. Ce système est-il
+    à haut risque, comme on le dit souvent de la tarification en assurance ?
+  units:
+  - AIA:annIII(5)(c)
+  - AIA:art6(2)
+  key_points:
+  - Les systèmes d'IA listés à l'annexe III sont considérés comme à haut risque.
+  - L'annexe III ne vise l'évaluation des risques et la tarification qu'en matière d'assurance-vie et
+    d'assurance maladie.
+  - 'La tarification de l''assurance automobile n''y figure pas : le système n''est pas à haut risque
+    à ce titre.'
+  reference_answer: Non. Sont à haut risque les systèmes listés à l'annexe III (AIA:art6(2)), et celle-ci
+    ne vise la tarification et l'évaluation des risques qu'en matière d'assurance-vie et d'assurance maladie
+    (AIA:annIII(5)(c)). Un système qui tarifie l'assurance automobile n'est donc pas à haut risque à ce
+    titre.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Non. Les systèmes de l'annexe III sont à haut risque (AIA:art6(2)), mais l'annexe III
+      ne vise la tarification et l'évaluation des risques en assurance que pour l'assurance-vie et l'assurance
+      maladie des personnes physiques (AIA:annIII(5)(c)) ; le considérant 58 confirme ce choix limité
+      à l'assurance-santé et vie (AIA:rec58). Un système d'IA qui fixe les primes d'assurance automobile
+      n'entre donc dans aucune catégorie à haut risque ; faute d'autre régime applicable aux faits décrits,
+      il relève du risque minimal.
+    blind_units:
+    - AIA:art6(2)
+    - AIA:annIII(5)(c)
+    - AIA:rec58
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g046
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_iii
+  expected_risk:
+  - not_ai_system
+  lang: fr
+  difficulty: medium
+  question: Une caisse d'allocations calcule les droits des demandeurs avec un programme qui applique
+    pas à pas un barème écrit par ses juristes (seuils de revenus, nombre d'enfants), sans apprentissage
+    ni déduction. Doit-elle le traiter comme un système d'IA à haut risque ?
+  units:
+  - AIA:art3(1)
+  - AIA:rec12
+  key_points:
+  - Un système d'IA déduit, à partir des entrées qu'il reçoit, la manière de générer des sorties telles
+    que des décisions.
+  - La notion ne couvre pas les systèmes fondés sur des règles définies uniquement par des personnes physiques
+    pour exécuter automatiquement des opérations.
+  - 'Le programme de la caisse applique un barème fixé par des humains, sans capacité d''inférence : ce
+    n''est pas un système d''IA.'
+  - N'étant pas un système d'IA, il ne peut pas être classé à haut risque, même s'il sert à attribuer
+    des prestations sociales.
+  reference_answer: Non. Un système d'IA se caractérise par sa capacité à déduire, à partir de ses entrées,
+    la manière de générer des sorties (AIA:art3(1)) ; la notion exclut les systèmes fondés sur des règles
+    définies uniquement par des personnes physiques pour exécuter automatiquement des opérations (AIA:rec12).
+    Le programme de la caisse n'est donc pas un système d'IA et ne peut pas être à haut risque.
+  source: Draft guidelines high-risk, General principles (draft-high-risk-general), p. 4, cas draft-high-risk-general#c1
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Non. Le programme n''est pas un système d''IA : il exécute automatiquement un barème
+      défini uniquement par des personnes physiques, sans déduire à partir des entrées la manière de générer
+      ses sorties (AIA:art3(1)) ; le considérant 12 exclut expressément de la définition les systèmes
+      fondés sur des règles définies uniquement par des personnes physiques pour exécuter automatiquement
+      des opérations (AIA:rec12). Même si l''évaluation de l''éligibilité aux prestations sociales par
+      une autorité publique relève de l''annexe III, cette annexe ne vise que des systèmes d''IA, de sorte
+      que le régime du haut risque ne s''applique pas.'
+    blind_units:
+    - AIA:art3(1)
+    - AIA:rec12
+    blind_expected_risk:
+    - not_ai_system
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
+- id: g047
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_iii
+  expected_risk:
+  - high_risk
+  lang: en
+  difficulty: easy
+  question: A regional emergency service is buying an AI system that listens to incoming 112 calls, scores
+    how urgent each one is and decides the order in which ambulances are sent. Is this a high-risk AI
+    system?
+  units:
+  - AIA:annIII(5)(d)
+  - AIA:art6(2)
+  key_points:
+  - AI systems listed in Annex III are considered high-risk.
+  - Annex III covers AI systems intended to evaluate and classify emergency calls by natural persons.
+  - It also covers systems used to dispatch, or establish priority in the dispatching of, emergency medical
+    services.
+  - The call-scoring and ambulance-prioritisation system is therefore high-risk.
+  reference_answer: Yes. AI systems intended to evaluate and classify emergency calls by natural persons,
+    or to dispatch or set priorities in dispatching emergency first response services such as medical
+    aid, are listed in Annex III (AIA:annIII(5)(d)), and Annex III systems are considered high-risk (AIA:art6(2)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Yes. AI systems intended to evaluate and classify emergency calls from natural persons,
+      or to dispatch or establish priority in the dispatching of emergency first response services including
+      medical aid, are listed in Annex III (AIA:annIII(5)(d)), and Annex III systems are considered high-risk
+      (AIA:art6(2)). The system scores urgency and itself decides the dispatch order, so it materially
+      influences the outcome of the decision and does not fall within the narrow derogations of Article
+      6(3).
+    blind_units:
+    - AIA:art6(2)
+    - AIA:annIII(5)(d)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g048
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_i
+  expected_risk:
+  - high_risk
+  lang: en
+  difficulty: medium
+  question: We supply an AI system that controls when lift doors close and detects obstacles in the doorway.
+    The lifts it is fitted to must be certified by a notified body before being placed on the market.
+    Is our AI system high-risk?
+  units:
+  - AIA:art6(1)
+  - AIA:art3(14)
+  - AIA:annI(4)
+  key_points:
+  - An AI system is high-risk when it is a safety component of a product covered by the Union harmonisation
+    legislation listed in Annex I.
+  - The product must also be subject to a third-party conformity assessment under that legislation.
+  - A safety component fulfils a safety function, or its failure or malfunctioning endangers the health
+    and safety of persons or property.
+  - The lifts directive is listed in Annex I.
+  - 'A failure of door-closing control or obstacle detection can injure passengers: the system is a safety
+    component of a lift assessed by a notified body, hence high-risk.'
+  reference_answer: 'Yes. An AI system is high-risk when it is a safety component of a product covered
+    by Annex I legislation and that product undergoes a third-party conformity assessment (AIA:art6(1)).
+    A safety component is one that fulfils a safety function or whose failure or malfunctioning endangers
+    the health and safety of persons (AIA:art3(14)): a fault in door-closing control or obstacle detection
+    can injure passengers. Lifts are covered by the lifts directive listed in Annex I (AIA:annI(4)) and
+    are assessed by a notified body, so the system is high-risk.'
+  source: Draft guidelines high-risk, Annex I (draft-high-risk-annex-i), p. 9, cas draft-high-risk-annex-i#c10
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Yes. Controlling door closing and detecting obstacles to prevent injury is a safety
+      function, so the AI system is a safety component of the lift (AIA:art3(14)). Lifts fall under Directive
+      2014/33/EU, which is listed in Annex I, Section A (AIA:annI(4)), and because the lift must undergo
+      third-party conformity assessment by a notified body, both conditions of Article 6(1) are met (AIA:art6(1)).
+      The system is therefore high-risk.
+    blind_units:
+    - AIA:art6(1)
+    - AIA:art3(14)
+    - AIA:annI(4)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: false
+    disagreement: 'Il manque AIA:art3(14) : toute la réponse repose sur la qualification de composant
+      de sécurité (la défaillance du système met en danger les personnes, comme le dit le PDF p. 9), mais
+      aucune unité citée ne définit cette notion.'
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: 'Oui. Un système qui commande la fermeture des portes et détecte les obstacles a pour
+      destination de prévenir les risques pour la santé et la sécurité des personnes : c''est un composant
+      de sécurité (AIA:art3(14)) de l''ascenseur, produit couvert par la directive 2014/33/UE listée à
+      l''annexe I (AIA:annI(4)), ce qui remplit la première condition (AIA:art6(1)(a)). Comme l''ascenseur
+      doit faire l''objet d''une évaluation de conformité par un organisme notifié, donc par un tiers,
+      avant sa mise sur le marché, la seconde condition est aussi remplie (AIA:art6(1)(b)) : le système
+      est à haut risque.'
+    blind_units:
+    - AIA:art6(1)(a)
+    - AIA:art6(1)(b)
+    - AIA:art3(14)
+    - AIA:annI(4)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
+- id: g049
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_i
+  expected_risk:
+  - minimal
+  lang: fr
+  difficulty: medium
+  question: Un fabricant de thermostats connectés ajoute un système d'IA qui apprend les horaires du foyer
+    pour programmer le chauffage et réduire la facture. En cas de panne, le logement est juste moins confortable.
+    Ce système fait-il du thermostat un produit à haut risque ?
+  units:
+  - AIA:art3(14)
+  - AIA:art6(1)(a)
+  key_points:
+  - Un système lié à un produit de l'annexe I n'est à haut risque que s'il en est un composant de sécurité
+    ou s'il constitue lui-même ce produit.
+  - Un composant de sécurité remplit une fonction de sécurité, ou sa défaillance met en danger la santé
+    et la sécurité des personnes ou des biens.
+  - Programmer le chauffage pour économiser l'énergie n'est pas une fonction de sécurité, et une panne
+    n'entraîne qu'un inconfort.
+  - Le système n'est donc pas à haut risque.
+  reference_answer: 'Non. Un tel système n''est à haut risque que s''il est un composant de sécurité du
+    produit (AIA:art6(1)(a)), c''est-à-dire s''il remplit une fonction de sécurité ou si sa défaillance
+    met en danger la santé ou la sécurité des personnes ou des biens (AIA:art3(14)). Optimiser les horaires
+    de chauffage ne remplit aucune de ces conditions : une panne ne cause qu''un inconfort.'
+  source: Draft guidelines high-risk, Annex I (draft-high-risk-annex-i), p. 8, cas draft-high-risk-annex-i#c8
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Non. Au titre de l''article 6, paragraphe 1, un système d''IA n''est à haut risque
+      que s''il est destiné à servir de composant de sécurité d''un produit couvert par la législation
+      d''harmonisation de l''annexe I, ou s''il constitue lui-même un tel produit (AIA:art6(1)(a)), et
+      si ce produit est soumis à une évaluation de conformité par un tiers (AIA:art6(1)(b)). Or la fonction
+      de programmation du chauffage pour réduire la facture ne remplit aucune fonction de sécurité, et
+      sa défaillance ne met en danger ni la santé ni la sécurité des personnes ou des biens : ce n''est
+      pas un composant de sécurité (AIA:art3(14)). Aucun domaine de l''annexe III ne vise non plus ce
+      cas d''usage (AIA:art6(2)) ; le système relève du risque minimal.'
+    blind_units:
+    - AIA:art6(1)(a)
+    - AIA:art3(14)
+    - AIA:art6(2)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
+- id: g050
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_i
+  expected_risk:
+  - high_risk
+  lang: fr
+  difficulty: hard
+  question: Un éditeur vend, sous forme d'abonnement en ligne, un système d'IA qui surveille par caméra
+    les cellules robotisées des usines et commande l'arrêt d'urgence des machines quand un opérateur s'approche.
+    Comme il n'est pas intégré à la machine, peut-il échapper au haut risque ?
+  units:
+  - AIA:art6(1)
+  - AIA:art3(14)
+  - AIA:annI(21)
+  key_points:
+  - Un système d'IA peut être à haut risque qu'il soit ou non indépendant du produit dont il est un composant
+    de sécurité.
+  - Il doit être un composant de sécurité d'un produit couvert par la législation de l'annexe I, soumis
+    à une évaluation de conformité par un tiers.
+  - Un composant remplit une fonction de sécurité lorsque sa destination est de prévenir ou d'atténuer
+    les risques pour la santé et la sécurité des personnes.
+  - Le règlement « machines » figure à l'annexe I.
+  - 'Déclencher l''arrêt d''urgence quand une personne approche prévient un risque pour sa sécurité :
+    c''est une fonction de sécurité, et le mode de fourniture en ligne n''y change rien.'
+  reference_answer: 'Non. Un système d''IA est à haut risque, qu''il soit ou non indépendant du produit,
+    lorsqu''il est le composant de sécurité d''un produit couvert par la législation de l''annexe I soumis
+    à une évaluation de conformité par un tiers (AIA:art6(1)). Un composant remplit une fonction de sécurité
+    lorsque sa destination est de prévenir ou d''atténuer les risques pour la santé et la sécurité des
+    personnes (AIA:art3(14)) : c''est le cas d''un arrêt d''urgence déclenché à l''approche d''un opérateur.
+    Le règlement « machines » figure à l''annexe I (AIA:annI(21)) ; le service en ligne est donc à haut
+    risque si cette évaluation par un tiers s''applique.'
+  source: Draft guidelines high-risk, Annex I (draft-high-risk-annex-i), p. 4, cas draft-high-risk-annex-i#c2
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Non : un système d''IA est considéré comme à haut risque, qu''il soit ou non indépendant
+      du produit, lorsqu''il est destiné à servir de composant de sécurité d''un produit couvert par la
+      législation de l''annexe I et que ce produit est soumis à une évaluation de conformité par un tiers
+      (AIA:art6(1)). Un système qui commande l''arrêt d''urgence des machines pour protéger l''opérateur
+      remplit une fonction de sécurité, car il a pour destination de prévenir les risques pour la santé
+      et la sécurité des personnes (AIA:art3(14)). Le règlement (UE) 2023/1230 sur les machines figure
+      à l''annexe I, section B (AIA:annI(21)) : si l''évaluation par un tiers est requise au titre de
+      ce règlement, le système est à haut risque, mais seuls l''article 6(1), l''article 60 bis et les
+      articles 102 à 112 de l''AI Act s''appliquent alors directement (AIA:art2(2)).'
+    blind_units:
+    - AIA:art6(1)
+    - AIA:art3(14)
+    - AIA:annI(21)
+    - AIA:art2(2)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: true
+    agreement: false
+    disagreement: La fiche affirme que commander l'arrêt d'urgence est une « fonction de sécurité » (réponse
+      et 4e key_point) sans citer AIA:art3(14), seule unité qui définit le composant de sécurité et la
+      fonction de sécurité.
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: 'Non : l''article 6, paragraphe 1, vise tout système d''IA « qu''il soit ou non indépendant
+      des produits », de sorte que la vente séparée en abonnement ne change rien (AIA:art6(1)). Un système
+      qui commande l''arrêt d''urgence pour prévenir les risques pour la santé et la sécurité des opérateurs
+      remplit une fonction de sécurité et constitue un composant de sécurité de la machine (AIA:art3(14)),
+      produit couvert par le règlement (UE) 2023/1230 sur les machines listé à l''annexe I (AIA:annI(21))
+      ; il est donc à haut risque dès lors que la machine (ou ce composant) est soumise à une évaluation
+      de conformité par un tiers au titre de ce règlement (AIA:art6(1)). Le règlement machines figurant
+      désormais à la section B de l''annexe I, seuls l''article 6(1), l''article 60 bis et les articles
+      102 à 112 de l''AI Act s''appliquent directement, les exigences étant portées par la législation
+      sectorielle (AIA:art2(2)).'
+    blind_units:
+    - AIA:art6(1)
+    - AIA:art3(14)
+    - AIA:annI(21)
+    - AIA:art2(2)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
+- id: g051
+  status: cross_checked
+  type: classification
+  regime_tested: art6_3_exception
+  expected_risk:
+  - minimal
+  lang: fr
+  difficulty: hard
+  question: Une entreprise envisage un système d'IA qui reprend les entretiens annuels déjà rédigés par
+    les managers pour en corriger le style et rendre le ton plus neutre, sans toucher aux appréciations
+    ni noter les salariés. Ce système est-il à haut risque ?
+  units:
+  - AIA:annIII(4)(b)
+  - AIA:art6(3)
+  key_points:
+  - Un système d'IA destiné à évaluer les performances des personnes dans le cadre de relations professionnelles
+    relève de l'annexe III.
+  - Par dérogation, il n'est pas à haut risque s'il ne présente pas de risque important et n'a pas d'incidence
+    significative sur la décision.
+  - C'est le cas notamment s'il est destiné à améliorer le résultat d'une activité humaine préalablement
+    réalisée.
+  - 'La dérogation ne joue pas si le système effectue un profilage ; ici il retouche le texte du manager
+    sans évaluer les salariés : il n''est pas à haut risque.'
+  reference_answer: En principe non. L'évaluation des performances des salariés relève de l'annexe III
+    (AIA:annIII(4)(b)), mais un tel système n'est pas à haut risque lorsqu'il ne fait qu'améliorer le
+    résultat d'une activité humaine préalablement réalisée, sans incidence significative sur la décision,
+    et qu'il n'effectue pas de profilage des personnes (AIA:art6(3)). Corriger le style d'un entretien
+    déjà rédigé, sans modifier les appréciations, entre dans ce cas.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Le système intervient dans le domaine de l'évaluation des performances des salariés
+      visé à l'annexe III (AIA:annIII(4)(b)), ce qui le rendrait en principe à haut risque (AIA:art6(2)).
+      Toutefois, il se borne à améliorer le résultat d'une activité humaine préalablement réalisée (la
+      rédaction de l'entretien par le manager) sans modifier les appréciations ni effectuer de profilage,
+      de sorte que la dérogation de l'article 6, paragraphe 3, point b) s'applique (AIA:art6(3)(b)). Il
+      n'est donc pas à haut risque.
+    blind_units:
+    - AIA:art6(2)
+    - AIA:annIII(4)(b)
+    - AIA:art6(3)(b)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g052
+  status: cross_checked
+  type: classification
+  regime_tested: art6_3_exception
+  expected_risk:
+  - minimal
+  lang: fr
+  difficulty: hard
+  question: Une université veut un système d'IA qui, une fois les copies notées par les enseignants, repère
+    les séries de notes qui s'écartent nettement des sessions précédentes et les signale au jury, qui
+    décide seul de réexaminer ou non. Les notes ne sont jamais modifiées par l'outil. Faut-il le traiter
+    comme un système à haut risque ?
+  units:
+  - AIA:annIII(3)(b)
+  - AIA:art6(3)
+  key_points:
+  - Un système d'IA destiné à évaluer les acquis d'apprentissage relève de l'annexe III.
+  - Par dérogation, il n'est pas à haut risque s'il ne présente pas de risque important et n'a pas d'incidence
+    significative sur la décision.
+  - C'est le cas s'il détecte les écarts par rapport aux constantes antérieures de décision sans se substituer
+    à l'évaluation humaine déjà réalisée ni l'influencer sans examen humain approprié.
+  - 'Le jury examine lui-même les écarts signalés et l''outil ne modifie aucune note : le système n''est
+    pas à haut risque.'
+  reference_answer: Non, s'il est utilisé ainsi. L'évaluation des acquis d'apprentissage relève de l'annexe
+    III (AIA:annIII(3)(b)), mais la dérogation s'applique à un système qui détecte des écarts par rapport
+    aux constantes antérieures de décision sans se substituer à l'évaluation humaine déjà réalisée ni
+    l'influencer sans examen humain approprié (AIA:art6(3)). Le jury garde la main sur les copies signalées.
+  source: ''
+  notes: Inspiré de draft-high-risk-annex-iii#4 (p. 13), transposé à l'enseignement.
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Un système d'IA utilisé dans l'enseignement supérieur en lien avec l'évaluation des
+      acquis d'apprentissage relève en principe de l'annexe III (AIA:annIII(3)(b)) et serait donc présumé
+      à haut risque (AIA:art6(2)). Toutefois, l'outil se borne à détecter des écarts par rapport aux constantes
+      antérieures de notation, après l'évaluation humaine, sans la remplacer ni l'influencer sans examen
+      humain approprié (le jury décide seul), ce qui correspond à la dérogation de l'AIA:art6(3)(c), à
+      condition qu'il n'effectue pas de profilage de personnes physiques. Il n'est donc pas à haut risque,
+      mais le fournisseur doit documenter cette évaluation avant la mise sur le marché et l'enregistrer
+      (AIA:art6(4)).
+    blind_units:
+    - AIA:annIII(3)(b)
+    - AIA:art6(2)
+    - AIA:art6(3)(c)
+    - AIA:art6(4)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g053
+  status: cross_checked
+  type: classification
+  regime_tested: art6_3_exception
+  expected_risk:
+  - minimal
+  lang: en
+  difficulty: hard
+  question: Before a caseworker decides on an application for social benefits, an AI system pulls up the
+    relevant legal provisions, the competent office and the agency's internal guidelines, without analysing
+    the applicant's file or suggesting an outcome. Is this AI system high-risk?
+  units:
+  - AIA:annIII(5)(a)
+  - AIA:art6(3)
+  key_points:
+  - AI systems used by public authorities to evaluate eligibility for essential public assistance benefits
+    are listed in Annex III.
+  - By derogation, such a system is not high-risk if it does not pose a significant risk of harm, including
+    by not materially influencing the outcome of decision-making.
+  - This applies where the system is intended to perform a preparatory task to an assessment relevant
+    for an Annex III use case.
+  - 'Retrieving general legal and procedural information without evaluating the case is preparatory: the
+    system is not high-risk.'
+  reference_answer: No. Eligibility assessments for public assistance benefits fall under Annex III (AIA:annIII(5)(a)),
+    but the derogation applies to a system intended to perform a preparatory task to such an assessment,
+    which does not materially influence the outcome of decision-making (AIA:art6(3)). Retrieving general
+    legal and procedural information without evaluating the applicant's file is such a preparatory task.
+  source: Draft guidelines high-risk, Annex III (draft-high-risk-annex-iii), p. 14, cas draft-high-risk-annex-iii#5
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: The use case falls within the Annex III area of access to public assistance benefits
+      (AIA:annIII(5)(a)), which in principle triggers high-risk status (AIA:art6(2)). However, the system
+      only retrieves applicable provisions, the competent office and internal guidelines without assessing
+      the applicant's file or suggesting an outcome, so it performs a preparatory task for the relevant
+      assessment and does not materially influence the decision, and it does no profiling; the derogation
+      therefore applies and it is not high-risk (AIA:art6(3)(d)). The provider must still document this
+      assessment and register the system (AIA:art6(4)).
+    blind_units:
+    - AIA:annIII(5)(a)
+    - AIA:art6(2)
+    - AIA:art6(3)(d)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: false
+    disagreement: 'La réponse repose précisément sur la tâche préparatoire du point d), et le contenu
+      utile n''est pas un montant, un délai ou un moment : selon R3, la fiche devrait citer AIA:art6(3)(d)
+      plutôt que le paragraphe AIA:art6(3).'
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: 'Un système utilisé par une autorité publique dans le cadre de l''éligibilité aux prestations
+      sociales relève de l''annexe III, point 5 a) (AIA:annIII(5)), et serait donc en principe à haut
+      risque (AIA:art6(2)). Cependant, ce système se borne à retrouver les dispositions applicables, le
+      service compétent et les lignes directrices internes, sans analyser le dossier ni suggérer de décision
+      : il accomplit une tâche procédurale étroite ou préparatoire, sans incidence significative sur le
+      résultat de la décision et sans profilage, de sorte que la dérogation s''applique et qu''il n''est
+      pas à haut risque (AIA:art6(3)). Le fournisseur doit toutefois documenter cette évaluation avant
+      la mise sur le marché et enregistrer le système (AIA:art6(4)).'
+    blind_units:
+    - AIA:annIII(5)
+    - AIA:art6(2)
+    - AIA:art6(3)
+    - AIA:art6(4)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
+- id: g054
+  status: cross_checked
+  type: classification
+  regime_tested: art6_3_exception
+  expected_risk:
+  - minimal
+  lang: fr
+  difficulty: hard
+  question: Un prestataire développe pour une préfecture un système d'IA qui se contente de recopier les
+    informations des formulaires de demande de titre de séjour, scannés, dans les bons champs du dossier
+    numérique, avant tout examen par un agent. Il estime que ce n'est pas un système à haut risque. A-t-il
+    raison, et que doit-il faire malgré tout ?
+  units:
+  - AIA:annIII(7)(c)
+  - AIA:art6(3)
+  - AIA:art6(4)
+  - AIA:art49(2)
+  key_points:
+  - Un système qui aide les autorités à examiner les demandes de titres de séjour relève de l'annexe III.
+  - Il n'est pas à haut risque lorsqu'il est destiné à accomplir une tâche procédurale étroite, sans incidence
+    significative sur la décision.
+  - Le fournisseur documente son évaluation avant la mise sur le marché ou la mise en service et la fournit
+    aux autorités sur demande.
+  - Avant la mise sur le marché ou la mise en service, il s'enregistre et enregistre le système dans la
+    base de données de l'UE.
+  reference_answer: Oui. L'examen des demandes de titres de séjour relève de l'annexe III (AIA:annIII(7)(c)),
+    mais un système destiné à accomplir une tâche procédurale étroite, sans incidence significative sur
+    la décision, n'est pas à haut risque (AIA:art6(3)). Le fournisseur doit toutefois documenter cette
+    évaluation avant la mise sur le marché ou la mise en service et la remettre aux autorités sur demande
+    (AIA:art6(4)), et enregistrer le système dans la base de données de l'UE (AIA:art49(2)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Oui, en principe : un système destiné à aider l''autorité à examiner les demandes de
+      titres de séjour relève de l''annexe III (AIA:annIII(7)(c)), mais par dérogation il n''est pas considéré
+      comme à haut risque lorsqu''il accomplit une tâche procédurale étroite, comme recopier des données
+      dans les bons champs sans incidence significative sur la décision et sans profilage (AIA:art6(3)(a)).
+      Malgré tout, le prestataire, en tant que fournisseur, doit documenter son évaluation avant la mise
+      sur le marché ou la mise en service et la fournir aux autorités nationales compétentes sur demande
+      (AIA:art6(4)), et s''enregistrer et enregistrer le système dans la base de données de l''UE (AIA:art49(2)).'
+    blind_units:
+    - AIA:annIII(7)(c)
+    - AIA:art6(3)(a)
+    - AIA:art6(4)
+    - AIA:art49(2)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g055
+  status: cross_checked
+  type: classification
+  regime_tested: transparency
+  expected_risk:
+  - minimal
+  lang: fr
+  difficulty: easy
+  question: Un éditeur de traitement de texte ajoute un correcteur d'orthographe et de grammaire fondé
+    sur un système d'IA, qui ne change ni le sens ni le fond des phrases. Doit-il marquer les textes corrigés
+    comme produits par une IA ?
+  units:
+  - AIA:art50(2)
+  key_points:
+  - Les fournisseurs de systèmes d'IA qui génèrent du texte de synthèse doivent marquer les sorties dans
+    un format lisible par machine.
+  - Cette obligation ne s'applique pas lorsque le système remplit une fonction d'assistance pour la mise
+    en forme standard ou ne modifie pas substantiellement les données d'entrée ni leur sémantique.
+  - 'Un correcteur qui ne change pas le sens des phrases entre dans cette exception : aucun marquage n''est
+    requis.'
+  reference_answer: Non. L'obligation de marquer les contenus de synthèse dans un format lisible par machine
+    ne s'applique pas lorsque le système remplit une fonction d'assistance pour la mise en forme standard
+    ou ne modifie pas substantiellement les données d'entrée ni leur sémantique (AIA:art50(2)). Un correcteur
+    d'orthographe et de grammaire qui laisse le sens intact entre dans ce cas.
+  source: Lignes directrices art. 50 (transparency-art50), p. 35, cas transparency-art50#24
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Non. L''obligation de marquer les contenus textuels générés ou manipulés par une IA
+      dans un format lisible par machine et détectable (AIA:art50(2)) ne s''applique pas dans la mesure
+      où le système remplit une fonction d''assistance pour la mise en forme standard ou ne modifie pas
+      de manière substantielle les données d''entrée fournies par le déployeur ou leur sémantique (AIA:art50(2)
+      ; AIA:rec133). Un correcteur d''orthographe et de grammaire qui ne change ni le sens ni le fond
+      relève de cette exception : aucun marquage n''est exigé et le système ne relève d''aucune obligation
+      spécifique.'
+    blind_units:
+    - AIA:art50(2)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
+- id: g056
+  status: disputed
+  type: classification
+  regime_tested: transparency
+  expected_risk:
+  - transparency
+  lang: fr
+  difficulty: medium
+  question: Une émission satirique diffuse une image, retouchée par un système d'IA, montrant un ministre
+    en super-héros ridicule pour moquer sa dernière réforme. La production doit-elle signaler l'intervention
+    de l'IA, et sous quelle forme ?
+  units:
+  - AIA:art50(4)
+  - AIA:art50(5)
+  key_points:
+  - Le déployeur d'un système d'IA qui génère ou manipule une image constituant un hypertrucage indique
+    que le contenu a été généré ou manipulé par une IA.
+  - Lorsque le contenu fait partie d'une œuvre ou d'un programme manifestement satirique, l'obligation
+    se limite à divulguer l'existence du contenu manipulé.
+  - Cette divulgation se fait d'une manière appropriée qui n'entrave pas l'affichage ou la jouissance
+    de l'œuvre.
+  - L'information est fournie de manière claire et reconnaissable au plus tard lors de la première exposition,
+    et respecte les exigences d'accessibilité.
+  reference_answer: Oui, mais de façon allégée. Le déployeur d'un système d'IA qui produit un hypertrucage
+    doit indiquer que le contenu a été généré ou manipulé par une IA ; pour une œuvre manifestement satirique,
+    l'obligation se limite à divulguer l'existence de ce contenu d'une manière appropriée qui n'entrave
+    pas l'affichage ou la jouissance de l'œuvre (AIA:art50(4)). Cette information doit être claire et
+    reconnaissable, donnée au plus tard lors de la première diffusion de l'image, et conforme aux exigences
+    d'accessibilité (AIA:art50(5)).
+  source: Lignes directrices art. 50 (transparency-art50), p. 48, cas transparency-art50#56
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: L'image retouchée par l'IA, qui représente une personne existante (le ministre), est
+      un hypertrucage (AIA:art3(60)) ; la production, en tant que déployeur, est soumise à l'obligation
+      de transparence d'indiquer que le contenu a été généré ou manipulé par une IA (AIA:art50(4)). Comme
+      le contenu fait partie d'un programme manifestement satirique, l'obligation se limite à divulguer
+      l'existence de ce contenu manipulé d'une manière appropriée qui n'entrave pas l'affichage ou la
+      jouissance de l'œuvre (AIA:art50(4)). Cette information doit être fournie de manière claire et reconnaissable
+      au plus tard lors de la première exposition, dans le respect des exigences d'accessibilité (AIA:art50(5)).
+    blind_units:
+    - AIA:art50(4)
+    - AIA:art3(60)
+    - AIA:art50(5)
+    blind_expected_risk:
+    - transparency
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: false
+    disagreement: La question demande « sous quelle forme » la production doit signaler l'IA, or l'unité
+      AIA:art50(5) (information claire et reconnaissable au plus tard lors de la première exposition,
+      conforme aux exigences d'accessibilité) fixe cette forme et s'applique en tout état de cause, même
+      au régime allégé de la satire (le PDF le rappelle au point 123), elle devrait donc figurer dans
+      les unités.
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: L'image retouchée par IA représentant un ministre existant constitue un hypertrucage
+      dès lors qu'elle présente une ressemblance avec une personne existante et pourrait être perçue à
+      tort comme authentique (AIA:art3(60)) ; la production, en tant que déployeur, doit donc en principe
+      indiquer que le contenu a été généré ou manipulé par une IA (AIA:art50(4)). Comme le contenu s'inscrit
+      dans un programme manifestement satirique, l'obligation se limite à divulguer l'existence de ce
+      contenu manipulé d'une manière appropriée qui n'entrave pas l'affichage ou la jouissance de l'œuvre
+      (AIA:art50(4)). Cette information doit être fournie de manière claire et reconnaissable au plus
+      tard lors de la première exposition du public, et respecter les exigences d'accessibilité (AIA:art50(5)).
+    blind_units:
+    - AIA:art3(60)
+    - AIA:art50(4)
+    - AIA:art50(5)
+    blind_expected_risk:
+    - transparency
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: false
+    disagreement: 'Selon R1, il manque AIA:art3(60) : la conclusion repose sur la qualification d''hypertrucage
+      (ressemblance avec une personne existante, contenu pouvant être perçu à tort comme authentique),
+      un critère qui n''est écrit que dans cette définition.'
+- id: g057
+  status: cross_checked
+  type: classification
+  regime_tested: transparency
+  expected_risk:
+  - transparency
+  lang: fr
+  difficulty: medium
+  question: Un institut météorologique publie automatiquement sur ses réseaux sociaux des alertes tempête
+    rédigées par un système d'IA, sans relecture par un agent. Doit-il indiquer que ces messages viennent
+    d'une IA ?
+  units:
+  - AIA:art50(4)
+  key_points:
+  - Le déployeur d'un système d'IA qui génère des textes publiés pour informer le public sur des questions
+    d'intérêt public indique que le texte a été généré par une IA.
+  - Une alerte météo diffusée aux citoyens informe le public sur une question d'intérêt public.
+  - 'L''obligation tombe seulement si le texte a fait l''objet d''un examen humain ou d''un contrôle éditorial
+    sous la responsabilité éditoriale d''une personne ; ici il n''y a pas de relecture : l''indication
+    est due.'
+  reference_answer: Oui. Le déployeur d'un système d'IA qui génère des textes publiés pour informer le
+    public sur des questions d'intérêt public doit indiquer qu'ils ont été générés par une IA ; il n'en
+    est dispensé que si le texte a fait l'objet d'un examen humain ou d'un contrôle éditorial sous la
+    responsabilité éditoriale d'une personne, ce qui n'est pas le cas ici (AIA:art50(4)).
+  source: Lignes directrices art. 50 (transparency-art50), p. 52, cas transparency-art50#65
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Oui. L'institut est le déployeur d'un système d'IA qui génère des textes publiés dans
+      le but d'informer le public sur une question d'intérêt public (alertes tempête) ; il doit donc indiquer
+      que ces textes ont été générés par une IA (AIA:art50(4)). L'exception liée à un examen humain ou
+      à un contrôle éditorial, avec une personne assumant la responsabilité éditoriale, ne joue pas puisque
+      les messages sont publiés sans relecture (AIA:art50(4)).
+    blind_units:
+    - AIA:art50(4)
+    blind_expected_risk:
+    - transparency
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: true
+    agreement: true
+    disagreement: ''
+- id: g058
+  status: cross_checked
+  type: classification
+  regime_tested: gpai
+  expected_risk:
+  - gpai
+  lang: fr
+  difficulty: hard
+  question: Une jeune pousse met en téléchargement gratuit, avec ses poids, son modèle d'IA généraliste
+    dont l'entraînement a coûté plus de 10^25 FLOP. Elle croit que cette diffusion en open source la libère
+    de toute formalité. Se trompe-t-elle ?
+  units:
+  - AIA:art53(2)
+  - AIA:art51(2)
+  - AIA:art51(1)(a)
+  key_points:
+  - Un modèle entraîné avec plus de 10^25 FLOP est présumé avoir des capacités à fort impact.
+  - Un modèle doté de capacités à fort impact est classé comme modèle d'IA à usage général présentant
+    un risque systémique.
+  - La publication sous licence libre et ouverte, poids et architecture compris, dispense seulement des
+    obligations de documentation technique et d'information des fournisseurs en aval.
+  - Cette exception ne s'applique pas aux modèles d'IA à usage général présentant un risque systémique.
+  - La start-up reste donc soumise aux obligations des fournisseurs de modèles d'IA à usage général.
+  reference_answer: Oui, elle se trompe. Au-delà de 10^25 FLOP, le modèle est présumé avoir des capacités
+    à fort impact (AIA:art51(2)), ce qui le classe comme modèle présentant un risque systémique (AIA:art51(1)(a)).
+    Or l'exception accordée aux modèles publiés sous licence libre et ouverte, qui ne dispense que des
+    obligations de documentation technique et d'information des fournisseurs en aval, ne s'applique pas
+    aux modèles présentant un risque systémique (AIA:art53(2)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Oui, elle se trompe. Au-delà de 10^25 FLOP d''entraînement, son modèle est présumé
+      avoir des capacités à fort impact et donc présenter un risque systémique (AIA:art51(2)), ce qui
+      l''oblige à notifier la Commission dans les deux semaines (AIA:art52(1)). L''exemption open source
+      des obligations de documentation de l''article 53, paragraphe 1, points a) et b), ne s''applique
+      pas aux modèles présentant un risque systémique (AIA:art53(2)), et elle doit en outre remplir les
+      obligations propres à ces modèles : évaluation et essais contradictoires, atténuation des risques
+      systémiques, signalement des incidents graves, cybersécurité (AIA:art55(1)).'
+    blind_units:
+    - AIA:art51(2)
+    - AIA:art52(1)
+    - AIA:art53(2)
+    - AIA:art55(1)
+    blind_expected_risk:
+    - gpai
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'Il manque AIA:art51(1)(a) : l''art. 51(2) ne crée qu''une présomption de capacités
+      à fort impact, et c''est l''art. 51(1)(a) qui en fait un modèle à risque systémique (conclusion
+      dont dépend l''exclusion de l''exception de l''art. 53(2)) ; de plus, pour une question sur « toute
+      formalité », on pourrait attendre AIA:art52(1) (notification) ou AIA:art55(1) (obligations propres
+      au risque systémique).'
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: 'Oui, elle se trompe. Un entraînement au-delà de 10^25 FLOP fait présumer des capacités
+      à fort impact (AIA:art51(2)), ce qui classe le modèle comme modèle d''IA à usage général présentant
+      un risque systémique (AIA:art51(1)(a)) ; l''exemption open source des obligations de documentation
+      ne s''applique pas à ces modèles (AIA:art53(2)). Elle doit donc notifier la Commission dans les
+      deux semaines (AIA:art52(1)) et respecter en plus les obligations propres au risque systémique :
+      évaluation et essais contradictoires, atténuation des risques, signalement des incidents graves,
+      cybersécurité (AIA:art55(1)).'
+    blind_units:
+    - AIA:art51(2)
+    - AIA:art51(1)(a)
+    - AIA:art53(2)
+    - AIA:art52(1)
+    - AIA:art55(1)
+    blind_expected_risk:
+    - gpai
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: g059
+  status: disputed
+  type: classification
+  regime_tested: minimal
+  expected_risk:
+  - minimal
+  lang: fr
+  difficulty: easy
+  question: Une chaîne de supermarchés utilise un système d'IA qui prévoit, magasin par magasin, les quantités
+    de yaourts et de fruits à commander, à partir des ventes passées et de la météo. Quelles exigences
+    du règlement sur l'IA s'imposent à ce système ?
+  units:
+  - AIA:art6(2)
+  - AIA:art95(1)
+  - AIA:art4(1)
+  key_points:
+  - Outre les systèmes visés au paragraphe 1 de l'article 6, sont à haut risque les systèmes listés à
+    l'annexe III.
+  - 'Prévoir les commandes de marchandises d''un magasin ne figure pas parmi les usages de l''annexe III
+    : aucune exigence propre au haut risque ne s''applique.'
+  - Pour les systèmes autres qu'à haut risque, l'application de ces exigences relève de codes de conduite
+    volontaires.
+  - 'L''obligation de maîtrise de l''IA s''applique néanmoins : le fournisseur et la chaîne, déployeur,
+    prennent des mesures pour que leur personnel dispose d''un niveau suffisant de maîtrise de l''IA.'
+  reference_answer: 'Aucune exigence propre aux systèmes à haut risque : prévoir des commandes de marchandises
+    n''est pas un usage listé à l''annexe III (AIA:art6(2)), et l''application volontaire de ces exigences
+    relève seulement de codes de conduite (AIA:art95(1)). En revanche, le fournisseur et la chaîne, en
+    tant que déployeur, doivent prendre des mesures pour favoriser la maîtrise de l''IA par le personnel
+    qui fait fonctionner et utilise le système (AIA:art4(1)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: 'Le système, qui déduit des prévisions de commandes à partir des ventes et de la météo,
+      est bien un système d''IA (AIA:art3(1)), mais la prévision des stocks de denrées ne relève d''aucun
+      domaine de l''annexe III (AIA:art6(2)) ni d''un composant de sécurité d''un produit de l''annexe
+      I, et il n''interagit pas avec des personnes ni ne génère de contenu soumis à l''article 50 : il
+      présente un risque minimal. Aucune exigence du chapitre III ne s''impose ; seule demeure l''obligation
+      générale, pour le fournisseur et le déployeur, de prendre des mesures favorisant la maîtrise de
+      l''IA de leur personnel (AIA:art4(1)), l''application des exigences des systèmes à haut risque restant
+      purement volontaire via des codes de conduite (AIA:art95(1)).'
+    blind_units:
+    - AIA:art3(1)
+    - AIA:art6(2)
+    - AIA:art4(1)
+    - AIA:art95(1)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La question demande quelles exigences s''imposent au système : il manque AIA:art4(1),
+      l''obligation de maîtrise de l''IA qui s''applique aux fournisseurs et déployeurs de tout système
+      d''IA, même à risque minimal, de sorte que la réponse laisse croire à tort que seuls des codes volontaires
+      sont en jeu.'
+  - checked_at: '2026-12-24T15:21:35Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), recontrôle après la passe de correction du lot 3 (R1
+      révisée, R3 précisée, R5), à l'aveugle puis sur la fiche
+    blind_answer: 'Le système de prévision des commandes est un système d''IA au sens de l''article 3,
+      point 1 (il déduit des prédictions à partir des ventes et de la météo) (AIA:art3(1)). Il ne relève
+      ni des pratiques interdites ni d''un domaine de l''annexe III : la gestion des stocks d''un commerce
+      n''y figure pas, de sorte qu''il n''est pas à haut risque (AIA:art6(2)) et n''entre dans aucun cas
+      de transparence. Aucune exigence propre au haut risque ne s''applique donc ; seule s''impose l''obligation
+      générale de maîtrise de l''IA : le fournisseur et le supermarché déployeur prennent des mesures
+      pour favoriser le développement de la maîtrise de l''IA par leur personnel (AIA:art4(1)).'
+    blind_units:
+    - AIA:art3(1)
+    - AIA:art6(2)
+    - AIA:art4(1)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'Le 4e key_point exige que le personnel dispose « d''un niveau suffisant de maîtrise
+      de l''IA », ce qui n''est pas écrit dans AIA:art4(1) version consolidée : ce texte impose seulement
+      de prendre des mesures pour favoriser le développement de la maîtrise de l''IA et précise que l''obligation
+      ne contraint pas à garantir un niveau spécifique ; il faut aligner le key_point sur la reference_answer.'
+- id: g060
+  status: cross_checked
+  type: definition
+  lang: fr
+  difficulty: medium
+  question: Un éditeur a mis sur le marché un système d'IA de tri de candidatures. Il le réentraîne ensuite
+    sur de nouvelles données, ce qui n'était pas prévu lors de son évaluation de conformité, et sa précision
+    chute. Le règlement qualifie-t-il cette mise à jour, et comment ?
+  units:
+  - AIA:art3(23)
+  key_points:
+  - Une modification substantielle est apportée à un système d'IA après sa mise sur le marché ou sa mise
+    en service.
+  - Elle n'est pas prévue ou planifiée dans l'évaluation initiale de la conformité réalisée par le fournisseur.
+  - Elle nuit à la conformité du système aux exigences applicables ou change sa destination.
+  - Un réentraînement imprévu qui dégrade la précision répond à cette définition.
+  reference_answer: 'Oui : c''est une modification substantielle, c''est-à-dire une modification apportée
+    après la mise sur le marché, non prévue dans l''évaluation initiale de la conformité, et qui nuit
+    à la conformité du système aux exigences applicables ou modifie sa destination (AIA:art3(23)). Un
+    réentraînement imprévu qui fait chuter la précision en est un exemple.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  split: null
+  cross_checks:
+  - checked_at: '2026-12-24T15:15:07Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du lot 3, à l'aveugle puis sur la fiche
+      avec R1-R5
+    blind_answer: Le tri de candidatures est un système d'IA à haut risque (AIA:art6(2), AIA:annIII(4)(a)).
+      Un réentraînement après la mise sur le marché, non prévu dans l'évaluation initiale de la conformité
+      et qui nuit à la conformité aux exigences du chapitre III, section 2 (ici la précision), constitue
+      une « modification substantielle » (AIA:art3(23)). Le système doit alors faire l'objet d'une nouvelle
+      procédure d'évaluation de la conformité ; l'exception pour les systèmes qui continuent d'apprendre
+      ne joue pas, car le changement n'avait pas été déterminé au préalable dans la documentation technique
+      (AIA:art43(4)).
+    blind_units:
+    - AIA:art3(23)
+    - AIA:art43(4)
+    - AIA:annIII(4)(a)
+    - AIA:art6(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
