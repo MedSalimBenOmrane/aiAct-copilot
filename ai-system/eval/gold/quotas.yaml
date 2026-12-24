@@ -3,8 +3,7 @@
 total: 120
 copy_threshold: 0.35   # part maximale des mots pleins de la question repris des unités
 files:                 # relatifs à eval/gold/
-  - gold_v1.yaml
-  - drafts/*.yaml
+  - gold_v1.yaml        # figé le 2026-12-24 ; les brouillons restent dans l'historique git
 quotas:
   factual:        {fr: 20, en: 5}
   definition:     {fr: 8, en: 2}

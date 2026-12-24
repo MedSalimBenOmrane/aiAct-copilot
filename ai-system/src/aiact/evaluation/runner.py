@@ -126,8 +126,10 @@ class PhaseRunner:
         *,
         run_dir: Path,
         tracker: MlflowTracker | None = None,
+        allow_test: bool = False,
     ) -> None:
         self.spec = spec
+        self.allow_test = allow_test  # le split test ne sert qu'une fois (rapport final)
         self.all_questions = list(questions)
         self.evaluate = evaluate
         self.run_dir = run_dir
@@ -143,7 +145,12 @@ class PhaseRunner:
                 f"{self.spec.phase} est close ({self.decision_path}) : une phase ne se refait pas"
             )
         check_gold(self.all_questions, require_split=True)
-        questions = select_split(self.all_questions, self.spec.split)
+        questions = select_split(
+            self.all_questions,
+            self.spec.split,
+            allow_test=self.allow_test,
+            purpose=f"phase {self.spec.phase}",
+        )
         g_hash = gold_hash(questions)
         lock = lock_protocol(self.spec, self.run_dir, gold_hash=g_hash)
         checkpoint = Checkpoint(self.run_dir / "checkpoint.jsonl")

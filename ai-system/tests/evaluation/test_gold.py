@@ -141,9 +141,10 @@ class TestSplit:
         with pytest.raises(ValueError, match="figé"):
             assign_split(mini, test_fraction=0.5, seed=0)
 
-    def test_select(self, mini: list[GoldQuestion]) -> None:
+    def test_select(self, mini: list[GoldQuestion], tmp_path: Path) -> None:
         assert len(select_split(mini, "dev")) == 8
-        assert len(select_split(mini, "test")) == 4
+        log = tmp_path / "usage.jsonl"
+        assert len(select_split(mini, "test", allow_test=True, purpose="t", usage_log=log)) == 4
         with pytest.raises(ValueError):
             select_split(mini, "train")
 
@@ -188,8 +189,8 @@ class TestStatus:
         assert validated == ["dev"] * 4 + ["test"] * 2
 
     def test_select_split_ignores_unvalidated(self) -> None:
-        qs = [_q(id="a", split="test"), _q(id="b", question="b", split="test", status="draft")]
-        assert [q.id for q in select_split(qs, "test")] == ["a"]
+        qs = [_q(id="a", split="dev"), _q(id="b", question="b", split="dev", status="draft")]
+        assert [q.id for q in select_split(qs, "dev")] == ["a"]
 
     def test_new_fields_round_trip(self, tmp_path: Path) -> None:
         q = _strict(notes="à revoir", reviewed_at="2026-12-21T10:00:00Z", source="doc, p. 3")
@@ -623,8 +624,8 @@ class TestCrossCheck:
         split = {q.id: q.split for q in assign_split(qs, test_fraction=0.25, seed=0)}
         assert split["p1"] is None
         assert all(split[k] is not None for k in ("c0", "c1", "c2", "v1"))
-        tagged = [replace(q, split="test") for q in qs]
-        assert {q.id for q in select_split(tagged, "test")} == {"c0", "c1", "c2", "v1"}
+        tagged = [replace(q, split="dev") for q in qs]
+        assert {q.id for q in select_split(tagged, "dev")} == {"c0", "c1", "c2", "v1"}
 
 
 class TestStatusCrossCheck:

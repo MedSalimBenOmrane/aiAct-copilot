@@ -36,7 +36,12 @@ Usage :
 
 - ``python -m aiact.evaluation.gold <fichier>`` : validation d'un fichier ;
 - ``python -m aiact.evaluation.gold --status`` : bilan par type, langue et
-  statut, écart aux quotas (``eval/gold/quotas.yaml``) et contrôle de recopie.
+  statut, écart aux quotas (``eval/gold/quotas.yaml``) et contrôle de recopie ;
+- ``python -m aiact.evaluation.gold --freeze`` : fige ``eval/gold/gold_v1.yaml``
+  (split dev/test, une seule fois) et son manifeste d'empreintes SHA-256.
+
+Le split ``test`` est protégé (``select_split(..., allow_test=True, purpose=...)``),
+journalisé dans ``eval/gold/test_usage.jsonl`` et utilisable une seule fois.
 """
 
 import hashlib
@@ -47,7 +52,8 @@ import sys
 import unicodedata
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -110,6 +116,10 @@ NO_RECITAL_ALONE = frozenset({"factual", "classification"})
 GOLD_DIR = AI_SYSTEM_ROOT / "eval" / "gold"
 QUOTAS_PATH = GOLD_DIR / "quotas.yaml"
 UNITS_PATH = AI_SYSTEM_ROOT / "data" / "processed" / "units.jsonl"
+GOLD_V1_PATH = GOLD_DIR / "gold_v1.yaml"
+FREEZE_SEED = 2026  # graine du split gold-v1 (même graine que les bootstraps)
+FREEZE_TEST_FRACTION = 1 / 3  # 120 questions : 80 dev / 40 test
+TEST_USAGE_LOG = GOLD_DIR / "test_usage.jsonl"  # versionné : chaque usage du test reste visible
 
 
 @dataclass(frozen=True)
@@ -492,13 +502,46 @@ def gold_hash(questions: Iterable[GoldQuestion]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def subgroup(q: GoldQuestion) -> str:
+    """Sous-groupe représenté des deux côtés du split : régime testé ou raison du refus."""
+    return q.regime_tested or q.refusal_reason or ""
+
+
+def _allocate(
+    groups: Mapping[str, Sequence[GoldQuestion]], n_test: int, rng: random.Random
+) -> dict[str, int]:
+    """Répartit `n_test` entre les sous-groupes d'une strate.
+
+    Un sous-groupe d'au moins deux questions reçoit au moins une question de
+    test et en garde au moins une en dev ; le reste suit la proportion (plus
+    forts restes, départage au hasard reproductible). Si la strate ne permet
+    pas cette garantie, répartition proportionnelle simple.
+    """
+    total = sum(len(g) for g in groups.values())
+    names = sorted(groups)
+    rng.shuffle(names)
+    floor = {n: 1 if len(groups[n]) >= 2 else 0 for n in names}
+    cap = {n: len(groups[n]) - 1 if len(groups[n]) >= 2 else len(groups[n]) for n in names}
+    if not sum(floor.values()) <= n_test <= sum(cap.values()):
+        floor = dict.fromkeys(names, 0)
+        cap = {n: len(groups[n]) for n in names}
+    alloc = dict(floor)
+    while sum(alloc.values()) < n_test:
+        open_ = [n for n in names if alloc[n] < cap[n]]
+        best = max(open_, key=lambda n: len(groups[n]) * n_test / total - alloc[n])
+        alloc[best] += 1
+    return alloc
+
+
 def assign_split(
     questions: Sequence[GoldQuestion], *, test_fraction: float, seed: int
 ) -> list[GoldQuestion]:
     """Attribue dev/test, stratifié par (type, langue), de façon déterministe.
 
-    Seules les questions acceptées (``cross_checked``, ``validated``) sont séparées ;
-    les autres gardent
+    Dans chaque strate, les sous-groupes (`subgroup` : régime testé des
+    classifications, raison du refus des questions hors corpus) d'au moins deux
+    questions sont représentés des deux côtés. Seules les questions acceptées
+    (``cross_checked``, ``validated``) sont séparées ; les autres gardent
     ``split = None``. Refuse de re-séparer un jeu déjà séparé : le split est
     figé une fois pour toutes.
     """
@@ -518,33 +561,190 @@ def assign_split(
     carry = 0.0
     for key in sorted(strata):
         group = strata[key]
-        rng.shuffle(group)
         exact = len(group) * test_fraction + carry
         n_test = min(len(group), round(exact))
         carry = exact - n_test
-        test_ids.update(q.id for q in group[:n_test])
-    # Ajustement final si l'arrondi a dévié de la cible globale.
+        groups: dict[str, list[GoldQuestion]] = defaultdict(list)
+        for q in group:
+            groups[subgroup(q)].append(q)
+        alloc = _allocate(groups, n_test, rng)
+        for name in sorted(groups):
+            members = groups[name]
+            rng.shuffle(members)
+            test_ids.update(q.id for q in members[: alloc[name]])
+    # Ajustement final si l'arrondi a dévié de la cible globale (sans vider un sous-groupe).
     ordered = sorted(questions, key=lambda q: q.id)
     rng.shuffle(ordered)
     for q in ordered:
         if len(test_ids) == target_total:
             break
         if len(test_ids) < target_total and q.id not in test_ids:
-            test_ids.add(q.id)
-        elif len(test_ids) > target_total and q.id in test_ids:
+            if _movable(q, questions, test_ids, to_test=True):
+                test_ids.add(q.id)
+        elif (
+            len(test_ids) > target_total
+            and q.id in test_ids
+            and _movable(q, questions, test_ids, to_test=False)
+        ):
             test_ids.discard(q.id)
-    decided = {
-        q.id: GoldQuestion(**{**asdict(q), "split": "test" if q.id in test_ids else "dev"})
-        for q in questions
-    }
+    decided = {q.id: replace(q, split="test" if q.id in test_ids else "dev") for q in questions}
     return [decided.get(q.id, q) if q.accepted else q for q in original]
 
 
-def select_split(questions: Sequence[GoldQuestion], split: str) -> list[GoldQuestion]:
-    """Questions acceptées du split demandé (brouillons et désaccords n'entrent jamais)."""
+def _movable(
+    q: GoldQuestion, questions: Sequence[GoldQuestion], test_ids: set[str], *, to_test: bool
+) -> bool:
+    """Vrai si déplacer `q` ne vide pas son sous-groupe du côté qu'il quitte."""
+    if not subgroup(q):
+        return True
+    same = [o for o in questions if o.type == q.type and subgroup(o) == subgroup(q)]
+    if len(same) < 2:
+        return True
+    leaving_side = [o for o in same if (o.id in test_ids) != to_test]
+    return len(leaving_side) > 1
+
+
+def coverage_gaps(questions: Sequence[GoldQuestion]) -> list[str]:
+    """Sous-groupes (par type) absents d'un côté du split, avec leur effectif."""
+    sides: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    for q in questions:
+        if q.accepted and subgroup(q):
+            sides[(q.type, subgroup(q))][q.split or "none"] += 1
+    gaps = []
+    for (qtype, name), count in sorted(sides.items()):
+        missing = [s for s in ("dev", "test") if not count[s]]
+        if missing:
+            n = sum(count.values())
+            gaps.append(f"{qtype}/{name} ({n} question(s)) absent de : {', '.join(missing)}")
+    return gaps
+
+
+class TestSplitLockedError(PermissionError):
+    """Le split de test ne se charge qu'avec une option explicite (`allow_test=True`)."""
+
+    __test__ = False  # pas une classe de test pour pytest
+
+
+class TestSplitUsedError(PermissionError):
+    """Le split de test a déjà servi : il ne sert qu'une fois, pour le rapport final."""
+
+    __test__ = False
+
+
+def select_split(
+    questions: Sequence[GoldQuestion],
+    split: str,
+    *,
+    allow_test: bool = False,
+    purpose: str = "",
+    usage_log: Path | None = None,
+) -> list[GoldQuestion]:
+    """Questions acceptées du split demandé (brouillons et désaccords n'entrent jamais).
+
+    Le split ``test`` est protégé : il faut ``allow_test=True`` et un
+    ``purpose`` ; chaque utilisation est journalisée dans ``usage_log``
+    (``eval/gold/test_usage.jsonl`` par défaut, versionné) et une seconde
+    utilisation est refusée. Pour la rejouer après un incident, l'utilisateur
+    retire lui-même la ligne du journal (la modification reste visible dans git).
+    """
     if split not in SPLITS:
         raise ValueError(f"split inconnu : {split!r}")
-    return [q for q in questions if q.accepted and q.split == split]
+    selected = [q for q in questions if q.accepted and q.split == split]
+    if split == "test":
+        _log_test_use(selected, allow_test=allow_test, purpose=purpose,
+                      log=usage_log or TEST_USAGE_LOG)  # fmt: skip
+    return selected
+
+
+def _log_test_use(
+    selected: Sequence[GoldQuestion], *, allow_test: bool, purpose: str, log: Path
+) -> None:
+    if not allow_test:
+        raise TestSplitLockedError(
+            "le split test est réservé au rapport final : passer allow_test=True et un purpose"
+        )
+    if not purpose.strip():
+        raise ValueError("purpose obligatoire pour utiliser le split test")
+    if log.exists() and log.read_text(encoding="utf-8").strip():
+        raise TestSplitUsedError(
+            f"le split test a déjà servi ({log}) : il ne s'utilise qu'une seule fois"
+        )
+    from aiact.evaluation.tracking import git_commit  # import tardif : MLflow est lourd
+
+    entry = {
+        "at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "purpose": purpose,
+        "n_questions": len(selected),
+        "gold_hash": gold_hash(selected),
+        "git_commit": git_commit(),
+    }
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+# ------------------------------------------------------------------- gel de gold-v1
+def _file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def manifest_path(frozen: Path) -> Path:
+    return frozen.with_name(frozen.stem + ".manifest.json")
+
+
+def freeze_gold(
+    sources: Sequence[Path], target: Path, *, test_fraction: float, seed: int
+) -> dict[str, Any]:
+    """Fige le jeu : sépare dev/test, écrit ``target`` et son manifeste (empreintes SHA-256).
+
+    Toutes les questions doivent être acceptées et valides (mode strict) ; la
+    cible ne doit pas exister (un jeu figé ne se refige pas).
+    """
+    if target.exists():
+        raise FileExistsError(f"{target} existe déjà : un jeu figé ne se refige pas")
+    questions = [q for path in sources for q in load_gold(path) if not q.is_template]
+    pending = [q.id for q in questions if not q.accepted]
+    if pending:
+        raise ValueError(f"questions non acceptées : {pending}")
+    split = sorted(assign_split(questions, test_fraction=test_fraction, seed=seed),
+                   key=lambda q: q.id)  # fmt: skip
+    check_gold(split, require_split=True)
+    counts = Counter(q.split for q in split)
+    header = (
+        f"Jeu de test gold-v1, figé : {len(split)} questions ({counts['dev']} dev / "
+        f"{counts['test']} test), stratifié par type et langue, graine {seed}.\n"
+        "Ne pas modifier : l'empreinte est dans le manifeste (verify_frozen)."
+    )
+    dump_gold(split, target, header=header)
+    manifest = {
+        "file": target.name,
+        "file_sha256": _file_sha256(target),
+        "gold_hash": gold_hash(split),
+        "dev_hash": gold_hash([q for q in split if q.split == "dev"]),
+        "test_hash": gold_hash([q for q in split if q.split == "test"]),
+        "n_questions": len(split),
+        "n_dev": counts["dev"],
+        "n_test": counts["test"],
+        "test_fraction": test_fraction,
+        "seed": seed,
+        "stratification": "type × langue, puis régime testé ou raison du refus",
+        "coverage_gaps": coverage_gaps(split),
+    }
+    manifest_path(target).write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return manifest
+
+
+def verify_frozen(frozen: Path) -> dict[str, Any]:
+    """Vérifie que le fichier figé correspond à son manifeste ; renvoie le manifeste."""
+    manifest = json.loads(manifest_path(frozen).read_text(encoding="utf-8"))
+    actual = _file_sha256(frozen)
+    if actual != manifest["file_sha256"]:
+        raise ValueError(
+            f"empreinte de {frozen.name} modifiée : {actual} au lieu de {manifest['file_sha256']}"
+        )
+    return manifest
 
 
 # ------------------------------------------------------------- contrôle de recopie
@@ -659,8 +859,9 @@ def status_report(quotas: Quotas, *, root: Path = GOLD_DIR, unit_texts: Mapping[
     lines = [
         "# Bilan du jeu de test",
         "",
-        "Questions générées et contre-vérifiées par IA (un sous-agent neuf par question,",
-        "à l'aveugle puis sur la fiche) ; `validated` est réservé aux décisions de l'utilisateur.",
+        "Questions générées et contre-vérifiées par IA de la même famille (Claude : un sous-agent",
+        "neuf par question, à l'aveugle puis sur la fiche), sans validation humaine complète ;",
+        "`validated` est réservé aux décisions de l'utilisateur.",
         "",
         f"Fichiers : {', '.join(p.relative_to(root).as_posix() for p in gold_files(quotas, root))}",
         f"Questions : {len(filled)} (objectif {quotas.total}) ; Modèles vides : {templates}",
@@ -688,6 +889,8 @@ def status_report(quotas: Quotas, *, root: Path = GOLD_DIR, unit_texts: Mapping[
 
     if quotas.regime_tested:
         lines += _classification_tables(quotas, [q for _, q in filled])
+    if any(q.split for _, q in filled):
+        lines += _split_tables([q for _, q in filled])
 
     errors = validate_gold(
         [q for _, q in questions], strict=True, known_units=frozenset(unit_texts)
@@ -734,6 +937,12 @@ def _status_summary(filled: Sequence[GoldQuestion]) -> list[str]:
         return [*lines, "", "Taux d'accord avant toute correction : aucune contre-vérification."]
     first = _rate([q.cross_checks[0] for q in checked])
     lines += ["", f"Taux d'accord avant toute correction : {first}"]
+    for label, group in (
+        ("questions du corpus", [q for q in checked if q.in_corpus]),
+        ("questions hors corpus", [q for q in checked if not q.in_corpus]),
+    ):
+        if group:
+            lines.append(f"Taux brut, {label} : {_rate([q.cross_checks[0] for q in group])}")
     for n in range(1, max(len(q.cross_checks) for q in checked)):
         rechecked = [q.cross_checks[n] for q in checked if len(q.cross_checks) > n]
         lines.append(
@@ -787,6 +996,39 @@ def _classification_tables(quotas: Quotas, filled: Sequence[GoldQuestion]) -> li
     return lines
 
 
+def _split_tables(filled: Sequence[GoldQuestion]) -> list[str]:
+    """Tableaux de --status après le gel : dev/test par type et langue, puis par sous-groupe."""
+    accepted = [q for q in filled if q.accepted]
+    by_stratum = Counter((q.type, q.lang, q.split) for q in accepted)
+    lines = [
+        "",
+        "## Séparation dev / test",
+        "",
+        "| type | langue | dev | test |",
+        "|---|---|---:|---:|",
+    ]
+    for t, lang in sorted({(q.type, q.lang) for q in accepted}, key=lambda k: (k[0], k[1] != "fr")):
+        lines.append(
+            f"| {t} | {lang} | {by_stratum[(t, lang, 'dev')]} | {by_stratum[(t, lang, 'test')]} |"
+        )
+    totals = Counter(q.split for q in accepted)
+    lines.append(f"| **total** | | {totals['dev']} | {totals['test']} |")
+    sub = Counter(
+        ("regime_tested" if q.regime_tested else "refusal_reason", subgroup(q), q.split)
+        for q in accepted
+        if subgroup(q)
+    )
+    lines += ["", "| champ | valeur | dev | test |", "|---|---|---:|---:|"]
+    for field_, name in sorted({(f, n) for f, n, _ in sub}):
+        lines.append(
+            f"| {field_} | {name} | {sub[(field_, name, 'dev')]} | {sub[(field_, name, 'test')]} |"
+        )
+    gaps = coverage_gaps(accepted)
+    lines += ["", f"Sous-groupes absents d'un côté ({len(gaps)}) :", ""]
+    lines += [f"- {g}" for g in gaps] or ["Aucun."]
+    return lines
+
+
 def _force_utf8_stdout() -> None:
     """Le rapport contient « − », « é »… : une console cp1252 ne sait pas les écrire."""
     reconfigure = getattr(sys.stdout, "reconfigure", None)
@@ -797,12 +1039,24 @@ def _force_utf8_stdout() -> None:
 def main(argv: list[str] | None = None) -> int:
     args = argv if argv is not None else sys.argv[1:]
     _force_utf8_stdout()
+    if args == ["--freeze"]:
+        manifest = freeze_gold(
+            sorted((GOLD_DIR / "drafts").glob("*.yaml")),
+            GOLD_V1_PATH,
+            test_fraction=FREEZE_TEST_FRACTION,
+            seed=FREEZE_SEED,
+        )
+        print(json.dumps(manifest, indent=2, ensure_ascii=False))
+        return 0
     if args == ["--status"]:
         report = status_report(load_quotas(), unit_texts=load_unit_texts())
         print(report, end="")
         return 0
     if len(args) != 1:
-        print("usage : python -m aiact.evaluation.gold <gold.yaml> | --status", file=sys.stderr)
+        print(
+            "usage : python -m aiact.evaluation.gold <gold.yaml> | --status | --freeze",
+            file=sys.stderr,
+        )
         return 2
     questions = load_gold(Path(args[0]))
     errors = validate_gold(questions, require_split=True)

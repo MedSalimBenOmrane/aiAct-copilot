@@ -1,0 +1,16 @@
+{
+  "file": "gold_v1.yaml",
+  "file_sha256": "5e2a04113d5fffcd11521acdf377c6951812bed94b4e4b5d4c1791aabfcac612",
+  "gold_hash": "c10f73cf7d497552c03cf7ab2316d660932a973a3296df3a85e94c3e43c14516",
+  "dev_hash": "147c8c705e4022920980bb227f656327d2941d1e672b366c10686f78a5aba7a4",
+  "test_hash": "133ee4199596055595907702aa9dd0a4b6fa797bf80d5516f9a2c9fd43fe5e95",
+  "n_questions": 120,
+  "n_dev": 80,
+  "n_test": 40,
+  "test_fraction": 0.3333333333333333,
+  "seed": 2026,
+  "stratification": "type × langue, puis régime testé ou raison du refus",
+  "coverage_gaps": [
+    "classification/minimal (1 question(s)) absent de : test"
+  ]
+}

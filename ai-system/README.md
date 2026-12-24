@@ -37,14 +37,24 @@ comptes diffèrent de la table des matières.
 
 ## Jeu de test gold-v1 (`eval/gold/`)
 
-Règles d'annotation dans `eval/gold/ANNOTATION_GUIDE.md`, quotas (120 questions,
-≈ 80 % fr / 20 % en par type) dans `eval/gold/quotas.yaml`. Seules les questions
-`validated` entrent dans le jeu de test et le split dev/test.
+Figé le 2026-12-24 dans `eval/gold/gold_v1.yaml` (tag `gold-v1`) : 120 questions,
+80 dev / 40 test, stratifiées par type et langue puis par régime testé ou raison du
+refus, graine 2026. Empreintes SHA-256 dans `gold_v1.manifest.json` (vérifiées par
+les tests), bilan dans `gold_v1_report.md`. Règles d'annotation dans
+`ANNOTATION_GUIDE.md` ; les brouillons (lots 1 à 5, hors corpus) sont dans
+l'historique git.
+
+Questions générées et contre-vérifiées par IA de la même famille (Claude), sans
+validation humaine complète. Taux d'accord brut : 66/100 (66 %) sur les questions du
+corpus, 20/20 sur les questions hors corpus.
+
+Le split **test** ne sert qu'une fois, pour le rapport final : `select_split` (et
+`PhaseRunner`) le refusent sans `allow_test=True` ; chaque utilisation est écrite
+dans `eval/gold/test_usage.jsonl` et une seconde utilisation est refusée.
 
 ```bash
-uv run python -m aiact.ingestion.guidelines          # lignes directrices + data/guidelines/cases.md
-uv run python -m aiact.evaluation.gold --status      # comptes par type, langue, statut ; écart aux quotas ; recopie
-uv run python -m aiact.evaluation.review drafts/batch_01.yaml   # relecture : valider, modifier, rejeter
+uv run python -m aiact.evaluation.gold --status      # bilan, séparation dev/test, contrôles
+uv run python -m aiact.evaluation.gold eval/gold/gold_v1.yaml   # validation et empreinte
 ```
 
 ## Cadre d'évaluation (`src/aiact/evaluation/`)
