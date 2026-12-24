@@ -44,7 +44,13 @@ observability:
 hardware:
   device: auto          # auto | cpu | cuda
   batch_size: 8         # 16 dépasse 4 Go avec bge-m3 et Qwen3 sur les articles longs (model_probe)
-  rerank_batch_size: 8  # rerankers (phase 2) ; ajusté par aiact.evaluation.phase2 --probe
+  # Rerankers (phase 2) : plus grand lot (8, 4, 2, 1) qui laisse le pic sous 3,5 Go hors
+  # contexte CUDA, reranker et embedding chargés ensemble (aiact.evaluation.phase2 --probe,
+  # eval/runs/phase2_probe.json). Qwen3-Reranker + e5 ne tient à aucun lot : sur la machine
+  # finale, les deux modèles se chargent l'un après l'autre ; lot du reranker seul (4).
+  rerank_batch_size:
+    e5-large-instruct: {mmarco-minilm: 8, bge-reranker-v2-m3: 2, qwen3-reranker-0.6b: 4}
+    qwen3-0.6b: {mmarco-minilm: 8, bge-reranker-v2-m3: 8, qwen3-reranker-0.6b: 4}
   precision: fp16       # fp16 | fp32
   max_vram_gb: 4.0
 

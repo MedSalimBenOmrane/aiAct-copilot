@@ -14,8 +14,19 @@
 #   qwen3-reranker-0.6b  Qwen/Qwen3-Reranker-0.6B                    e61197ed4502  Apache-2.0
 #     format d'instruction officiel (intégration CrossEncoder du dépôt Qwen), avec
 #     l'instruction de recherche validée en phase 1.
-# 3 trios × 4 = 12 configurations. Le reranker reçoit les 50 premiers passages de la
-# recherche et les réordonne ; les métriques portent sur la liste réordonnée.
+# 3 trios × 4 = 12 configurations.
+#
+# Fenêtre du reranker : la même quantité de texte pour chaque trio. Le reranker reçoit
+# les premiers passages entiers de la recherche tant que leur total reste <= 19 000
+# tokens (o200k_base), au plus 200 passages, et les réordonne ; les métriques portent sur
+# la liste réordonnée. 19 000 = taille médiane, en tokens, des 50 premiers passages de
+# fixed · e5 · dense sur les 80 questions de dev, arrondie au millier.
+# Raison : à nombre de passages égal, les passages longs couvrent plus d'articles ; c'est
+# la même logique que le budget de tokens égal de la phase 1. Aucun score de reranker
+# n'a été vu avant ce choix (décision de l'utilisateur, avant tout lancement).
+# Plafond (rappel article de la fenêtre entière, dev, 67 questions) : fixed · e5 0,845
+# (49 passages médians) ; paragraph_header · qwen3 0,847 (95) ; paragraph_header · e5
+# 0,776 (70).
 #
 # Mêmes composite, budget de 4000 tokens, garde-fou et règle statistique qu'en phase 1.
 # Départage (phase 2 seulement) : VRAM au pic (embedding + reranker chargés, à la
@@ -42,15 +53,15 @@ decision:
   tiebreak_tolerance: {latency: 0.20}
 task: &task "Given a question about EU law (AI Act or GDPR), retrieve the legal provisions that answer it"
 candidates:
-  - {name: fixed__e5-large-instruct__none, params: {chunking: fixed, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: none, rerank_k: 50, token_budget: 4000}}
-  - {name: fixed__e5-large-instruct__mmarco-minilm, params: {chunking: fixed, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: mmarco-minilm, rerank_k: 50, token_budget: 4000}}
-  - {name: fixed__e5-large-instruct__bge-reranker-v2-m3, params: {chunking: fixed, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: bge-reranker-v2-m3, rerank_k: 50, token_budget: 4000}}
-  - {name: fixed__e5-large-instruct__qwen3-reranker-0.6b, params: {chunking: fixed, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: qwen3-reranker-0.6b, rerank_task: *task, rerank_k: 50, token_budget: 4000}}
-  - {name: paragraph_header__qwen3-0.6b__none, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense, task: *task, reranker: none, rerank_k: 50, token_budget: 4000}}
-  - {name: paragraph_header__qwen3-0.6b__mmarco-minilm, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense, task: *task, reranker: mmarco-minilm, rerank_k: 50, token_budget: 4000}}
-  - {name: paragraph_header__qwen3-0.6b__bge-reranker-v2-m3, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense, task: *task, reranker: bge-reranker-v2-m3, rerank_k: 50, token_budget: 4000}}
-  - {name: paragraph_header__qwen3-0.6b__qwen3-reranker-0.6b, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense, task: *task, reranker: qwen3-reranker-0.6b, rerank_task: *task, rerank_k: 50, token_budget: 4000}}
-  - {name: paragraph_header__e5-large-instruct__none, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: none, rerank_k: 50, token_budget: 4000}}
-  - {name: paragraph_header__e5-large-instruct__mmarco-minilm, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: mmarco-minilm, rerank_k: 50, token_budget: 4000}}
-  - {name: paragraph_header__e5-large-instruct__bge-reranker-v2-m3, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: bge-reranker-v2-m3, rerank_k: 50, token_budget: 4000}}
-  - {name: paragraph_header__e5-large-instruct__qwen3-reranker-0.6b, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: qwen3-reranker-0.6b, rerank_task: *task, rerank_k: 50, token_budget: 4000}}
+  - {name: fixed__e5-large-instruct__none, params: {chunking: fixed, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: none, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: fixed__e5-large-instruct__mmarco-minilm, params: {chunking: fixed, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: mmarco-minilm, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: fixed__e5-large-instruct__bge-reranker-v2-m3, params: {chunking: fixed, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: bge-reranker-v2-m3, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: fixed__e5-large-instruct__qwen3-reranker-0.6b, params: {chunking: fixed, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: qwen3-reranker-0.6b, rerank_task: *task, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: paragraph_header__qwen3-0.6b__none, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense, task: *task, reranker: none, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: paragraph_header__qwen3-0.6b__mmarco-minilm, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense, task: *task, reranker: mmarco-minilm, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: paragraph_header__qwen3-0.6b__bge-reranker-v2-m3, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense, task: *task, reranker: bge-reranker-v2-m3, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: paragraph_header__qwen3-0.6b__qwen3-reranker-0.6b, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense, task: *task, reranker: qwen3-reranker-0.6b, rerank_task: *task, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: paragraph_header__e5-large-instruct__none, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: none, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: paragraph_header__e5-large-instruct__mmarco-minilm, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: mmarco-minilm, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: paragraph_header__e5-large-instruct__bge-reranker-v2-m3, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: bge-reranker-v2-m3, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}
+  - {name: paragraph_header__e5-large-instruct__qwen3-reranker-0.6b, params: {chunking: paragraph_header, chunk_tokens: 384, embedding: e5-large-instruct, method: dense, task: *task, reranker: qwen3-reranker-0.6b, rerank_task: *task, rerank_tokens: 19000, rerank_max: 200, token_budget: 4000}}

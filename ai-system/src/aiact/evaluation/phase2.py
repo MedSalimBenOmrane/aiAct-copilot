@@ -1,9 +1,11 @@
 """Phase 2 : rerankers sur les trios figés en phase 1 (ADR-001), « aucun » compris.
 
 Chaque candidat = un trio (découpage, embedding, recherche dense) + un reranker.
-La recherche renvoie les `rerank_k` (50) premiers passages ; le reranker les
-réordonne ; les métriques (mêmes que la phase 1 : composite, budget de 4000
-tokens) portent sur la liste réordonnée.
+Le reranker reçoit une fenêtre de TEXTE de même taille pour chaque trio : les
+premiers passages de la recherche tant que leur total reste sous `rerank_tokens`
+(passages entiers, au plus `rerank_max` = 200) ; il les réordonne ; les métriques
+(mêmes que la phase 1 : composite, budget de 4000 tokens) portent sur la liste
+réordonnée.
 
 Caches : la recherche (clé : trio, question, k) est partagée par les quatre
 rerankers d'un trio ; le reranking est mis en cache par (modèle, révision,
@@ -17,6 +19,7 @@ Commandes (depuis ai-system/) :
 
 import gc
 import json
+import math
 import statistics
 import sys
 import time
@@ -28,7 +31,7 @@ from aiact.cache import JsonCache
 from aiact.domain.models import Chunk, ScoredChunk
 from aiact.domain.ports import Retriever
 from aiact.evaluation.gold import GoldQuestion
-from aiact.evaluation.metrics import retrieval_scores
+from aiact.evaluation.metrics import recall_at_k, retrieval_scores
 from aiact.evaluation.protocol import Candidate
 from aiact.evaluation.runner import Evaluate, QuestionResult
 
@@ -43,7 +46,7 @@ class RerankerLike(Protocol):
 class Phase2Factory(Protocol):
     def retriever(self, candidate: Candidate) -> Retriever: ...
 
-    def reranker(self, name: str, task: str | None) -> RerankerLike: ...
+    def reranker(self, name: str, task: str | None, embedding: str) -> RerankerLike: ...
 
     def chunk_map(self, chunking: str, size: int) -> dict[str, Chunk]: ...
 
@@ -65,7 +68,7 @@ def make_rerank_evaluator(
 
     def evaluate(candidate: Candidate, question: GoldQuestion, rep: int) -> QuestionResult:
         p = candidate.params
-        k = int(p["rerank_k"])
+        k = int(p["rerank_max"])
         trio = trio_of(candidate)
         cmap = factory.chunk_map(p["chunking"], int(p["chunk_tokens"]))
 
@@ -89,6 +92,12 @@ def make_rerank_evaluator(
             },
             retrieve,
         )
+        keep = len(token_window([cmap[i] for i in found["ids"]], int(p["rerank_tokens"]), k))
+        found = {
+            "ids": found["ids"][:keep],
+            "scores": found["scores"][:keep],
+            "latency": found["latency"],
+        }
         name = p["reranker"]
         if name == "none":
             ranked = {"ids": found["ids"], "latency": 0.0}
@@ -96,13 +105,13 @@ def make_rerank_evaluator(
             task = p.get("rerank_task")
 
             def rerank() -> dict[str, Any]:
-                reranker = factory.reranker(name, task)
+                reranker = factory.reranker(name, task, p["embedding"])
                 scored = [
                     ScoredChunk(cmap[i], s)
                     for i, s in zip(found["ids"], found["scores"], strict=True)
                 ]
                 start = time.perf_counter()
-                out = reranker.rerank(question.question, scored, k)
+                out = reranker.rerank(question.question, scored, len(scored))
                 latency = time.perf_counter() - start
                 return {
                     "ids": [s.chunk.id for s in out],
@@ -146,6 +155,45 @@ def _model_key(name: str) -> str:
 
     spec = RERANKER_MODELS.get(name)
     return f"{spec.model_id}@{spec.revision}" if spec else name
+
+
+def token_window(chunks: Sequence[Chunk], tokens: int, max_n: int) -> list[Chunk]:
+    """Premiers passages entiers dont le total reste <= `tokens`, au plus `max_n`."""
+    out: list[Chunk] = []
+    total = 0
+    for c in chunks[:max_n]:
+        if total + c.n_tokens > tokens:
+            break
+        out.append(c)
+        total += c.n_tokens
+    return out
+
+
+def rerank_window_tokens(
+    retriever: Retriever, questions: Sequence[GoldQuestion], *, top: int = 50
+) -> int:
+    """Taille médiane (tokens) des `top` premiers passages, arrondie au millier."""
+    totals = [sum(r.chunk.n_tokens for r in retriever.retrieve(q.question, top)) for q in questions]
+    return math.floor(statistics.median(totals) / 1000 + 0.5) * 1000
+
+
+def window_ceiling(
+    retriever: Retriever, questions: Sequence[GoldQuestion], *, tokens: int, max_n: int
+) -> dict[str, float]:
+    """Rappel article de la fenêtre entière : le plafond d'un reranker de cette fenêtre."""
+    recalls, sizes = [], []
+    for q in questions:
+        if not q.units:
+            continue
+        window = token_window(
+            [r.chunk for r in retriever.retrieve(q.question, max_n)], tokens, max_n
+        )
+        sizes.append(len(window))
+        recalls.append(recall_at_k(window, q.units, len(window), "article"))
+    return {
+        "article_recall@window": statistics.fmean(recalls),
+        "median_passages": statistics.median(sizes),
+    }
 
 
 def ceiling_recalls(
@@ -227,10 +275,15 @@ def footprints(spec: Any, probe: Mapping[str, Any]) -> dict[str, dict[str, float
 # --------------------------------------------------------------------------- réel
 
 
+def rerank_batch(config: Mapping[str, Any], embedding: str, reranker: str) -> int:
+    """Lot du reranker quand il est chargé avec cet embedding (hardware.rerank_batch_size)."""
+    return int(config["hardware"]["rerank_batch_size"][embedding][reranker])
+
+
 class RealFactory:
     """Un seul embedding et un seul reranker chargés à la fois (machine finale : 4 Go)."""
 
-    def __init__(self, config: dict[str, Any], batch_size: int) -> None:
+    def __init__(self, config: dict[str, Any]) -> None:
         from aiact.adapters.chunking.legal import load_corpus
         from aiact.adapters.tokens.tiktoken_counter import create_token_counter
         from aiact.evaluation.gold import UNITS_PATH
@@ -238,7 +291,7 @@ class RealFactory:
         from aiact.hardware import HardwareConfig
 
         self.hardware = HardwareConfig.from_config(config)
-        self.batch_size = batch_size
+        self.config = config
         self.retrievers = RetrieverFactory(
             load_corpus(UNITS_PATH),
             create_token_counter(config["token_counter"]),
@@ -254,7 +307,7 @@ class RealFactory:
             _free()
         return self.retrievers(candidate)
 
-    def reranker(self, name: str, task: str | None) -> RerankerLike:
+    def reranker(self, name: str, task: str | None, embedding: str) -> RerankerLike:
         from aiact.adapters.reranking.cross_encoder import (
             RERANKER_MODELS,
             CrossEncoderReranker,
@@ -268,12 +321,14 @@ class RealFactory:
             rr = CrossEncoderReranker(
                 spec,
                 load_reranker_model(spec, self.hardware),
-                batch_size=self.batch_size,
+                batch_size=1,
                 task=task,
             )
             rr.scores("échauffement", ["passage d'échauffement"] * 2)  # hors mesure de latence
             self._reranker = ((name, task), rr)
-        return self._reranker[1]
+        rr = self._reranker[1]
+        rr.batch_size = rerank_batch(self.config, embedding, name)  # lot mesuré pour ce couple
+        return rr
 
     def chunk_map(self, chunking: str, size: int) -> dict[str, Chunk]:
         if (chunking, size) not in self._maps:
@@ -320,11 +375,17 @@ def _ceiling(config: dict[str, Any]) -> dict[str, Any]:
     from aiact.evaluation.tracking import MlflowTracker
 
     spec, questions = _spec(), _dev_questions()
-    factory = RealFactory(config, batch_size=1)
-    result = {
-        name: ceiling_recalls(factory.retriever(trio), questions, ks=(20, 50, 100))
-        for name, trio in _trios(spec).items()
-    }
+    factory = RealFactory(config)
+    trios = _trios(spec)
+    reference = trios["fixed__e5-large-instruct"]
+    tokens = rerank_window_tokens(factory.retriever(reference), questions)
+    result = {}
+    for name, trio in trios.items():
+        retriever = factory.retriever(trio)
+        result[name] = {
+            **ceiling_recalls(retriever, questions, ks=(20, 50, 100)),
+            **window_ceiling(retriever, questions, tokens=tokens, max_n=200),
+        }
     tracker = MlflowTracker(
         AI_SYSTEM_ROOT / config["tracking"]["db"], AI_SYSTEM_ROOT / config["tracking"]["artifacts"]
     )
@@ -337,7 +398,13 @@ def _ceiling(config: dict[str, Any]) -> dict[str, Any]:
             artifacts={"ceiling.json": recalls},
             metrics=recalls,
         )
-    return {"split": "dev", "n_questions": sum(1 for q in questions if q.units), "ceiling": result}
+    return {
+        "split": "dev",
+        "n_questions": sum(1 for q in questions if q.units),
+        "rerank_tokens": tokens,
+        "rerank_max": 200,
+        "ceiling": result,
+    }
 
 
 def _probe(config: dict[str, Any]) -> dict[str, Any]:
@@ -357,13 +424,23 @@ def _probe(config: dict[str, Any]) -> dict[str, Any]:
     from aiact.evaluation.tracking import MlflowTracker
 
     spec, questions = _spec(), _dev_questions()
+    window_tokens = int(spec.candidates[0].params["rerank_tokens"])
+    window_max = int(spec.candidates[0].params["rerank_max"])
     hardware_batch = int(config["hardware"]["batch_size"])
-    factory = RealFactory(config, batch_size=hardware_batch)
+    factory = RealFactory(config)
     cache = JsonCache(resolve_cache_root(config), "retrieval")
     evaluate = make_rerank_evaluator(factory, ks=(10,), ndcg_k=10, cache=cache)
     pairs: list[tuple[str, str]] = []
     for name, trio in _trios(spec).items():
-        cand = Candidate(name, {**trio.params, "reranker": "none", "rerank_k": 50})
+        cand = Candidate(
+            name,
+            {
+                **trio.params,
+                "reranker": "none",
+                "rerank_tokens": window_tokens,
+                "rerank_max": window_max,
+            },
+        )
         cmap = factory.chunk_map(trio.params["chunking"], int(trio.params["chunk_tokens"]))
         for q in questions:
             ids = evaluate(cand, q, 0).extra["reranked_ids"]
@@ -551,8 +628,7 @@ def _run(config: dict[str, Any]) -> dict[str, Any]:
     if spec.split != "dev":
         raise ValueError("la phase 2 se lance sur dev")
     probe = json.loads((AI_SYSTEM_ROOT / "eval" / "runs" / "phase2_probe.json").read_text("utf-8"))
-    batch = int(config["hardware"]["rerank_batch_size"])
-    factory = RealFactory(config, batch_size=batch)
+    factory = RealFactory(config)
     budget = int(spec.candidates[0].params["token_budget"])
     runner = PhaseRunner(
         spec,
