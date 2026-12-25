@@ -83,15 +83,7 @@ def make_rerank_evaluator(
                 "latency": latency,
             }
 
-        found = cached(
-            {
-                "stage": "phase2_retrieve",
-                "config_hash": trio.config_hash,
-                "question": question.question,
-                "k": k,
-            },
-            retrieve,
-        )
+        found = cached(retrieve_key(trio, question.question, k), retrieve)
         keep = len(token_window([cmap[i] for i in found["ids"]], int(p["rerank_tokens"]), k))
         found = {
             "ids": found["ids"][:keep],
@@ -119,19 +111,7 @@ def make_rerank_evaluator(
                     "latency": latency,
                 }
 
-            ranked = cached(
-                {
-                    "stage": "phase2_rerank",
-                    "reranker": name,
-                    "model": _model_key(name),
-                    "task": task,
-                    "chunking": p["chunking"],
-                    "chunk_tokens": p["chunk_tokens"],
-                    "question": question.question,
-                    "ids": found["ids"],
-                },
-                rerank,
-            )
+            ranked = cached(rerank_key(p, question.question, found["ids"]), rerank)
         chunks = [cmap[i] for i in ranked["ids"]]
         metrics = retrieval_scores(
             chunks, question.units, ks=ks, ndcg_k=ndcg_k, token_budgets=token_budgets
@@ -148,6 +128,31 @@ def make_rerank_evaluator(
         )
 
     return evaluate
+
+
+def retrieve_key(trio: Candidate, question: str, k: int) -> dict[str, Any]:
+    """Clé du cache de recherche (partagée par les rerankers d'un trio)."""
+    return {
+        "stage": "phase2_retrieve",
+        "config_hash": trio.config_hash,
+        "question": question,
+        "k": k,
+    }
+
+
+def rerank_key(params: Mapping[str, Any], question: str, ids: Sequence[str]) -> dict[str, Any]:
+    """Clé du cache de reranking : modèle, révision, instruction, découpage, passages."""
+    name = params["reranker"]
+    return {
+        "stage": "phase2_rerank",
+        "reranker": name,
+        "model": _model_key(name),
+        "task": params.get("rerank_task"),
+        "chunking": params["chunking"],
+        "chunk_tokens": params["chunk_tokens"],
+        "question": question,
+        "ids": list(ids),
+    }
 
 
 def _model_key(name: str) -> str:

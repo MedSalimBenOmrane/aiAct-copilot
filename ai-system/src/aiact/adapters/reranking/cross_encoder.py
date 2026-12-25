@@ -12,6 +12,7 @@ Les autres modèles n'ont pas d'instruction. L'ordre de sortie suit le score du
 reranker ; à score égal, l'ordre de la recherche est conservé.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -61,12 +62,33 @@ def load_reranker_model(spec: RerankerSpec, hardware: HardwareConfig) -> Any:
     )
 
 
+def token_batches(lengths: list[int], max_tokens: int) -> list[list[int]]:
+    """Indices triés par longueur croissante, groupés pour que lot × plus longue paire
+    reste <= `max_tokens` (complément compris) ; une paire trop longue forme un lot seule."""
+    batches: list[list[int]] = []
+    for i in sorted(range(len(lengths)), key=lambda j: (lengths[j], j)):
+        if batches and (len(batches[-1]) + 1) * lengths[i] <= max_tokens:
+            batches[-1].append(i)
+        else:
+            batches.append([i])
+    return batches
+
+
 class CrossEncoderReranker:
     """Port `Reranker`."""
 
     def __init__(
-        self, spec: RerankerSpec, model: ScoresPairs, *, batch_size: int, task: str | None = None
+        self,
+        spec: RerankerSpec,
+        model: ScoresPairs,
+        *,
+        batch_size: int,
+        task: str | None = None,
+        max_batch_tokens: int | None = None,
+        length: Callable[[str, str], int] | None = None,
     ) -> None:
+        """`max_batch_tokens` : lots par nombre de tokens, paires triées par longueur
+        (même score par paire, moins de complément) ; sinon lots fixes de `batch_size`."""
         if spec.instruction != (task is not None):
             raise ValueError(
                 f"{spec.name} : instruction {'requise' if spec.instruction else 'interdite'}"
@@ -75,13 +97,30 @@ class CrossEncoderReranker:
         self.model = model
         self.batch_size = batch_size
         self.task = task
+        self.max_batch_tokens = max_batch_tokens
+        self.length = length or self._tokenized_length
+
+    def _tokenized_length(self, query: str, text: str) -> int:
+        return len(self.model.tokenizer(query, text)["input_ids"])  # type: ignore[attr-defined]
 
     def scores(self, query: str, texts: list[str]) -> list[float]:
         if not texts:
             return []
+        if self.max_batch_tokens is not None:
+            lengths = [self.length(query, t) for t in texts]
+            out = [0.0] * len(texts)
+            for batch in token_batches(lengths, self.max_batch_tokens):
+                for i, v in zip(
+                    batch, self._predict(query, [texts[i] for i in batch]), strict=True
+                ):
+                    out[i] = v
+            return out
+        return self._predict(query, texts)
+
+    def _predict(self, query: str, texts: list[str]) -> list[float]:
         out = self.model.predict(
             [(query, t) for t in texts],
-            batch_size=self.batch_size,
+            batch_size=self.batch_size if self.max_batch_tokens is None else len(texts),
             prompt=self.task,
             show_progress_bar=False,
         )

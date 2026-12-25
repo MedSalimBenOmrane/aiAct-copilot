@@ -51,6 +51,9 @@ hardware:
   rerank_batch_size:
     e5-large-instruct: {mmarco-minilm: 8, bge-reranker-v2-m3: 2, qwen3-reranker-0.6b: 4}
     qwen3-0.6b: {mmarco-minilm: 8, bge-reranker-v2-m3: 8, qwen3-reranker-0.6b: 4}
+  # Phase 2b : lots du reranker par nombre de tokens (paires triées par longueur, complément
+  # compris) ; 2700 ~ 4 paires de 679 tokens, le lot validé sous 3,5 Go en phase 2.
+  rerank_batch_tokens: 2700
   precision: fp16       # fp16 | fp32
   max_vram_gb: 4.0
 

@@ -80,3 +80,23 @@ def test_pinned_revisions() -> None:
     assert RERANKER_MODELS["bge-reranker-v2-m3"].revision.startswith("953dc6f6f85a")
     assert RERANKER_MODELS["qwen3-reranker-0.6b"].revision.startswith("e61197ed4502")
     assert {m.license for m in RERANKER_MODELS.values()} == {"apache-2.0"}
+
+
+def test_token_batches_sort_by_length_and_cap_padded_tokens() -> None:
+    from aiact.adapters.reranking.cross_encoder import token_batches
+
+    lengths = [100, 500, 120, 480, 300]
+    batches = token_batches(lengths, max_tokens=1000)
+    assert [i for b in batches for i in b] == [0, 2, 4, 3, 1]  # longueur croissante
+    assert all(len(b) * max(lengths[i] for i in b) <= 1000 for b in batches)
+    assert token_batches([5000], max_tokens=1000) == [[0]]  # une paire trop longue reste seule
+
+
+def test_token_batched_scores_keep_input_order() -> None:
+    model = FakeCrossEncoder()
+    plain = CrossEncoderReranker(RERANKER_MODELS["mmarco-minilm"], model, batch_size=2)
+    fast = CrossEncoderReranker(RERANKER_MODELS["mmarco-minilm"], model, batch_size=2,
+                                max_batch_tokens=6, length=lambda q, d: len(d.split()))  # fmt: skip
+    texts = ["a b c d", "a", "a b", "x y z a b c"]
+    assert fast.scores("a b c", texts) == plain.scores("a b c", texts)
+    assert [c["n"] for c in model.calls] == [2, 1, 1, 4]  # rapide : (1, 2), 4, 6 mots ; puis fixe
