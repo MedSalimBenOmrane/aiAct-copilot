@@ -109,6 +109,7 @@ def make_rerank_evaluator(
                     "ids": [s.chunk.id for s in out],
                     "scores": [s.score for s in out],
                     "latency": latency,
+                    "cost": float(getattr(reranker, "last_cost", 0.0)),  # USD (cloud)
                 }
 
             ranked = cached(rerank_key(p, question.question, found["ids"]), rerank)
@@ -118,7 +119,7 @@ def make_rerank_evaluator(
         )
         return QuestionResult(
             metrics=metrics,
-            cost=0.0,
+            cost=float(ranked.get("cost", 0.0)),
             latency=found["latency"] + ranked["latency"],
             extra={
                 "reranked_ids": list(ranked["ids"]),
@@ -156,10 +157,14 @@ def rerank_key(params: Mapping[str, Any], question: str, ids: Sequence[str]) -> 
 
 
 def _model_key(name: str) -> str:
+    from aiact.adapters.reranking.bedrock import BEDROCK_RERANKERS
     from aiact.adapters.reranking.cross_encoder import RERANKER_MODELS
 
     spec = RERANKER_MODELS.get(name)
-    return f"{spec.model_id}@{spec.revision}" if spec else name
+    if spec:
+        return f"{spec.model_id}@{spec.revision}"
+    cloud = BEDROCK_RERANKERS.get(name)
+    return f"bedrock:{cloud.model_id}" if cloud else name
 
 
 def token_window(chunks: Sequence[Chunk], tokens: int, max_n: int) -> list[Chunk]:

@@ -1,0 +1,167 @@
+"""Rerankers cloud via l'API Rerank d'Amazon Bedrock (`bedrock-agent-runtime`), phase 2c.
+
+Modèles (fournis par l'utilisateur), région eu-central-1 : cohere.rerank-v3-5:0 et
+amazon.rerank-v1:0. Le client boto3 lit les identifiants dans la configuration AWS locale ;
+ils ne passent jamais par ce code.
+
+Coût : Bedrock facture par requête, une requête couvrant jusqu'à 100 morceaux de passage.
+L'estimation est prudente : un passage compte pour ceil((requête + passage) / 500) morceaux
+(tokens o200k), et le total est arrondi à la centaine supérieure. Le coût réel est celui de
+la facture AWS (métrique CloudWatch SearchUnits). Le registre `CostLedger` refuse un appel
+qui ferait dépasser le budget, AVANT l'appel.
+"""
+
+import json
+import math
+import time
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Protocol
+
+from aiact.domain.models import ScoredChunk
+
+CHUNK_TOKENS = 500  # estimation prudente du découpage facturé
+CHUNKS_PER_QUERY = 100
+
+
+@dataclass(frozen=True)
+class BedrockRerankerSpec:
+    name: str
+    model_id: str
+    price_per_1000: float  # USD pour 1000 requêtes (tarif public, vérifié le 2026-12-26)
+
+
+BEDROCK_RERANKERS: dict[str, BedrockRerankerSpec] = {
+    s.name: s
+    for s in (
+        BedrockRerankerSpec("cohere-rerank-3.5", "cohere.rerank-v3-5:0", 2.0),
+        BedrockRerankerSpec("amazon-rerank-1.0", "amazon.rerank-v1:0", 1.0),
+    )
+}
+
+
+class BudgetExceededError(RuntimeError):
+    pass
+
+
+class CostLedger:
+    """Registre JSONL des coûts estimés, avec un plafond qui s'applique avant chaque appel."""
+
+    def __init__(self, path: Path, *, limit_usd: float) -> None:
+        self.path = path
+        self.limit_usd = limit_usd
+
+    def total(self) -> float:
+        if not self.path.exists():
+            return 0.0
+        lines = self.path.read_text(encoding="utf-8").splitlines()
+        return sum(json.loads(line)["usd"] for line in lines if line.strip())
+
+    def check(self, usd: float) -> None:
+        if self.total() + usd > self.limit_usd + 1e-12:
+            raise BudgetExceededError(
+                f"budget de {self.limit_usd:.2f} $ atteint ({self.total():.4f} $ dépensés, "
+                f"appel estimé à {usd:.4f} $) : demander l'accord de l'utilisateur"
+            )
+
+    def record(self, model: str, usd: float, queries: int) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a", encoding="utf-8") as f:
+            f.write(
+                json.dumps(
+                    {
+                        "model": model,
+                        "usd": usd,
+                        "queries": queries,
+                        "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    }
+                )
+                + "\n"
+            )
+
+
+def estimate_queries(doc_tokens: Sequence[int], *, query_tokens: int) -> int:
+    chunks = sum(math.ceil((query_tokens + n) / CHUNK_TOKENS) for n in doc_tokens)
+    return max(1, math.ceil(chunks / CHUNKS_PER_QUERY))
+
+
+class RerankClient(Protocol):
+    def rerank(self, **kwargs: Any) -> dict[str, Any]: ...
+
+
+def make_client(region: str) -> RerankClient:
+    import boto3
+
+    return boto3.client("bedrock-agent-runtime", region_name=region)
+
+
+class BedrockReranker:
+    """Port `Reranker`."""
+
+    def __init__(
+        self,
+        spec: BedrockRerankerSpec,
+        client: RerankClient,
+        *,
+        region: str,
+        count: Callable[[str], int],
+        ledger: CostLedger | None = None,
+    ) -> None:
+        self.spec = spec
+        self.client = client
+        self.arn = f"arn:aws:bedrock:{region}::foundation-model/{spec.model_id}"
+        self.count = count
+        self.ledger = ledger
+        self.last_cost = 0.0
+        self.last_queries = 0
+
+    def scores(self, query: str, texts: list[str]) -> list[float]:
+        self.last_cost, self.last_queries = 0.0, 0
+        if not texts:
+            return []
+        queries = estimate_queries([self.count(t) for t in texts], query_tokens=self.count(query))
+        usd = queries * self.spec.price_per_1000 / 1000
+        if self.ledger is not None:
+            self.ledger.check(usd)
+        request: dict[str, Any] = {
+            "queries": [{"type": "TEXT", "textQuery": {"text": query}}],
+            "sources": [
+                {
+                    "type": "INLINE",
+                    "inlineDocumentSource": {"type": "TEXT", "textDocument": {"text": t}},
+                }
+                for t in texts
+            ],
+            "rerankingConfiguration": {
+                "type": "BEDROCK_RERANKING_MODEL",
+                "bedrockRerankingConfiguration": {
+                    "numberOfResults": len(texts),
+                    "modelConfiguration": {"modelArn": self.arn},
+                },
+            },
+        }
+        values: dict[int, float] = {}
+        token: str | None = None
+        try:
+            while True:
+                response = self.client.rerank(**request, **({"nextToken": token} if token else {}))
+                for r in response["results"]:
+                    values[int(r["index"])] = float(r["relevanceScore"])
+                token = response.get("nextToken")
+                if not token:
+                    break
+        finally:
+            if self.ledger is not None:  # appel facturé même en cas d'erreur partielle
+                self.ledger.record(self.spec.name, usd, queries)
+        self.last_cost, self.last_queries = usd, queries
+        if len(values) != len(texts):
+            raise RuntimeError(
+                f"{self.spec.name} : {len(values)} scores pour {len(texts)} passages"
+            )
+        return [values[i] for i in range(len(texts))]
+
+    def rerank(self, query: str, chunks: list[ScoredChunk], top_n: int) -> list[ScoredChunk]:
+        values = self.scores(query, [s.chunk.text for s in chunks])
+        order = sorted(range(len(chunks)), key=lambda i: (-values[i], i))
+        return [ScoredChunk(chunks[i].chunk, values[i]) for i in order[:top_n]]
