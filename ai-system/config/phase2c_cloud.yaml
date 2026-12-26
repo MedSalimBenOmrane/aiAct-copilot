@@ -1,0 +1,64 @@
+# Phase 2c : rerankers cloud (Amazon Bedrock, eu-central-1) pour la production.
+# Décision de l'utilisateur (2026-12-26) : reranker de production = service cloud ; les
+# rerankers locaux ne servent qu'à l'étude d'ablation. Protocole écrit et commité AVANT
+# le moindre appel payant et le moindre score cloud ; jamais modifié ensuite.
+#
+# Documentation AWS vérifiée le 2026-12-26 (sources dans le rapport) :
+# - cohere.rerank-v3-5:0 : fenêtre de contexte 4K tokens (requête + passage) ; Active ;
+#   en région à eu-central-1 ; facturé via AWS Marketplace, environ 2 $ / 1000 requêtes
+#   (une requête = jusqu'à 100 passages). Français : cité par Cohere parmi ses langues
+#   principales (plus de 100 langues).
+# - amazon.rerank-v1:0 : en région à eu-central-1 ; environ 1 $ / 1000 requêtes. Langues :
+#   AWS ne publie AUCUNE liste (fiche modèle vide) ; prise en charge du français ni
+#   confirmée ni exclue. Il n'est donc admis que s'il réussit les 5 paires de contrôle en
+#   français (règle ci-dessous) ; l'absence de garantie écrite est notée comme limite.
+# Nos passages font au plus 384 tokens o200k : sous la limite de 4K de Cohere.
+phase: phase2c_cloud
+split: dev            # 80 questions (67 du corpus) ; le test n'est pas utilisé
+region: eu-central-1  # les questions sont envoyées à Francfort
+trio: {chunking: paragraph_header, chunk_tokens: 384, embedding: qwen3-0.6b, method: dense}
+task: &task "Given a question about EU law (AI Act or GDPR), retrieve the legal provisions that answer it"
+window: {rerank_tokens: 19000, rerank_max: 200}   # comme en phase 2
+
+# Quatre lignes. « none » et Qwen3-Reranker (référence locale) reprennent le cache de la
+# phase 2 (mêmes trio, fenêtre et passages) ; latence de Qwen = celle de la phase 2 (GPU
+# local), pour mémoire.
+candidates:
+  - {name: none, reranker: none}
+  - {name: qwen3-reranker-0.6b, reranker: qwen3-reranker-0.6b, rerank_task: *task, local: true}
+  - {name: cohere-rerank-3.5, reranker: cohere-rerank-3.5, cloud: true}
+  - {name: amazon-rerank-1.0, reranker: amazon-rerank-1.0, cloud: true}
+
+composite:   # identique aux phases 1 et 2
+  article_recall@4000tok: 0.50
+  paragraph_recall@4000tok: 0.25
+  article_ndcg@10: 0.25
+guardrails:
+  - {metric: article_recall@20, min: 0.20}
+
+# Contrôles (mêmes qu'en phase 2) : sur les 5 paires évidentes en français, le bon passage
+# doit obtenir un meilleur score que le passage sans rapport. Un modèle cloud qui échoue à
+# une paire est écarté avant le run.
+controls: {pairs: 5, required: 5}
+
+# Règle de choix, appliquée telle quelle :
+# 1. latence p95 par question (recherche + appel au reranker), mesurée au premier calcul,
+#    sans cache, depuis cette machine : <= 3 s ;
+# 2. gain face à « none » significatif : Wilcoxon apparié bilatéral, alpha 0,05, correction
+#    de Holm sur les modèles cloud testés, écart moyen > 0 ;
+# 3. parmi les modèles cloud qui passent 1 et 2 (et les contrôles) : le meilleur composite ;
+# 4. aucun ne passe -> arrêt.
+# Écart avec Qwen3-Reranker (composite, IC 95 % par bootstrap apparié, 10 000 tirages,
+# graine 2026) : donné pour chaque modèle cloud, « prix payé en qualité » ; n'entre pas
+# dans la règle.
+rule:
+  latency_p95_max_s: 3.0
+  alpha: 0.05
+  correction: holm
+  n_resamples: 10000
+  seed: 2026
+
+# Appels payants : 2 $ au plus pour toute la phase (estimation prudente avant chaque appel,
+# registre eval/runs/phase2c/cost_ledger.jsonl) ; au-delà, arrêt et demande à l'utilisateur.
+budget_usd: 2.0
+prices_usd_per_1000_queries: {cohere-rerank-3.5: 2.0, amazon-rerank-1.0: 1.0}

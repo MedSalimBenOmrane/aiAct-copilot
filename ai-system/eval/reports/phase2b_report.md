@@ -27,3 +27,12 @@ Accélération : paires triées par longueur, lots limités à 2700 tokens compl
 En fp16, le score d'une paire dépend de la composition de son lot (complément à gauche) :
 les scores de la phase 2 portent eux-mêmes un bruit de l'ordre de 0,01. Le seuil de 0,001
 est inatteignable en fp16 pour toute façon de former les lots, y compris le calcul d'origine.
+
+## Arrêt définitif (2026-12-26)
+
+La phase 2b est arrêtée sans être reprise, sur décision de l'utilisateur : en production, le
+reranker sera un service cloud (Amazon Bedrock) ; les rerankers locaux ne servent plus qu'à
+l'étude d'ablation. **La latence de Qwen3-Reranker n'est donc plus un critère de
+production.** Rien n'est supprimé : protocole (`config/phase2b_window.yaml`), code
+(lots par nombre de tokens, `aiact.evaluation.bench`, `aiact.evaluation.phase2b`) et ce
+rapport restent en place. Aucun score de fenêtre réduite n'a été calculé. Suite : phase 2c.
