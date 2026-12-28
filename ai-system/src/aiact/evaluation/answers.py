@@ -88,7 +88,7 @@ def _fold(text: str) -> str:
 
 
 def parse_classification(text: str) -> str | None:
-    lines = _CLASSIFICATION.findall(text)
+    lines = _CLASSIFICATION.findall(re.sub(r"[*_`]", "", text))  # gras ou italique Markdown
     return CLASSES.get(_fold(lines[-1])) if lines else None
 
 

@@ -109,3 +109,76 @@ Les registres de coûts bloquent avant le plafond :
 - LLM : coût réel calculé sur l'usage renvoyé par Bedrock, et contrôle du pire cas avant
   chaque appel ;
 - reranker : étalonnage sur CloudWatch et marge de 1,25.
+
+## Décisions du 2026-12-28 et limites
+
+- **Claude Haiku 5.5 retiré** : le jeu de test a été écrit par Claude, un gain serait
+  ininterprétable.
+- **Mistral Large 3 non retenu** : aucune source AWS n'indique que `bedrock-mantle` à Stockholm
+  garde le traitement dans l'UE. La fiche du modèle ne liste aucune région UE.
+- **Ministral 14B 3.0 (Irlande) à la place** : il est en fin de vie chez AWS (« legacy » le
+  25/10/2026, fin de service le 25/04/2027) ; à remplacer avant cette date en production.
+- **Candidats** : Ministral 14B, Nova 2 Lite, Gemma 4 31B.
+- **Juge** : DeepSeek v3.2, en version groupée.
+- **Température** : 0 pour tous ; sortie limitée à 800 tokens.
+
+## Essai de contrôle (payant, plafond 0,50 $)
+
+Plan : 3 LLM × 2 prompts × 3 questions de dev, avec le juge groupé. Les questions sont g007
+(factuelle), g001 (classification) et oc004 (hors corpus).
+
+**Coût.** Registre : **0,0775 $**, dont 0,054 $ pour le juge.
+- Pour les modèles de `bedrock-runtime`, CloudWatch donne exactement les mêmes tokens que le
+  registre : Ministral 26 558 / 1 854 ; Nova 25 973 / 1 009 ; DeepSeek 54 844 / 4 067 pour
+  11 appels sur 12, le dernier n'étant pas encore publié.
+- Gemma (`bedrock-mantle`) n'apparaît pas dans CloudWatch. Son coût est calculé sur l'usage
+  renvoyé par le service : à confirmer sur la facture.
+
+**Réponses coupées.** Une seule sur 18 : Ministral, prompt A, question hors corpus. Il a
+annoncé un refus, puis a répondu quand même jusqu'à 800 tokens.
+
+**Format des citations.**
+- Nova et Gemma citent toujours [n], avec des numéros valides.
+- Ministral (prompt A) cite un extrait inexistant ([85] pour 21 extraits) sur g007, et cite les
+  articles par leur nom, sans [n], sur g001.
+
+**Raisonnement.**
+- Aucun bloc de raisonnement chez Nova 2 Lite, Ministral ou DeepSeek.
+- Gemma 4 ne renvoie pas `reasoning_tokens`, mais ses tokens de sortie facturés égalent le
+  texte visible (189 contre 181 tokens o200k) : pas de raisonnement caché.
+- Effet nul sur le coût et la latence.
+
+**Latence par réponse.** Ministral 0,5 à 5,4 s ; Nova 1,2 à 2,4 s ; Gemma 0,7 à 3,9 s.
+Le juge prend de 3,5 à 27 s par réponse, hors temps réel.
+
+**Classification (g001, attendu : interdit).**
+- 5 réponses sur 6 donnent « interdit ».
+- Ministral B refuse à tort.
+- Le gras Markdown (`**Classification : interdit**`) n'était pas lu par l'analyseur : corrigé et
+  testé, puis l'essai a été rejoué depuis le cache, sans nouvel appel.
+
+**Refus hors corpus.** 5 sur 6 respectent la phrase fixe. Ministral A écrit « … ne permettent
+pas de répondre **directement** … » et continue : la détection stricte ne le compte pas comme
+un refus.
+
+**Point à trancher : les considérants.** La précision des citations compte comme hors cible un
+considérant cité à l'appui (ex. [4] pour g001), parce que le jeu de test attend l'article.
+
+## Coût total recalculé (mesuré sur l'essai)
+
+Coût moyen mesuré par réponse :
+- génération : Ministral 0,0011 $ ; Nova 2 Lite 0,0021 $ ; Gemma 0,0008 $ ;
+- juge groupé : 0,0045 $.
+
+| poste | coût |
+|---|---:|
+| essai déjà payé | 0,08 $ |
+| génération, 3 LLM × 2 prompts × 80 questions | 0,64 $ |
+| juge, au plus 480 réponses (sans les refus) | ≤ 2,15 $ |
+| test final, 40 questions, couple gagnant | ~0,26 $ |
+| **total** | **~3,1 $** (4,1 $ avec 30 % de marge) |
+
+C'est sous le plafond de 10 $. Si le calibrage échoue et qu'il faut refaire le juge, il faut
+compter jusqu'à +2,15 $.
+
+Coût de génération pour 1 000 questions : Ministral 1,1 $ ; Nova 2 Lite 2,1 $ ; Gemma 0,8 $.

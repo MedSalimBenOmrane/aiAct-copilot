@@ -55,3 +55,8 @@ def test_macro_f1_over_gold_labels() -> None:
     pred = ["minimal", "high_risk", "high_risk", None]
     # minimal : P=1, R=0,5 -> 0,667 ; high_risk : P=0,5, R=1 -> 0,667 ; prohibited : 0
     assert macro_f1(gold, pred) == pytest.approx((2 / 3 + 2 / 3 + 0) / 3)
+
+
+def test_classification_line_in_markdown_bold() -> None:
+    assert parse_classification("---\n**Classification : interdit**") == "prohibited"
+    assert parse_classification("*Classification* : _haut risque_") == "high_risk"
