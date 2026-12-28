@@ -39,6 +39,44 @@ def is_refusal(text: str, sentence: str) -> bool:
     return text.strip().lower().startswith(sentence.strip().lower())
 
 
+_REFUSAL_OPENER = re.compile(
+    r"^(?:les )?(?:passages|extraits)(?: fournis)? ne (?:me )?permettent pas(?: [\w-]+){0,2}? "
+    r"(?:de repondre|d'y repondre)"
+)
+# Bascule vers une réponse après le refus annoncé (une explication du refus reste un refus).
+_PIVOT = re.compile(
+    r"^(?:cependant|toutefois|neanmoins|en revanche|cela dit|par ailleurs|voici|"
+    r"il est (?:toutefois|cependant) possible|on peut (?:toutefois|cependant))\b"
+)
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
+
+
+def refusal_kind(text: str, sentence: str) -> str:
+    """« full » : phrase de refus (ou variante, ex. « … ne permettent pas de répondre
+    directement … »), éventuellement suivie d'une explication ; « partial » : refus annoncé
+    puis réponse quand même (citations [n], ligne « Classification : » ou bascule du type
+    « Cependant, … », « Voici … ») ; « answer » sinon.
+    `sentence` (phrase officielle) est toujours reconnue."""
+    clean = re.sub(r"[*_`]", "", text).strip()
+    parts = [p for p in _SENTENCE_END.split(clean) if p.strip()]
+    if not parts:
+        return "answer"
+    first = parts[0]
+    if not (_REFUSAL_OPENER.match(_fold(first)) or _fold(first) == _fold(sentence)):
+        return "answer"
+    rest = parts[1:]
+    answers_anyway = (
+        parse_citations(" ".join(rest))
+        or _CLASSIFICATION.search("\n".join(rest))
+        or any(_PIVOT.match(_fold(p)) for p in rest)
+    )
+    return "partial" if answers_anyway else "full"
+
+
+def _is_recital(units: Sequence[str]) -> bool:
+    return bool(units) and all(LegalUnitId.parse(u).kind == "rec" for u in units)
+
+
 def unit_label(unit: str) -> str:
     """Forme lisible : « AI Act, art. 6, § 3 », « AI Act, annexe III, point 1 a) »."""
     u = LegalUnitId.parse(unit)
@@ -71,12 +109,15 @@ def citation_metrics(
     cits = parse_citations(text)
     gold = set(project_units(list(gold_units), "article"))
     valid = [n for n in cits if 1 <= n <= len(passages)]
-    hits = [n for n in valid if set(project_units(passages[n - 1]["units"], "article")) & gold]
+    # considérants neutres : hors du calcul de la précision (part rapportée à côté)
+    scored = [n for n in valid if not _is_recital(passages[n - 1]["units"])]
+    hits = [n for n in scored if set(project_units(passages[n - 1]["units"], "article")) & gold]
     cited_articles = set(project_units(cited_units(valid, passages), "article"))
     return {
         "n_citations": len(cits),
         "citations_valid": bool(cits) and len(valid) == len(cits),
-        "citation_precision": len(hits) / len(valid) if valid else 0.0,
+        "citation_precision": len(hits) / len(scored) if scored else 0.0,
+        "recital_share": (len(valid) - len(scored)) / len(valid) if valid else None,
         "citation_recall": len(cited_articles & gold) / len(gold) if gold else None,
         "cited_labels": [unit_label(u) for u in cited_units(valid, passages)],
     }

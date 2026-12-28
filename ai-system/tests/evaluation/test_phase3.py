@@ -74,7 +74,11 @@ def test_protocol_is_unlocked_with_both_prompts_and_no_candidate_chosen() -> Non
     families = {m["name"]: m["family"] for m in proto["catalog"]}
     judge_family = families[proto["judge"]["model"]]
     assert all(families[c["catalog"]] != judge_family for c in proto["candidates"])
-    assert not (phase3.PROTOCOL_PATH.with_suffix(".lock.json")).exists()
+    lock = phase3.PROTOCOL_PATH.with_suffix(".lock.json")
+    if lock.exists():  # verrouillé : l'empreinte doit correspondre au YAML
+        import json
+
+        assert json.loads(lock.read_text("utf-8"))["protocol_hash"] == phase3.protocol_hash(proto)
 
 
 def test_catalog_is_eu_only() -> None:
@@ -101,6 +105,9 @@ def test_score_answer_in_corpus_classification() -> None:
     assert m["refused"] is False and m["classification"] == "high_risk"
     assert m["classification_correct"] is True
     assert m["composite"] == pytest.approx(0.4 * 0.5 + 0.4 * 1.0 + 0.2 * 1.0)
+
+
+SENTENCE = "Les passages fournis ne permettent pas de répondre à cette question."
 
 
 def test_score_answer_refusals() -> None:
@@ -149,3 +156,51 @@ def test_prompts_ask_for_the_classification_line() -> None:
             "Classification :" in p["system"]
             and "pas un modèle d'IA à usage général" in p["system"]
         )
+
+
+def test_partial_refusal_is_judged_in_corpus_and_wrong_out_of_corpus() -> None:
+    from aiact.evaluation.phase3 import score_answer
+
+    sentence = "Les passages fournis ne permettent pas de répondre à cette question."
+    text = sentence + " Toutefois, l'article 5 interdit cela [1]. Et encore [1]."
+    w = {"coverage": 0.4, "faithfulness": 0.4, "citation_precision": 0.2}
+    m = score_answer(
+        text,
+        [{"units": ["AIA:art5(1)"]}],
+        units=["AIA:art5(1)"],
+        qtype="factual",
+        expected_risk=[],
+        judge={"faithfulness": 1.0, "coverage": 1.0},
+        refusal_sentence=sentence,
+        weights=w,
+    )
+    assert m["refusal"] == "partial" and m["partial_refusal"] is True
+    assert m["false_refusal"] is False and m["composite"] == pytest.approx(1.0)
+    oc = score_answer(
+        text,
+        [{"units": ["AIA:art5(1)"]}],
+        units=[],
+        qtype="out_of_corpus",
+        expected_risk=[],
+        judge=None,
+        refusal_sentence=sentence,
+        weights=w,
+    )
+    assert oc["correct_refusal"] is False and oc["partial_refusal"] is True
+
+
+def test_lock_refuses_a_changed_protocol(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(phase3, "LOCK_PATH", tmp_path / "p.lock.json")
+    proto = {"phase": "phase3_generation", "x": 1}
+    phase3.write_lock(proto, gold_hash="g", passages_sha256="p")
+    phase3.check_lock(proto)
+    with pytest.raises(RuntimeError):
+        phase3.check_lock({**proto, "x": 2})
+    with pytest.raises(RuntimeError):
+        phase3.write_lock({**proto, "x": 2}, gold_hash="g", passages_sha256="p")
+
+
+def test_run_requires_a_lock(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(phase3, "LOCK_PATH", tmp_path / "absent.lock.json")
+    with pytest.raises(RuntimeError):
+        phase3.check_lock({"phase": "phase3_generation"})

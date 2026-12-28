@@ -23,6 +23,7 @@ import hashlib
 import json
 import statistics
 import sys
+import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -31,12 +32,13 @@ import yaml
 
 from aiact.config import AI_SYSTEM_ROOT
 from aiact.domain.models import Chunk
-from aiact.evaluation.answers import citation_metrics, is_refusal, parse_classification
+from aiact.evaluation.answers import citation_metrics, parse_classification, refusal_kind
 from aiact.evaluation.phase2 import token_window
 
 PROTOCOL_PATH = AI_SYSTEM_ROOT / "config" / "phase3_generation.yaml"
 RUN_DIR = AI_SYSTEM_ROOT / "eval" / "runs" / "phase3"
 PASSAGES_FILE = RUN_DIR / "passages_dev.json"
+LOCK_PATH = PROTOCOL_PATH.with_suffix(".lock.json")
 
 
 def load_protocol() -> dict[str, Any]:
@@ -54,6 +56,37 @@ def format_passages(passages: Sequence[Chunk]) -> str:
 
 def build_user_prompt(template: str, question: str, passages: Sequence[Chunk]) -> str:
     return template.replace("{passages}", format_passages(passages)).replace("{question}", question)
+
+
+def protocol_hash(proto: Mapping[str, Any]) -> str:
+    return freeze_digest(proto)
+
+
+def write_lock(proto: Mapping[str, Any], *, gold_hash: str, passages_sha256: str) -> dict:
+    """Verrouille le protocole (avant tout appel de la campagne) ; refuse de réécrire un
+    verrou existant pour un protocole différent."""
+    current = {
+        "protocol_hash": protocol_hash(proto),
+        "gold_hash": gold_hash,
+        "passages_sha256": passages_sha256,
+    }
+    if LOCK_PATH.exists():
+        locked = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
+        if locked["protocol_hash"] != current["protocol_hash"]:
+            raise RuntimeError("protocole déjà verrouillé avec un contenu différent")
+        return locked
+    current["locked_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    LOCK_PATH.write_text(json.dumps(current, indent=2, ensure_ascii=False), encoding="utf-8")
+    return current
+
+
+def check_lock(proto: Mapping[str, Any]) -> dict:
+    if not LOCK_PATH.exists():
+        raise RuntimeError("protocole non verrouillé : lancer --lock et le commiter d'abord")
+    locked = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
+    if locked["protocol_hash"] != protocol_hash(proto):
+        raise RuntimeError("protocole modifié depuis le verrouillage : arrêt")
+    return locked
 
 
 def freeze_digest(questions: Mapping[str, Any]) -> str:
@@ -238,16 +271,19 @@ def score_answer(
     refusal_sentence: str,
     weights: Mapping[str, float],
 ) -> dict[str, Any]:
-    """Mesures d'une réponse. Composite (questions du corpus seulement) : refus à tort = 0 ;
+    """Mesures d'une réponse. Composite (questions du corpus seulement) : refus complet = 0 ;
     fidélité ou couverture absentes (None) comptées 0."""
-    refused = is_refusal(text, refusal_sentence)
+    kind = refusal_kind(text, refusal_sentence)
+    refused = kind == "full"
     in_corpus = bool(units)
     out: dict[str, Any] = {
+        "refusal": kind,
         "refused": refused,
-        "correct_refusal": None if in_corpus else refused,
+        "partial_refusal": kind == "partial",
+        "correct_refusal": None if in_corpus else refused,  # hors corpus : refus complet seul
         "false_refusal": refused if in_corpus else None,
     }
-    if in_corpus and not refused:
+    if in_corpus and not refused:  # refus partiel : noté normalement
         out.update(citation_metrics(text, passages, units))
     if qtype == "classification":
         pred = parse_classification(text)
@@ -297,7 +333,40 @@ def _cached(llm: Any, cache: Any, entry: Mapping[str, Any], settings: Mapping[st
 
 
 def _trial(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
-    from aiact.adapters.reranking.bedrock import CostLedger
+    data = load_frozen()
+    qids = trial_questions(data["questions"])
+    return _generate(config, proto, qids, float(proto["trial"]["budget_usd"]), "trial.jsonl")
+
+
+def _run(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
+    """Campagne complète (80 questions de dev) ; exige le protocole verrouillé. Ne renvoie
+    aucun score : coût, nombre de réponses et erreurs seulement."""
+    check_lock(proto)
+    data = load_frozen()
+    out = _generate(
+        config, proto, sorted(data["questions"]), float(proto["budget_usd"]), "results.jsonl"
+    )
+    rows = [
+        json.loads(line) for line in (RUN_DIR / "results.jsonl").read_text("utf-8").splitlines()
+    ]
+    errors = [
+        {k: r.get(k) for k in ("model", "prompt", "question_id", "error", "judge_error")}
+        for r in rows
+        if r.get("error") or r.get("judge_error")
+    ]
+    return {
+        "answers": len(rows),
+        "errors": errors,
+        "cost_usd": out["trial_usd"],
+        "ledger_total_usd": out["ledger_total_usd"],
+        "file": out["file"],
+    }
+
+
+def _generate(
+    config: dict[str, Any], proto: dict[str, Any], qids: Sequence[str], cap: float, name: str
+) -> dict[str, Any]:
+    from aiact.adapters.reranking.bedrock import BudgetExceededError, CostLedger
     from aiact.adapters.tokens.tiktoken_counter import create_token_counter
     from aiact.cache import JsonCache, resolve_cache_root
     from aiact.evaluation.gold import GOLD_V1_PATH, load_gold, select_split
@@ -309,7 +378,12 @@ def _trial(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
     catalog = {m["name"]: m for m in proto["catalog"]}
     path = RUN_DIR / "cost_ledger.jsonl"
     spent = CostLedger(path, limit_usd=0).total()
-    limit = min(float(proto["budget_usd"]), spent + float(proto["trial"]["budget_usd"]))
+    # plafond de la phase (registre cumulé) et, pour l'essai, plafond propre à l'essai
+    limit = (
+        float(proto["budget_usd"])
+        if cap >= float(proto["budget_usd"])
+        else min(float(proto["budget_usd"]), spent + cap)
+    )
     ledger = CostLedger(path, limit_usd=limit)
     cache = JsonCache(resolve_cache_root(config), "llm")
     gen = proto["generation"]
@@ -319,7 +393,6 @@ def _trial(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
     judge_llm = _cached(build_llm(jentry, ledger=ledger, count=count, **jset), cache, jentry, jset)
     judge = GroupedJudge(judge_llm)
     weights = {k: float(v) for k, v in proto["composite"].items()}
-    qids = trial_questions(data["questions"])
     rows = []
     for cand in proto["candidates"]:
         entry = catalog[cand["catalog"]]
@@ -339,16 +412,32 @@ def _trial(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
                     for x in q["passages"]
                 ]
                 user = build_user_prompt(proto["user_template"], q["question"], chunks)
-                answer = llm.generate(prompt["system"], user)
+                try:
+                    answer = llm.generate(prompt["system"], user)
+                except BudgetExceededError:
+                    raise
+                except Exception as e:  # erreur d'API : notée, la reprise relit le cache
+                    rows.append(
+                        {
+                            "model": cand["name"],
+                            "prompt": pname,
+                            "question_id": qid,
+                            "type": g.type,
+                            "error": f"{type(e).__name__}: {e}"[:500],
+                        }
+                    )
+                    continue
                 meta = dict(llm.last_meta)
                 verdict, jmeta, jerror = None, None, None
-                if not is_refusal(answer.text, proto["refusal_sentence"]):
+                if refusal_kind(answer.text, proto["refusal_sentence"]) != "full":
                     try:
                         verdict = judge.evaluate(
                             answer.text, [c.text for c in chunks], list(g.key_points)
                         )
-                    except JudgeParseError as e:
-                        jerror = str(e)
+                    except BudgetExceededError:
+                        raise
+                    except (JudgeParseError, Exception) as e:
+                        jerror = f"{type(e).__name__}: {e}"[:500]
                     jmeta = dict(judge_llm.last_meta)
                 metrics = score_answer(
                     answer.text,
@@ -376,7 +465,7 @@ def _trial(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
                         "judge_error": jerror,
                     }
                 )
-    out_path = RUN_DIR / "trial.jsonl"
+    out_path = RUN_DIR / name
     out_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     return {
         "rows": len(rows),
@@ -385,6 +474,21 @@ def _trial(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
         "trial_usd": round(ledger.total() - spent, 5),
         "file": str(out_path),
     }
+
+
+def _lock(proto: dict[str, Any]) -> dict[str, Any]:
+    from aiact.evaluation.gold import (
+        GOLD_V1_PATH,
+        gold_hash,
+        load_gold,
+        select_split,
+        verify_frozen,
+    )
+
+    verify_frozen(GOLD_V1_PATH)
+    data = load_frozen()
+    dev = select_split(load_gold(GOLD_V1_PATH), proto["split"])
+    return write_lock(proto, gold_hash=gold_hash(dev), passages_sha256=data["sha256"])
 
 
 def _annotate(proto: dict[str, Any], results: str) -> dict[str, Any]:
@@ -429,12 +533,18 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--freeze", action="store_true")
     group.add_argument("--estimate", action="store_true")
     group.add_argument("--trial", action="store_true")
+    group.add_argument("--lock", action="store_true")
+    group.add_argument("--run", action="store_true")
     group.add_argument("--annotate", metavar="RESULTATS_JSONL")
     group.add_argument("--kappa", metavar="ANNOTATIONS_JSON")
     args = parser.parse_args(argv)
     config, proto = load_config(), load_protocol()
     if args.freeze:
         result, name = _freeze(config, proto), "freeze.json"
+    elif args.lock:
+        result, name = _lock(proto), "lock.json"
+    elif args.run:
+        result, name = _run(config, proto), "run_summary.json"
     elif args.trial:
         result, name = _trial(config, proto), "trial_summary.json"
     elif args.annotate:

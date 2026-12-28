@@ -60,3 +60,51 @@ def test_macro_f1_over_gold_labels() -> None:
 def test_classification_line_in_markdown_bold() -> None:
     assert parse_classification("---\n**Classification : interdit**") == "prohibited"
     assert parse_classification("*Classification* : _haut risque_") == "high_risk"
+
+
+SENT = "Les passages fournis ne permettent pas de répondre à cette question."
+
+
+def test_refusal_kinds() -> None:
+    from aiact.evaluation.answers import refusal_kind
+
+    assert refusal_kind(SENT, SENT) == "full"
+    assert refusal_kind(SENT + "\nIl manque le régime applicable au télétravail.", SENT) == "full"
+    assert (
+        refusal_kind(
+            "Les passages fournis ne permettent pas de répondre directement à votre question.", SENT
+        )
+        == "full"
+    )
+    assert refusal_kind("Les extraits fournis ne permettent pas d'y répondre.", SENT) == "full"
+    partial = (
+        "Les passages fournis ne permettent pas de répondre directement à votre question. "
+        "Cependant, voici des éléments. L'article 88 encadre le travail [17]."
+    )
+    assert refusal_kind(partial, SENT) == "partial"
+    assert refusal_kind(SENT + " Toutefois, l'article 5 s'applique [2].", SENT) == "partial"
+    assert refusal_kind("Les passages fournis permettent de répondre. Oui [1].", SENT) == "answer"
+    assert refusal_kind("Oui, c'est interdit [1].", SENT) == "answer"
+
+
+def test_recitals_are_neutral_in_citation_precision() -> None:
+    passages = [{"units": ["AIA:art5(1)"]}, {"units": ["AIA:rec31"]}, {"units": ["AIA:art6(1)"]}]
+    m = citation_metrics("A [1]. B [2]. C [3].", passages, ["AIA:art5(1)"])
+    assert m["citation_precision"] == 0.5  # [1] juste, [3] faux, [2] considérant neutre
+    assert m["recital_share"] == pytest.approx(1 / 3)
+    only = citation_metrics("B [2].", passages, ["AIA:art5(1)"])
+    assert only["citation_precision"] == 0.0 and only["recital_share"] == 1.0
+
+
+def test_refusal_with_explanation_only_is_full() -> None:
+    from aiact.evaluation.answers import refusal_kind
+
+    explained = (
+        SENT + "\n\nEn effet, les extraits concernent les règles d'entreprise. Aucune "
+        "mention n'est faite du télétravail. La question n'est pas abordée."
+    )
+    assert refusal_kind(explained, SENT) == "full"
+    answered = SENT + " Il manque le texte. Néanmoins, l'employeur peut l'imposer par accord."
+    assert refusal_kind(answered, SENT) == "partial"
+    classified = SENT + "\nClassification : haut risque"
+    assert refusal_kind(classified, SENT) == "partial"

@@ -74,3 +74,44 @@ def test_kappa_report() -> None:
     assert rep["faithful"]["kappa"] == pytest.approx(1.0) and rep["faithful"]["n"] == 4
     assert rep["complete"]["n"] == 3  # r3 sans élément attendu
     assert rep["passed"] is True
+
+
+def test_half_good_half_bad_according_to_the_judge() -> None:
+    _, key = select_items(_answers(), per_model=10, seed=3)
+    good = sum(v["judge"]["faithful"] and v["judge"]["complete"] is not False for v in key.values())
+    assert good == 15
+
+
+def test_full_refusals_without_judge_are_not_sampled() -> None:
+    answers = _answers()
+    for a in answers[:2]:
+        a["judge"] = {}
+    _, key = select_items(answers, per_model=10, seed=3)
+    assert all(v["judge"] is not None for v in key.values())
+    assert not {(a["model"], a["prompt"], a["question_id"]) for a in answers[:2]} & {
+        (v["model"], v["prompt"], v["question_id"]) for v in key.values()
+    }
+
+
+def test_cited_extracts_first_then_the_rest_folded() -> None:
+    answers = _answers()
+    for a in answers:
+        a["answer"] = "Réponse [2]."
+        a["passages"] = [{"text": "premier"}, {"text": "deuxième"}]
+    items, _ = select_items(answers, per_model=10, seed=1)
+    html = render_html(items)
+    assert html.index("deuxième") < html.index("premier")
+    assert "Importer" in html  # reprise : import d'un export précédent
+
+
+def test_kappa_report_gives_raw_agreement_and_intervals() -> None:
+    key = {f"r{i}": {"judge": {"faithful": i % 2 == 0, "complete": i % 3 == 0}} for i in range(30)}
+    human = {
+        f"r{i}": {"faithful": i % 2 == 0 if i != 1 else True, "complete": i % 3 == 0}
+        for i in range(30)
+    }
+    rep = kappa_report(human, key, min_kappa=0.6)
+    f = rep["faithful"]
+    assert f["agreement"] == pytest.approx(29 / 30)
+    assert f["agreement_ci"][0] < 29 / 30 < f["agreement_ci"][1]
+    assert f["kappa_ci"][0] <= f["kappa"] <= f["kappa_ci"][1]
