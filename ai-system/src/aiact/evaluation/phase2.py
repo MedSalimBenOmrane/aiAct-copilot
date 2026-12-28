@@ -105,6 +105,8 @@ def make_rerank_evaluator(
                 start = time.perf_counter()
                 out = reranker.rerank(question.question, scored, len(scored))
                 latency = time.perf_counter() - start
+                # reranker cloud : durée des appels réussis (attentes de quota exclues)
+                latency = float(getattr(reranker, "last_latency", latency))
                 return {
                     "ids": [s.chunk.id for s in out],
                     "scores": [s.score for s in out],
@@ -144,7 +146,9 @@ def retrieve_key(trio: Candidate, question: str, k: int) -> dict[str, Any]:
 def rerank_key(params: Mapping[str, Any], question: str, ids: Sequence[str]) -> dict[str, Any]:
     """Clé du cache de reranking : modèle, révision, instruction, découpage, passages."""
     name = params["reranker"]
+    timing = {"timing": "successful_call_only"} if _model_key(name).startswith("bedrock:") else {}
     return {
+        **timing,
         "stage": "phase2_rerank",
         "reranker": name,
         "model": _model_key(name),

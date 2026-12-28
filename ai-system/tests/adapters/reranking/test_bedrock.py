@@ -124,3 +124,59 @@ def test_specs() -> None:
     assert BEDROCK_RERANKERS["amazon-rerank-1.0"].model_id == "amazon.rerank-v1:0"
     assert BEDROCK_RERANKERS["cohere-rerank-3.5"].price_per_1000 == 2.0
     assert BEDROCK_RERANKERS["amazon-rerank-1.0"].price_per_1000 == 1.0
+
+
+class ThrottledOnce(FakeClient):
+    def __init__(self) -> None:
+        super().__init__()
+        self.throttled = False
+
+    def rerank(self, **kwargs):
+        from botocore.exceptions import ClientError
+
+        if not self.throttled:
+            self.throttled = True
+            raise ClientError(
+                {"Error": {"Code": "ThrottlingException", "Message": "slow down"}}, "Rerank"
+            )
+        return super().rerank(**kwargs)
+
+
+def test_throttling_waits_retries_and_is_neither_billed_nor_timed(tmp_path: Path) -> None:
+    waits: list[float] = []
+    ledger = CostLedger(tmp_path / "l.jsonl", limit_usd=2.0)
+    rr = BedrockReranker(
+        BEDROCK_RERANKERS["cohere-rerank-3.5"],
+        ThrottledOnce(),
+        region="eu-central-1",
+        count=words,
+        ledger=ledger,
+        sleep=waits.append,
+    )
+    assert len(rr.scores("a", ["a", "b"])) == 2
+    assert waits == [2.0]
+    assert ledger.total() == pytest.approx(0.002)  # un seul appel facturé
+    assert 0.0 <= rr.last_latency < 1.0  # appel réussi seulement, attente exclue
+
+
+def test_other_errors_are_raised() -> None:
+    from botocore.exceptions import ClientError
+
+    class Denied(FakeClient):
+        def rerank(self, **kwargs):
+            raise ClientError(
+                {"Error": {"Code": "AccessDeniedException", "Message": "no"}}, "Rerank"
+            )
+
+    with pytest.raises(ClientError):
+        _reranker(Denied()).scores("a", ["a"])
+
+
+def test_cloud_cache_key_records_the_timing_method() -> None:
+    from aiact.evaluation.phase2 import rerank_key
+
+    base = {"chunking": "paragraph_header", "chunk_tokens": 384}
+    assert rerank_key({**base, "reranker": "cohere-rerank-3.5"}, "q", ["a"])["timing"] == (
+        "successful_call_only"
+    )
+    assert "timing" not in rerank_key({**base, "reranker": "qwen3-reranker-0.6b"}, "q", ["a"])

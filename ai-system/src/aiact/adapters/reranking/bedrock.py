@@ -23,6 +23,7 @@ from aiact.domain.models import ScoredChunk
 
 CHUNK_TOKENS = 500  # estimation prudente du découpage facturé
 CHUNKS_PER_QUERY = 100
+MAX_THROTTLE_RETRIES = 8
 
 
 @dataclass(frozen=True)
@@ -92,8 +93,15 @@ class RerankClient(Protocol):
 
 def make_client(region: str) -> RerankClient:
     import boto3
+    from botocore.config import Config
 
-    return boto3.client("bedrock-agent-runtime", region_name=region)
+    # Pas de nouvel essai caché dans botocore : l'adaptateur gère le quota lui-même, hors
+    # chronométrage (sinon les attentes gonfleraient la latence mesurée).
+    return boto3.client(
+        "bedrock-agent-runtime",
+        region_name=region,
+        config=Config(retries={"max_attempts": 1, "mode": "standard"}),
+    )
 
 
 class BedrockReranker:
@@ -107,14 +115,17 @@ class BedrockReranker:
         region: str,
         count: Callable[[str], int],
         ledger: CostLedger | None = None,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self.spec = spec
         self.client = client
         self.arn = f"arn:aws:bedrock:{region}::foundation-model/{spec.model_id}"
         self.count = count
         self.ledger = ledger
+        self.sleep = sleep
         self.last_cost = 0.0
         self.last_queries = 0
+        self.last_latency = 0.0  # durée des appels réussis seulement (attentes exclues)
 
     def scores(self, query: str, texts: list[str]) -> list[float]:
         self.last_cost, self.last_queries = 0.0, 0
@@ -143,23 +154,47 @@ class BedrockReranker:
         }
         values: dict[int, float] = {}
         token: str | None = None
-        try:
-            while True:
-                response = self.client.rerank(**request, **({"nextToken": token} if token else {}))
-                for r in response["results"]:
-                    values[int(r["index"])] = float(r["relevanceScore"])
-                token = response.get("nextToken")
-                if not token:
-                    break
-        finally:
-            if self.ledger is not None:  # appel facturé même en cas d'erreur partielle
-                self.ledger.record(self.spec.name, usd, queries)
+        self.last_latency = 0.0
+        while True:
+            response, seconds = self._call(request, token, usd, queries)
+            self.last_latency += seconds
+            for r in response["results"]:
+                values[int(r["index"])] = float(r["relevanceScore"])
+            token = response.get("nextToken")
+            if not token:
+                break
         self.last_cost, self.last_queries = usd, queries
         if len(values) != len(texts):
             raise RuntimeError(
                 f"{self.spec.name} : {len(values)} scores pour {len(texts)} passages"
             )
         return [values[i] for i in range(len(texts))]
+
+    def _call(
+        self, request: dict[str, Any], token: str | None, usd: float, queries: int
+    ) -> tuple[dict[str, Any], float]:
+        """Un appel ; quota dépassé (ThrottlingException) -> attente puis nouvel essai, ni
+        facturé ni chronométré. Toute autre erreur remonte (et compte au registre)."""
+        from botocore.exceptions import ClientError
+
+        extra = {"nextToken": token} if token else {}
+        for attempt in range(MAX_THROTTLE_RETRIES + 1):
+            start = time.perf_counter()
+            try:
+                response = self.client.rerank(**request, **extra)
+            except ClientError as e:
+                code = e.response.get("Error", {}).get("Code")
+                if code == "ThrottlingException" and attempt < MAX_THROTTLE_RETRIES:
+                    self.sleep(min(2.0 * 2**attempt, 60.0))
+                    continue
+                if self.ledger is not None and code != "ThrottlingException":
+                    self.ledger.record(self.spec.name, usd, queries)
+                raise
+            seconds = time.perf_counter() - start
+            if self.ledger is not None and token is None:
+                self.ledger.record(self.spec.name, usd, queries)
+            return response, seconds
+        raise AssertionError("inaccessible")
 
     def rerank(self, query: str, chunks: list[ScoredChunk], top_n: int) -> list[ScoredChunk]:
         values = self.scores(query, [s.chunk.text for s in chunks])
