@@ -65,18 +65,20 @@ exclues. Coût par 1000 questions : estimation du registre (voir le coût réel 
 - Amazon Rerank 1.0 est écarté : latence p95 3,15 s > 3 s.
 - **Retenu : Cohere Rerank 3.5** (seul éligible).
 - Écart avec Qwen3-Reranker (« prix payé en qualité ») : Cohere **+0,007 [−0,028 ; +0,042]** ;
-  Amazon −0,002 [−0,047 ; +0,042]. Aucune perte mesurable en passant au cloud.
+  Amazon −0,002 [−0,047 ; +0,042]. Les intervalles contiennent 0 : pas de différence
+  mesurable avec Qwen (ce qui ne permet pas de dire « meilleur que Qwen »).
 
 ## Coût
 
 - Coût réel, lu dans CloudWatch (métrique SearchUnits, eu-central-1, du 26 au 28/12) :
-  Cohere 325 unités = 0,650 $ ; Amazon 256 unités = 0,256 $ ; **total 0,906 $** (contrôles,
-  run interrompu et run complet compris), sous le plafond de 2 $.
-- Le registre estimait 0,658 $ : il sous-estime d'un facteur 1,41 (Cohere) et 1,29 (Amazon),
-  contrairement à l'intention « prudente ». À corriger avant tout usage du registre comme
-  garde-fou (marge ou étalonnage sur SearchUnits).
+  Cohere 325 unités = 0,650 $ ; Amazon 272 unités = 0,272 $ ; **total 0,922 $** (contrôles,
+  run interrompu et run complet compris ; relevé du 28/12, la métrique arrive avec du
+  retard), sous le plafond de 2 $.
+- Le registre estimait 0,658 $ : il sous-estimait d'un facteur 1,41 (Cohere) et 1,37
+  (Amazon). Corrigé depuis : étalonnage sur CloudWatch et marge de sécurité de 1,25
+  (`cloud:` dans `config/default.yaml`).
 - Coût réel par question avec Cohere : environ 1,9 unité, soit **~3,9 $ pour 1000
-  questions** (au lieu des 2,8 $ estimés) ; Amazon ~1,7 $ pour 1000 questions.
+  questions** (au lieu des 2,8 $ estimés) ; Amazon ~1,8 $ pour 1000 questions.
 
 ## Mesures faites sans AWS
 

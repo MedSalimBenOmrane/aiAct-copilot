@@ -1,8 +1,8 @@
 # ADR-002 : reranker (phases 2, 2b et 2c)
 
-- Statut : **brouillon**, à valider par l'utilisateur. Le trio est validé ; la phase 2c
-  désigne Cohere Rerank 3.5
-- Dates : 2026-12-24 (phase 2), 2026-12-25 (phase 2b), 2026-12-26 (phase 2c)
+- Statut : **acceptée** le 2026-12-28 par l'utilisateur
+- Ticket : T-15 (fermé)
+- Dates : 2026-12-24 (phase 2), 2026-12-25 (phase 2b), 2026-12-26 et 2026-12-28 (phase 2c)
 - Rapports :
   - `ai-system/eval/reports/phase2_report.md`
   - `ai-system/eval/reports/phase2b_report.md`
@@ -43,17 +43,36 @@ Qwen3-Reranker n'est donc plus un critère de production.
    Amazon Rerank 1.0 (composite 0,672, gain significatif lui aussi) est écarté : p95 de
    3,15 s, au-dessus de 3 s.
 3. **Référence locale** : Qwen3-Reranker-0.6B, avec la même fenêtre, pour l'ablation.
-   Écart Cohere − Qwen : **+0,007 [−0,028 ; +0,042]** : aucune perte de qualité mesurable
-   en passant au cloud.
+   Écart Cohere − Qwen : +0,007 [−0,028 ; +0,042]. L'intervalle contient 0 : **pas de
+   différence mesurable avec Qwen**. Cela ne permet pas de dire que Cohere est meilleur.
 4. **Option d'analyse approfondie** : la fenêtre de 19 000 tokens reste documentée comme option
    non interactive. Elle correspond au réglage de la phase 2.
+5. **Repli si Cohere est en panne ou limité par le quota** : le service garde l'ordre de la
+   recherche dense pour la fenêtre, c'est-à-dire la ligne « aucun » (composite 0,550 sur dev,
+   contre 0,681 avec Cohere). Le repli s'applique dans trois cas :
+   - une erreur ou un délai dépassé à l'appel de Cohere ;
+   - un refus pour quota (`ThrottlingException`) ;
+   - un service indisponible.
+
+   En interactif, le service n'attend pas la levée du quota. Chaque repli est écrit dans les
+   logs : un événement `rerank_fallback` avec le modèle, la cause et l'identifiant de requête
+   AWS, sans le texte de la question (aucune donnée personnelle dans les logs). Le taux de repli
+   est suivi comme indicateur de production.
 
 ## Coûts et latence
 
 **Coût réel** (CloudWatch, SearchUnits) : environ 1,9 unité par question avec Cohere, soit
-**~3,9 $ pour 1 000 questions** (Amazon : ~1,7 $). L'estimation faite avant le run (2,8 $)
-était trop basse d'un facteur 1,4. La phase 2c a coûté 0,91 $ en tout. Cohere est facturé
-via AWS Marketplace, couvert par les crédits AWS de l'utilisateur.
+**3,9 $ pour 1 000 questions** (Amazon : environ 1,8 $). La phase 2c a coûté 0,92 $ en tout.
+Cohere est facturé via AWS Marketplace et couvert par les crédits AWS de l'utilisateur.
+
+**Pourquoi 3,9 $ au lieu des 2,8 $ estimés.** Une unité facturée couvre 100 morceaux de
+passage. L'estimation supposait qu'un passage faisait un morceau par tranche de 500 tokens,
+requête comprise, avec des tokens comptés par o200k. Elle prévoyait donc environ 1,4 unité par
+question, pour 97 passages en médiane. Bedrock en a facturé environ 1,9, soit à peu près deux
+morceaux par passage. AWS ne publie pas sa règle exacte de découpage. Les causes probables sont
+le tokenizer propre au modèle, qui produit plus de tokens qu'o200k en français, et des morceaux
+plus courts que 500 tokens. Le registre de coûts est désormais étalonné sur CloudWatch, avec une
+marge de sécurité.
 
 **Latence de l'encodage de la requête sur CPU.** Qwen3-Embedding devra tourner sur Fargate,
 sans GPU. Sur le CPU de développement (fp32, 16 threads), il faut **0,34 s** en médiane et
@@ -93,15 +112,14 @@ personnelle.
 
 ## Points ouverts
 
-- **Valider l'ADR-002.**
 - **Mesurer sur Fargate** l'encodage de la requête (CPU) et la latence de bout en bout.
 - **Quota Bedrock** : la limite de requêtes par minute a été atteinte en évaluation ; à
   vérifier, voire à faire relever, avant la production.
-- **Registre de coûts** : il sous-estime le coût réel (facteur 1,4) ; à étalonner avant de
-  s'en servir comme garde-fou en phase 3.
 
 ## Conséquences
 
+- **Repli** : à implémenter dans le service, à partir de `BedrockReranker`. Il n'est pas encore
+  codé.
 - **Adaptateur** : `BedrockReranker` est branché derrière le port `Reranker`. Les réponses sont
   mises en cache, et le coût est enregistré par question et plafonné par un registre.
 - **Phase 3** : LLM et prompts sur les passages réordonnés par le reranker cloud retenu. Ils
