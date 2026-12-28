@@ -1,21 +1,30 @@
-# Phase 2c : rerankers cloud Bedrock (rapport intermédiaire, bloqué par AWS)
+# Phase 2c : rerankers cloud Bedrock (rapport, split dev)
 
 Date : 2026-12-26. Protocole : `config/phase2c_cloud.yaml` (commit 5f18ee9, écrit avant tout
 appel payant). Trio : paragraph_header · Qwen3-Embedding-0.6B · dense ; fenêtre de
 19 000 tokens ; split dev.
 
-## État : arrêt avant les contrôles
+## Déroulement
 
-Premier appel à l'API Rerank (eu-central-1, cohere.rerank-v3-5:0) refusé par AWS :
-`ValidationException` (HTTP 403), « Your account is currently being verified ». Aucun
-reranking cloud n'a été obtenu. Le registre de coûts compte au plus 0,004 $ (estimation
-prudente ; un appel refusé n'est en principe pas facturé). Conformément à la consigne,
-tout le reste est prêt et la phase s'arrête là.
+- 2026-12-26 : premier appel refusé par AWS (`ValidationException`, HTTP 403, « Your account
+  is currently being verified ») ; phase arrêtée.
+- 2026-12-28 : un appel à chaque modèle à Francfort, tous deux acceptés (15:19 UTC) ;
+  contrôles, run et décision lancés sans changer aucun réglage du protocole.
+- Le premier run s'est arrêté sur le quota de Bedrock (`ThrottlingException`). Correction de
+  la MESURE, sans toucher au protocole : l'adaptateur attend et réessaie hors chronométrage
+  (nouveaux essais de botocore désactivés), et seule la durée de l'appel réussi compte. Les
+  réponses du run interrompu, dont la latence pouvait inclure les attentes de botocore, sont
+  conservées dans le cache mais pas réutilisées (la clé de cache porte la méthode de mesure).
 
-Pour reprendre, une fois le compte vérifié :
-    uv run python -m aiact.evaluation.phase2c --controls
-    uv run python -m aiact.evaluation.phase2c --run
-    uv run python -m aiact.evaluation.phase2c --decide
+## Contrôles (5 paires évidentes en français)
+
+| modèle | réussies | scores (bon / sans rapport) |
+|---|---:|---|
+| Cohere Rerank 3.5 | 5/5 | 0,71/0,03 ; 0,92/0,03 ; 0,93/0,01 ; 0,71/0,06 ; 0,90/0,12 |
+| Amazon Rerank 1.0 | 5/5 | 0,25/0,00 ; 0,90/0,00 ; 0,99/0,00 ; 0,23/0,00 ; 0,94/0,00 |
+
+Amazon Rerank 1.0 réussit les contrôles en français ; la prise en charge du français reste
+sans garantie écrite d'AWS.
 
 ## Documentation AWS vérifiée
 
@@ -35,22 +44,44 @@ Sources : [modèles et régions de l'API Rerank](https://docs.aws.amazon.com/bed
 [annonce Cohere Rerank 3.5](https://cohere.com/blog/rerank-3pt5),
 [Amazon Bedrock pricing explained (Caylent)](https://caylent.com/blog/amazon-bedrock-pricing-explained).
 
-## Mesures faites sans AWS
-
-- Coût estimé (fenêtre de 19 000 tokens, 97 passages en médiane, 1,39 requête facturée par
-  question en moyenne) : Cohere ~2,8 $ / 1000 questions, Amazon ~1,4 $ ; run complet des
-  80 questions ~0,33 $ pour les deux.
-- Qwen3-Embedding sur CPU (fp32, 16 threads, machine de développement), une question à
-  chaud : médiane 0,34 s, p95 0,51 s, max 0,55 s (30 questions).
-
 ## Tableau des quatre lignes (dev, 67 questions du corpus)
+
+Latence par question = recherche (vecteur de requête en cache) + reranking ; pour le cloud,
+appel réseau depuis cette machine vers eu-central-1, mesuré sans cache, attentes de quota
+exclues. Coût par 1000 questions : estimation du registre (voir le coût réel plus bas).
 
 | ligne | composite [IC 95 %] | rappel article @4000 | latence médiane | latence p95 |
 |---|---|---:|---:|---:|
 | aucun | 0,550 [0,468 ; 0,630] | 0,654 | 3 ms | 5 ms |
-| Qwen3-Reranker (local, GPU) | 0,674 [0,605 ; 0,740] | 0,782 | 10,9 s | 11,8 s |
-| Cohere Rerank 3.5 | en attente (compte AWS) | — | — | — |
-| Amazon Rerank 1.0 | en attente (compte AWS) | — | — | — |
+| Qwen3-Reranker (local, GPU) | 0,674 [0,605 ; 0,740] | 0,782 | 10,94 s | 11,84 s |
+| **Cohere Rerank 3.5** | **0,681 [0,614 ; 0,745]** | 0,780 | 0,38 s | **2,48 s** |
+| Amazon Rerank 1.0 | 0,672 [0,598 ; 0,741] | 0,779 | 1,44 s | 3,15 s |
 
-Les deux premières lignes viennent de la phase 2 (mêmes trio, fenêtre et passages). Leur
-latence n'inclut pas l'encodage de la requête (vecteur en cache, GPU).
+## Décision (règle du protocole)
+
+- Gain face à « aucun » (Wilcoxon, Holm sur les 2 modèles cloud) : Cohere +0,131
+  [+0,072 ; +0,195], p Holm = 0,0002 ; Amazon +0,122 [+0,058 ; +0,191], p Holm = 0,006.
+  Tous deux significatifs.
+- Amazon Rerank 1.0 est écarté : latence p95 3,15 s > 3 s.
+- **Retenu : Cohere Rerank 3.5** (seul éligible).
+- Écart avec Qwen3-Reranker (« prix payé en qualité ») : Cohere **+0,007 [−0,028 ; +0,042]** ;
+  Amazon −0,002 [−0,047 ; +0,042]. Aucune perte mesurable en passant au cloud.
+
+## Coût
+
+- Coût réel, lu dans CloudWatch (métrique SearchUnits, eu-central-1, du 26 au 28/12) :
+  Cohere 325 unités = 0,650 $ ; Amazon 256 unités = 0,256 $ ; **total 0,906 $** (contrôles,
+  run interrompu et run complet compris), sous le plafond de 2 $.
+- Le registre estimait 0,658 $ : il sous-estime d'un facteur 1,41 (Cohere) et 1,29 (Amazon),
+  contrairement à l'intention « prudente ». À corriger avant tout usage du registre comme
+  garde-fou (marge ou étalonnage sur SearchUnits).
+- Coût réel par question avec Cohere : environ 1,9 unité, soit **~3,9 $ pour 1000
+  questions** (au lieu des 2,8 $ estimés) ; Amazon ~1,7 $ pour 1000 questions.
+
+## Mesures faites sans AWS
+
+- Coût estimé AVANT le run (fenêtre de 19 000 tokens, 97 passages en médiane, 1,39 requête facturée par
+  question en moyenne) : Cohere ~2,8 $ / 1000 questions, Amazon ~1,4 $ ; run complet des
+  80 questions ~0,33 $ pour les deux.
+- Qwen3-Embedding sur CPU (fp32, 16 threads, machine de développement), une question à
+  chaud : médiane 0,34 s, p95 0,51 s, max 0,55 s (30 questions).

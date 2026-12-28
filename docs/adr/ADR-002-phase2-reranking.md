@@ -1,7 +1,7 @@
 # ADR-002 : reranker (phases 2, 2b et 2c)
 
-- Statut : **brouillon**. Le trio est validé ; le choix du modèle cloud attend la phase 2c,
-  bloquée par AWS
+- Statut : **brouillon**, à valider par l'utilisateur. Le trio est validé ; la phase 2c
+  désigne Cohere Rerank 3.5
 - Dates : 2026-12-24 (phase 2), 2026-12-25 (phase 2b), 2026-12-26 (phase 2c)
 - Rapports :
   - `ai-system/eval/reports/phase2_report.md`
@@ -35,41 +35,35 @@ Qwen3-Reranker n'est donc plus un critère de production.
 
 1. **Trio de recherche validé** : paragraph_header (passages de 384 tokens) · Qwen3-Embedding-0.6B
    · recherche dense. Il est à indexer dans pgvector.
-2. **Reranker de production** : un service cloud Amazon Bedrock, dans la région **eu-central-1**
-   (Francfort), avec une fenêtre de 19 000 tokens et au plus 200 passages. Les candidats sont
-   cohere.rerank-v3-5:0 et amazon.rerank-v1:0. **Le choix entre les deux reste à faire** par la
-   règle de la phase 2c, écrite avant les scores :
-   - les 5 paires de contrôle en français doivent être réussies ;
-   - la latence p95 doit être d'au plus 3 s ;
-   - le gain face à « aucun » doit être significatif (Holm) ;
-   - parmi les modèles qui passent, le meilleur composite l'emporte ;
-   - si aucun ne passe, il n'y a pas de reranker cloud et la décision revient à l'utilisateur.
-3. **Référence locale** : Qwen3-Reranker-0.6B, avec la même fenêtre, sert de point de
-   comparaison pour l'ablation. L'écart cloud − Qwen, avec son IC 95 %, mesurera la qualité
-   perdue en passant au cloud.
+2. **Reranker de production : Cohere Rerank 3.5** (cohere.rerank-v3-5:0) sur Amazon Bedrock,
+   région **eu-central-1** (Francfort), fenêtre de 19 000 tokens, au plus 200 passages.
+   Désigné par la règle de la phase 2c, écrite avant les scores : contrôles en français
+   réussis (5/5), latence p95 de 2,48 s (≤ 3 s), gain face à « aucun » de +0,131
+   [+0,072 ; +0,195] (p Holm = 0,0002), composite 0,681 [0,614 ; 0,745].
+   Amazon Rerank 1.0 (composite 0,672, gain significatif lui aussi) est écarté : p95 de
+   3,15 s, au-dessus de 3 s.
+3. **Référence locale** : Qwen3-Reranker-0.6B, avec la même fenêtre, pour l'ablation.
+   Écart Cohere − Qwen : **+0,007 [−0,028 ; +0,042]** : aucune perte de qualité mesurable
+   en passant au cloud.
 4. **Option d'analyse approfondie** : la fenêtre de 19 000 tokens reste documentée comme option
    non interactive. Elle correspond au réglage de la phase 2.
 
 ## Coûts et latence
 
-**Coût cloud estimé pour 1 000 questions**, avec une fenêtre de 19 000 tokens et 97 passages en
-médiane :
-- Cohere Rerank 3.5 : environ **2,8 $** ;
-- Amazon Rerank 1.0 : environ **1,4 $**.
-
-Ce calcul suppose environ 1,4 requête facturée par question, en moyenne (une requête couvre
-jusqu'à 100 morceaux de passage). L'estimation est prudente ; le coût réel sera lu sur la
-facture AWS (métrique SearchUnits). Cohere est facturé via AWS Marketplace. Les tarifs ont été
-vérifiés le 2026-12-26.
+**Coût réel** (CloudWatch, SearchUnits) : environ 1,9 unité par question avec Cohere, soit
+**~3,9 $ pour 1 000 questions** (Amazon : ~1,7 $). L'estimation faite avant le run (2,8 $)
+était trop basse d'un facteur 1,4. La phase 2c a coûté 0,91 $ en tout. Cohere est facturé
+via AWS Marketplace, couvert par les crédits AWS de l'utilisateur.
 
 **Latence de l'encodage de la requête sur CPU.** Qwen3-Embedding devra tourner sur Fargate,
 sans GPU. Sur le CPU de développement (fp32, 16 threads), il faut **0,34 s** en médiane et
 0,51 s au p95 par question. Fargate dispose de moins de vCPU : la mesure est à refaire sur
 place.
 
-**Latence du reranker cloud.** Elle n'est pas encore mesurée, à cause du blocage AWS décrit
-plus bas. Latence de référence de Qwen3-Reranker sur le GPU local : 10,9 s en médiane, 11,8 s
-au p95. Avec la méthode accélérée de la phase 2b, elle tombe à 3,3 s en médiane.
+**Latence du reranker cloud** (depuis la machine de développement vers Francfort, sans cache,
+attentes de quota exclues) : Cohere 0,38 s en médiane, 2,48 s au p95. Le quota de requêtes
+de Bedrock a été atteint pendant le run : à dimensionner pour la production. Référence :
+Qwen3-Reranker sur GPU local, 10,9 s en médiane.
 
 ## Données envoyées hors de l'application
 
@@ -99,9 +93,12 @@ personnelle.
 
 ## Points ouverts
 
-- **Lancer la phase 2c** dès que le compte AWS est vérifié. Le run complet est estimé à
-  environ 0,33 $, sous le budget de 2 $.
-- **Mesurer sur la machine finale** l'encodage sur Fargate (CPU) et la latence de bout en bout.
+- **Valider l'ADR-002.**
+- **Mesurer sur Fargate** l'encodage de la requête (CPU) et la latence de bout en bout.
+- **Quota Bedrock** : la limite de requêtes par minute a été atteinte en évaluation ; à
+  vérifier, voire à faire relever, avant la production.
+- **Registre de coûts** : il sous-estime le coût réel (facteur 1,4) ; à étalonner avant de
+  s'en servir comme garde-fou en phase 3.
 
 ## Conséquences
 
