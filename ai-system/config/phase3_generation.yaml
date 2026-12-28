@@ -1,8 +1,6 @@
 # Phase 3 : LLM × prompts, sur des passages figés.
-# STATUT : NON VERROUILLÉ. Avant tout appel payant, l'utilisateur :
-#   1. choisit les candidats (liste `candidates`, vide pour l'instant) dans le catalogue ;
-#   2. choisit le juge (`judge.model`) ;
-#   3. valide (ou corrige) les poids du composite, les garde-fous et la règle de décision.
+# STATUT : NON VERROUILLÉ. Candidats et juge choisis le 2026-12-28. Avant tout appel payant,
+# l'utilisateur lève les blocages signalés (`status`) et valide (ou corrige) les poids du composite, les garde-fous et la règle de décision.
 # Ensuite seulement : verrouillage (fichier .lock.json), puis essais. Rien n'est modifié
 # après le verrouillage.
 
@@ -54,10 +52,30 @@ prompts:
       5. Pas d'introduction ni de conclusion sans citation.
       6. Ne cite jamais un numéro d'extrait qui n'existe pas.
 
-candidates: []                  # À CHOISIR par l'utilisateur dans `catalog`
+# Candidats donnés par l'utilisateur le 2026-12-28, vérifiés sans appel payant (accès au compte :
+# GetFoundationModelAvailability ou liste /v1/models de bedrock-mantle ; prix : API Price List).
+# Jamais de profil « global ». Raisonnement étendu désactivé partout où c'est possible.
+candidates:
+  - name: claude-haiku-5.5
+    catalog: claude-haiku-5.5
+    status: "BLOQUÉ : accord Anthropic non accepté sur le compte (agreementAvailability NOT_AVAILABLE)"
+    additional_fields: {thinking: {type: disabled}}   # réflexion adaptative active par défaut
+    temperature: null           # Claude 4.7+ : température 0 refusée (non vérifié par un appel)
+  - name: mistral-large-3
+    catalog: mistral-large-3
+    status: "à confirmer : servi par bedrock-mantle à Stockholm, mais la fiche AWS n'indique aucune région UE"
+    fallback: ministral-3-14b   # vérifié : Irlande, bedrock-runtime, accès autorisé
+  - name: nova-2-lite
+    catalog: nova-2-lite
+    status: vérifié
+    additional_fields: {}       # raisonnement désactivé par défaut : ne pas envoyer reasoningConfig
+  - name: gemma-4-31b
+    catalog: gemma-4-31b
+    status: "vérifié (bedrock-mantle, Francfort) ; paramètre pour couper le raisonnement non documenté"
 
 judge:
-  model: null                   # À CHOISIR ; proposition : gpt-oss-120b (autre famille)
+  model: deepseek-v3.2          # choix de l'utilisateur ; famille DeepSeek, distincte des candidats
+  temperature: 0.0
   calibration:
     answers: 30                 # annotées à la main
     min_kappa: 0.6
@@ -102,12 +120,17 @@ catalog:
   # Amazon Nova
   - {name: nova-micro, family: nova, model_id: eu.amazon.nova-micro-v1:0, region: eu-central-1, input_per_mtok: 0.046, output_per_mtok: 0.184}
   - {name: nova-lite, family: nova, model_id: eu.amazon.nova-lite-v1:0, region: eu-central-1, input_per_mtok: 0.078, output_per_mtok: 0.312}
-  - {name: nova-2-lite, family: nova, model_id: eu.amazon.nova-2-lite-v1:0, region: eu-central-1, input_per_mtok: 0.429, output_per_mtok: 3.597, note: "modèle à raisonnement"}
+  - {name: nova-2-lite, family: nova, model_id: eu.amazon.nova-2-lite-v1:0, region: eu-north-1, input_per_mtok: 0.363, output_per_mtok: 2.992, note: "profil UE appelé depuis Stockholm (prix de la région source) ; raisonnement désactivé par défaut"}
   - {name: nova-pro, family: nova, model_id: eu.amazon.nova-pro-v1:0, region: eu-central-1, input_per_mtok: 1.05, output_per_mtok: 4.20}
   # Claude économique (au plus un). BIAIS : le jeu de test a été écrit par Claude.
   # Prix Anthropic (global) 0,10 / 0,50 $ + 10 % pour un point d'accès régional (UE) ;
   # à confirmer sur la page de prix de Bedrock, absent de l'API Price List.
   - {name: claude-haiku-5.5, family: claude, model_id: eu.anthropic.claude-haiku-5-5, region: eu-central-1, input_per_mtok: 0.11, output_per_mtok: 0.55}
+  # Ajouts du 2026-12-28 (choix de l'utilisateur). endpoint mantle = API compatible OpenAI
+  # (https://bedrock-mantle.{region}.api.aws/openai/v1), adaptateur à écrire si retenu.
+  - {name: mistral-large-3, family: mistral, model_id: mistral.mistral-large-3-675b-instruct, region: eu-north-1, endpoint: mantle, input_per_mtok: 0.60, output_per_mtok: 1.80, context: "non vérifié"}
+  - {name: gemma-4-31b, family: gemma, model_id: google.gemma-4-31b, region: eu-central-1, endpoint: mantle, input_per_mtok: 0.168, output_per_mtok: 0.48, context: "non vérifié"}
+  - {name: deepseek-v3.2, family: deepseek, model_id: deepseek.v3.2, region: eu-north-1, input_per_mtok: 0.74, output_per_mtok: 2.22, judge_option: true, context: "non vérifié"}
   # Juge : famille différente de tous les candidats (Mistral, Nova, Claude) et de Qwen
   # (embeddings et reranker local).
   - {name: gpt-oss-120b, family: openai, model_id: openai.gpt-oss-120b-1:0, region: eu-central-1, input_per_mtok: 0.20, output_per_mtok: 0.79, judge_option: true, note: "proposé comme juge ; à raisonnement"}

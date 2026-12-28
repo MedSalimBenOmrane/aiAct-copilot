@@ -69,8 +69,12 @@ def test_protocol_is_unlocked_with_both_prompts_and_no_candidate_chosen() -> Non
     assert "{passages}" in proto["user_template"] and "{question}" in proto["user_template"]
     refusal = proto["refusal_sentence"]
     assert refusal in proto["prompts"]["B_strict"]["system"]
-    assert proto["candidates"] == []  # choisis par l'utilisateur avant tout appel payant
-    assert proto["judge"]["model"] is None
+    names = {m["name"] for m in proto["catalog"]}
+    assert {c["catalog"] for c in proto["candidates"]} <= names
+    assert proto["judge"]["model"] in names and proto["judge"]["temperature"] == 0.0
+    families = {m["name"]: m["family"] for m in proto["catalog"]}
+    judge_family = families[proto["judge"]["model"]]
+    assert all(families[c["catalog"]] != judge_family for c in proto["candidates"])
     assert not (phase3.PROTOCOL_PATH.with_suffix(".lock.json")).exists()
 
 

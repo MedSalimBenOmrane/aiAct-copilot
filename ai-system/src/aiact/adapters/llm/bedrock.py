@@ -57,8 +57,9 @@ class BedrockLLM:
         count: Callable[[str], int],
         ledger: CostLedger | None = None,
         max_tokens: int = 800,
-        temperature: float = 0.0,
+        temperature: float | None = 0.0,
         system_in_user: bool = False,
+        additional_fields: dict[str, Any] | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self.spec = spec
@@ -68,6 +69,8 @@ class BedrockLLM:
         self.max_tokens = max_tokens
         self.temperature = temperature
         self.system_in_user = system_in_user  # modèles sans prompt système dans Converse
+        # champs propres au modèle, ex. {"thinking": {"type": "disabled"}} (Claude)
+        self.additional_fields = additional_fields
         self.sleep = sleep
         self.last_cost = 0.0
         self.last_latency = 0.0
@@ -84,7 +87,11 @@ class BedrockLLM:
         else:
             request = {"system": [{"text": system}], "messages": [_user(prompt)]}
         request["modelId"] = self.spec.model_id
-        request["inferenceConfig"] = {"maxTokens": self.max_tokens, "temperature": self.temperature}
+        request["inferenceConfig"] = {"maxTokens": self.max_tokens}
+        if self.temperature is not None:  # None : modèle qui refuse le réglage
+            request["inferenceConfig"]["temperature"] = self.temperature
+        if self.additional_fields:
+            request["additionalModelRequestFields"] = self.additional_fields
         if self.ledger is not None:
             worst_in = int(self.count(system + "\n\n" + prompt) * INPUT_TOKEN_MARGIN) + 50
             self.ledger.check(self.cost(worst_in, self.max_tokens))

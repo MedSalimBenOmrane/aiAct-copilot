@@ -131,3 +131,15 @@ def test_other_errors_raise() -> None:
 
     with pytest.raises(ClientError):
         _llm(Denied()).generate("s", "p")
+
+
+def test_model_specific_fields_disable_reasoning() -> None:
+    client = FakeClient()
+    _llm(client, additional_fields={"thinking": {"type": "disabled"}}).generate("s", "p")
+    assert client.calls[0]["additionalModelRequestFields"] == {"thinking": {"type": "disabled"}}
+
+
+def test_temperature_can_be_omitted_for_models_that_reject_it() -> None:
+    client = FakeClient()
+    BedrockLLM(SPEC, client, count=words, max_tokens=800, temperature=None).generate("s", "p")
+    assert client.calls[0]["inferenceConfig"] == {"maxTokens": 800}
