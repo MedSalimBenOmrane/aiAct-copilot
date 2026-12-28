@@ -1,7 +1,6 @@
 # Phase 3 : LLM × prompts, sur des passages figés.
-# STATUT : NON VERROUILLÉ. Décisions de l'utilisateur du 2026-12-28 reportées ci-dessous.
-# Reste à valider : poids du composite, garde-fous et règle de décision (PROPOSITION).
-# Ensuite seulement : verrouillage (.lock.json), puis les 80 questions. Rien n'est modifié
+# STATUT : VERROUILLÉ le 2026-12-28 (empreinte dans phase3_generation.lock.json), avant tout
+# appel de la campagne. Décisions de l'utilisateur reportées ci-dessous ; rien n'est modifié
 # après le verrouillage.
 #
 # Limites décidées :
@@ -47,7 +46,7 @@ prompts:
       - Rédige une réponse claire et structurée ; tu peux reformuler et synthétiser.
       - Cite tes sources avec le numéro de l'extrait entre crochets, par exemple [2] ou [1][3].
       - N'invente aucun article, aucun numéro de paragraphe ni aucune citation.
-      - Si les extraits ne contiennent pas la réponse, commence ta réponse par la phrase : « Les passages fournis ne permettent pas de répondre à cette question. »
+      - Si les extraits ne contiennent pas la réponse, écris uniquement : « Les passages fournis ne permettent pas de répondre à cette question. » Tu peux ajouter une seule phrase qui précise l'information manquante.
       - Si la question demande de qualifier un système d'IA au regard de l'AI Act, termine par une dernière ligne de la forme « Classification : X », où X est exactement l'une de ces valeurs : interdit, haut risque, transparence, risque minimal, pas un système d'IA, pas un modèle d'IA à usage général.
   B_strict:
     description: une citation par affirmation, refus si les passages ne suffisent pas
@@ -90,42 +89,52 @@ trial:
   budget_usd: 0.50
 budget_usd: 10.0                # plafond de toute la phase 3 (registre de coûts)
 
-# PROPOSITION, à valider avant le verrouillage.
+# Mesures, poids, garde-fous et règle validés par l'utilisateur le 2026-12-28.
 metrics:
   without_judge:
     citation_precision: >-
-      part des extraits cités [n] dont l'article ([n] converti en article et paragraphe)
-      est un article attendu ; 0 si aucune citation valide
+      part des extraits cités [n] dont l'article ([n] converti en article et paragraphe) est
+      un article attendu ; les considérants sont neutres (hors du calcul) ; 0 si aucune
+      citation valide ou si la réponse ne cite que des considérants
+    recital_share: part des citations valides qui renvoient à un considérant (rapportée)
     citations_valid: au moins une citation et aucun numéro inexistant
     classification_macro_f1: >-
       macro-F1 sur les questions de classification (ligne « Classification : »), classes du
-      jeu de test ; réponse sans ligne valide = erreur
-    correct_refusal: questions hors corpus refusées (phrase fixe)
-    false_refusal: questions du corpus refusées à tort
+      jeu de test ; réponse sans ligne valide = erreur ; IC 95 % par bootstrap
+    refusal: >-
+      trois cas : refus complet (phrase de refus ou variante, au plus une phrase ensuite,
+      sans citation), refus partiel (refus annoncé puis réponse quand même), réponse
+    correct_refusal: questions hors corpus avec un refus complet (seul cas correct)
+    false_refusal: questions du corpus avec un refus complet
+    partial_refusal: taux de refus partiels (rapporté)
     truncated: réponses coupées (max_tokens atteint)
     latency: médiane et p95 par réponse (appel réussi seulement)
     cost_per_1000_questions: coût réel (usage renvoyé par Bedrock)
   with_judge:
     faithfulness: affirmations soutenues par les extraits / affirmations
     coverage: éléments attendus (key_points) couverts / éléments attendus
-composite:                      # PROPOSITION ; par question du corpus ; refus à tort = 0
-  coverage: 0.40
+composite:                      # par question du corpus ; refus complet = 0 ; un refus
+  coverage: 0.40                # partiel est noté normalement par le juge
   faithfulness: 0.40
   citation_precision: 0.20
-guardrails:                     # PROPOSITION ; un candidat qui en manque un est écarté
+guardrails:                     # un couple (LLM, prompt) qui en manque un est écarté
   - {metric: correct_refusal, min: 0.80}
   - {metric: false_refusal, max: 0.15}
-  - {metric: classification_macro_f1, min: 0.50}
   - {metric: citations_valid, min: 0.90}
   - {metric: truncated, max: 0.05}
-rule:                           # comme en phase 2
+  # peu de classifications dans dev : écarté seulement si la borne HAUTE de l'IC 95 % du
+  # macro-F1 est sous 0,50 ; si seule l'estimation est sous 0,50, signalé sans écarter
+  - {metric: classification_macro_f1, exclude_if_ci_high_below: 0.50, flag_if_below: 0.50}
+rule:
   alpha: 0.05
   correction: holm
   n_resamples: 10000
   seed: 2026
-  # bootstrap apparié (IC 95 %) et Wilcoxon par question sur le composite, Holm ; chaque
-  # couple (LLM, prompt) comparé au meilleur ; si l'écart avec un couple moins cher n'est
-  # pas significatif, garder le moins cher (coût pour 1 000 questions).
+  # Le meilleur composite gagne. Égalité avec un autre couple seulement si l'écart n'est
+  # pas significatif (Wilcoxon par question, Holm) ET reste inférieur à 0,03 ; IC 95 % par
+  # bootstrap apparié rapporté. Départage des ex aequo : fidélité, puis coût.
+  tie_max_diff: 0.03
+  tiebreak: [faithfulness, cost]
 
 # Catalogue : LLM de Bedrock utilisables avec un traitement dans l'UE (API Converse de
 # bedrock-runtime), relevé le 2026-12-28 avec ListFoundationModels / ListInferenceProfiles
