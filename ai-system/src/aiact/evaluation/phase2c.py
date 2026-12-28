@@ -115,6 +115,7 @@ class _Factory:
         self.local = RealFactory(config)
         self.proto = proto
         self.count = create_token_counter(config["token_counter"])
+        self.cloud = config.get("cloud", {})
         self.ledger = CostLedger(
             AI_SYSTEM_ROOT.joinpath(*RUN_DIR, "cost_ledger.jsonl"),
             limit_usd=float(proto["budget_usd"]),
@@ -140,6 +141,8 @@ class _Factory:
                 region=region,
                 count=self.count,
                 ledger=self.ledger,
+                calibration=float(self.cloud.get("cost_calibration", {}).get(name, 1.0)),
+                margin=float(self.cloud.get("cost_safety_margin", 1.0)),
             )
         return self._cloud[name]
 

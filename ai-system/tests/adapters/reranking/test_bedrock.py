@@ -180,3 +180,53 @@ def test_cloud_cache_key_records_the_timing_method() -> None:
         "successful_call_only"
     )
     assert "timing" not in rerank_key({**base, "reranker": "qwen3-reranker-0.6b"}, "q", ["a"])
+
+
+def test_calibrated_cost_with_margin_is_recorded_and_checked(tmp_path: Path) -> None:
+    ledger = CostLedger(tmp_path / "l.jsonl", limit_usd=2.0)
+    rr = BedrockReranker(
+        BEDROCK_RERANKERS["cohere-rerank-3.5"],
+        FakeClient(),
+        region="eu-central-1",
+        count=words,
+        ledger=ledger,
+        calibration=1.41,
+        margin=1.25,
+    )
+    rr.scores("q", ["a"])  # 1 requête estimée = 0,002 $ brut
+    assert rr.last_cost == pytest.approx(0.002 * 1.41)  # coût attendu, étalonné
+    assert ledger.total() == pytest.approx(0.002 * 1.41 * 1.25)  # provision, marge comprise
+
+
+def test_calibrated_ledger_blocks_before_the_real_cap(tmp_path: Path) -> None:
+    """Le coût réel (facteur 1,41) ne doit jamais atteindre le plafond avant le blocage."""
+    client = FakeClient()
+    ledger = CostLedger(tmp_path / "l.jsonl", limit_usd=0.05)
+    rr = BedrockReranker(
+        BEDROCK_RERANKERS["cohere-rerank-3.5"],
+        client,
+        region="eu-central-1",
+        count=words,
+        ledger=ledger,
+        calibration=1.41,
+        margin=1.25,
+    )
+    with pytest.raises(BudgetExceededError):
+        for _ in range(100):
+            rr.scores("q", ["a"])
+    real = len(client.calls) * 0.002 * 1.41
+    assert real <= 0.05 / 1.25 + 1e-9
+
+
+def test_calibration_from_billed_units() -> None:
+    from aiact.adapters.reranking.bedrock import calibration_factors
+
+    ledger = [
+        {"model": "cohere-rerank-3.5", "queries": 230},
+        {"model": "amazon-rerank-1.0", "queries": 198},
+    ]
+    factors = calibration_factors(ledger, {"cohere-rerank-3.5": 325, "amazon-rerank-1.0": 256})
+    assert factors == {
+        "cohere-rerank-3.5": pytest.approx(1.413, abs=1e-3),
+        "amazon-rerank-1.0": pytest.approx(1.293, abs=1e-3),
+    }

@@ -65,3 +65,17 @@ tracking:
   db: mlflow.db
   artifacts: mlruns
   runs_dir: eval/runs
+
+# Services cloud (Amazon Bedrock). Les identifiants viennent de la configuration AWS locale
+# (ou du rôle IAM en production), jamais de ce fichier.
+cloud:
+  region: eu-central-1
+  # Coût réel / coût estimé par le registre, mesuré sur CloudWatch (AWS/Bedrock SearchUnits)
+  # du 26 au 28/12/2026 (lu le 28/12) : Cohere 325 unités facturées pour 230 estimées,
+  # Amazon 272 pour 198 (la métrique arrive avec du retard : relire avant de réétalonner).
+  cost_calibration:
+    cohere-rerank-3.5: 1.41
+    amazon-rerank-1.0: 1.37
+  # Marge appliquée à la provision du registre : il bloque avant que le coût réel atteigne
+  # le plafond, même si l'étalonnage est encore un peu optimiste.
+  cost_safety_margin: 1.25
