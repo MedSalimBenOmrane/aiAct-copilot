@@ -143,3 +143,10 @@ def test_temperature_can_be_omitted_for_models_that_reject_it() -> None:
     client = FakeClient()
     BedrockLLM(SPEC, client, count=words, max_tokens=800, temperature=None).generate("s", "p")
     assert client.calls[0]["inferenceConfig"] == {"maxTokens": 800}
+
+
+def test_reasoning_tokens_are_counted() -> None:
+    content = [{"reasoningContent": {"reasoningText": {"text": "un deux trois"}}}, {"text": "ok"}]
+    llm = _llm(FakeClient(content=content))
+    llm.generate("s", "p")
+    assert llm.last_reasoning_tokens == 3

@@ -5,33 +5,38 @@
   cache arrête la commande), puis garde les premiers passages entiers dans le budget de
   4 000 tokens (le même que la métrique de la phase 2). Tous les LLM liront exactement ces
   passages ; l'empreinte SHA-256 est vérifiée avant chaque essai.
+- `--trial` : essai payant de contrôle, plafonné (`trial.budget_usd`) : 3 LLM × 2 prompts ×
+  3 questions de dev (factuelle, classification, hors corpus), juge groupé compris.
+- `--annotate RESULTATS.jsonl` : page HTML de notation à l'aveugle (30 réponses) + fichier clé.
+- `--kappa ANNOTATIONS.json` : kappa de Cohen humain / juge.
 - `--estimate` : estime le coût de la phase (génération et juge) pour chaque modèle du
   catalogue, à partir des passages figés et des hypothèses du YAML. Aucun appel.
 
 Usage (depuis ai-system/) :
     uv run python -m aiact.evaluation.phase3 --freeze
     uv run python -m aiact.evaluation.phase3 --estimate
+    uv run python -m aiact.evaluation.phase3 --trial
 """
 
 import argparse
 import hashlib
 import json
-import re
 import statistics
 import sys
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 import yaml
 
 from aiact.config import AI_SYSTEM_ROOT
 from aiact.domain.models import Chunk
+from aiact.evaluation.answers import citation_metrics, is_refusal, parse_classification
 from aiact.evaluation.phase2 import token_window
 
 PROTOCOL_PATH = AI_SYSTEM_ROOT / "config" / "phase3_generation.yaml"
 RUN_DIR = AI_SYSTEM_ROOT / "eval" / "runs" / "phase3"
 PASSAGES_FILE = RUN_DIR / "passages_dev.json"
-_CITATION = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
 
 
 def load_protocol() -> dict[str, Any]:
@@ -49,15 +54,6 @@ def format_passages(passages: Sequence[Chunk]) -> str:
 
 def build_user_prompt(template: str, question: str, passages: Sequence[Chunk]) -> str:
     return template.replace("{passages}", format_passages(passages)).replace("{question}", question)
-
-
-def parse_citations(text: str) -> list[int]:
-    """Numéros d'extraits cités ([2], [1][3], [2, 4]), dans l'ordre d'apparition."""
-    return [int(n) for g in _CITATION.findall(text) for n in re.split(r"\s*[,;]\s*", g)]
-
-
-def is_refusal(text: str, sentence: str) -> bool:
-    return text.strip().lower().startswith(sentence.strip().lower())
 
 
 def freeze_digest(questions: Mapping[str, Any]) -> str:
@@ -223,6 +219,208 @@ def _estimate(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+TRIAL_TYPES = ("factual", "classification", "out_of_corpus")
+
+
+def trial_questions(questions: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    """Première question (ordre des identifiants) de chaque type de l'essai."""
+    return [min(i for i, q in questions.items() if q["type"] == t) for t in TRIAL_TYPES]
+
+
+def score_answer(
+    text: str,
+    passages: Sequence[Mapping[str, Any]],
+    *,
+    units: Sequence[str],
+    qtype: str,
+    expected_risk: Sequence[str],
+    judge: Mapping[str, Any] | None,
+    refusal_sentence: str,
+    weights: Mapping[str, float],
+) -> dict[str, Any]:
+    """Mesures d'une réponse. Composite (questions du corpus seulement) : refus à tort = 0 ;
+    fidélité ou couverture absentes (None) comptées 0."""
+    refused = is_refusal(text, refusal_sentence)
+    in_corpus = bool(units)
+    out: dict[str, Any] = {
+        "refused": refused,
+        "correct_refusal": None if in_corpus else refused,
+        "false_refusal": refused if in_corpus else None,
+    }
+    if in_corpus and not refused:
+        out.update(citation_metrics(text, passages, units))
+    if qtype == "classification":
+        pred = parse_classification(text)
+        out["classification"] = pred
+        out["classification_correct"] = bool(expected_risk) and pred == expected_risk[0]
+    if judge is not None:
+        out["faithfulness"], out["coverage"] = judge.get("faithfulness"), judge.get("coverage")
+    if not in_corpus:
+        out["composite"] = None
+    elif refused:
+        out["composite"] = 0.0
+    elif judge is None:
+        out["composite"] = None
+    else:
+        out["composite"] = sum(w * float(out.get(k) or 0.0) for k, w in weights.items())
+    return out
+
+
+def build_llm(entry: Mapping[str, Any], *, ledger: Any, count: Any, **settings: Any) -> Any:
+    """LLM Bedrock d'une entrée du catalogue : bedrock-runtime (Converse) ou bedrock-mantle."""
+    from aiact.adapters.llm.bedrock import BedrockLLM, LLMSpec, make_client
+    from aiact.adapters.llm.mantle import MantleLLM, make_transport
+
+    spec = LLMSpec(
+        entry["name"],
+        entry["model_id"],
+        entry["region"],
+        float(entry["input_per_mtok"]),
+        float(entry["output_per_mtok"]),
+    )
+    if entry.get("endpoint") == "mantle":
+        return MantleLLM(
+            spec, make_transport(entry["region"]), count=count, ledger=ledger, **settings
+        )
+    return BedrockLLM(spec, make_client(entry["region"]), count=count, ledger=ledger, **settings)
+
+
+def _cached(llm: Any, cache: Any, entry: Mapping[str, Any], settings: Mapping[str, Any]) -> Any:
+    from aiact.adapters.llm.cached import CachedLLM
+
+    params = {
+        "region": entry["region"],
+        "endpoint": entry.get("endpoint", "runtime"),
+        **{k: v for k, v in settings.items()},
+    }
+    return CachedLLM(llm, cache, model_id=entry["model_id"], params=params)
+
+
+def _trial(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
+    from aiact.adapters.reranking.bedrock import CostLedger
+    from aiact.adapters.tokens.tiktoken_counter import create_token_counter
+    from aiact.cache import JsonCache, resolve_cache_root
+    from aiact.evaluation.gold import GOLD_V1_PATH, load_gold, select_split
+    from aiact.evaluation.judge import GroupedJudge, JudgeParseError
+
+    count = create_token_counter(config["token_counter"])
+    data = load_frozen()
+    gold = {q.id: q for q in select_split(load_gold(GOLD_V1_PATH), proto["split"])}
+    catalog = {m["name"]: m for m in proto["catalog"]}
+    path = RUN_DIR / "cost_ledger.jsonl"
+    spent = CostLedger(path, limit_usd=0).total()
+    limit = min(float(proto["budget_usd"]), spent + float(proto["trial"]["budget_usd"]))
+    ledger = CostLedger(path, limit_usd=limit)
+    cache = JsonCache(resolve_cache_root(config), "llm")
+    gen = proto["generation"]
+    jcfg = proto["judge"]
+    jentry = catalog[jcfg["model"]]
+    jset = {"temperature": jcfg["temperature"], "max_tokens": int(jcfg["max_tokens"])}
+    judge_llm = _cached(build_llm(jentry, ledger=ledger, count=count, **jset), cache, jentry, jset)
+    judge = GroupedJudge(judge_llm)
+    weights = {k: float(v) for k, v in proto["composite"].items()}
+    qids = trial_questions(data["questions"])
+    rows = []
+    for cand in proto["candidates"]:
+        entry = catalog[cand["catalog"]]
+        settings = {
+            "temperature": gen["temperature"],
+            "max_tokens": int(gen["max_tokens"]),
+            "additional_fields": cand.get("additional_fields") or None,
+        }
+        llm = _cached(
+            build_llm(entry, ledger=ledger, count=count, **settings), cache, entry, settings
+        )
+        for pname, prompt in proto["prompts"].items():
+            for qid in qids:
+                q, g = data["questions"][qid], gold[qid]
+                chunks = [
+                    Chunk(x["id"], x["text"], x["source"], x["n_tokens"], tuple(x["units"]))
+                    for x in q["passages"]
+                ]
+                user = build_user_prompt(proto["user_template"], q["question"], chunks)
+                answer = llm.generate(prompt["system"], user)
+                meta = dict(llm.last_meta)
+                verdict, jmeta, jerror = None, None, None
+                if not is_refusal(answer.text, proto["refusal_sentence"]):
+                    try:
+                        verdict = judge.evaluate(
+                            answer.text, [c.text for c in chunks], list(g.key_points)
+                        )
+                    except JudgeParseError as e:
+                        jerror = str(e)
+                    jmeta = dict(judge_llm.last_meta)
+                metrics = score_answer(
+                    answer.text,
+                    q["passages"],
+                    units=g.units,
+                    qtype=g.type,
+                    expected_risk=g.expected_risk,
+                    judge=verdict,
+                    refusal_sentence=proto["refusal_sentence"],
+                    weights=weights,
+                )
+                rows.append(
+                    {
+                        "model": cand["name"],
+                        "prompt": pname,
+                        "question_id": qid,
+                        "type": g.type,
+                        "answer": answer.text,
+                        "input_tokens": answer.input_tokens,
+                        "output_tokens": answer.output_tokens,
+                        **meta,
+                        "metrics": metrics,
+                        "judge": verdict,
+                        "judge_meta": jmeta,
+                        "judge_error": jerror,
+                    }
+                )
+    out_path = RUN_DIR / "trial.jsonl"
+    out_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
+    return {
+        "rows": len(rows),
+        "questions": qids,
+        "ledger_total_usd": round(ledger.total(), 5),
+        "trial_usd": round(ledger.total() - spent, 5),
+        "file": str(out_path),
+    }
+
+
+def _annotate(proto: dict[str, Any], results: str) -> dict[str, Any]:
+    from aiact.evaluation.annotation import dumps, render_html, select_items
+    from aiact.evaluation.gold import GOLD_V1_PATH, load_gold, select_split
+
+    data = load_frozen()
+    gold = {q.id: q for q in select_split(load_gold(GOLD_V1_PATH), proto["split"])}
+    lines = Path(results).read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(line) for line in lines if line.strip()]
+    answers = [
+        {
+            **r,
+            "question": data["questions"][r["question_id"]]["question"],
+            "passages": data["questions"][r["question_id"]]["passages"],
+            "key_points": list(gold[r["question_id"]].key_points),
+            "judge": r.get("judge") or {},
+        }
+        for r in rows
+    ]
+    items, key = select_items(answers, per_model=10, seed=int(proto["rule"]["seed"]))
+    folder = RUN_DIR / "annotation"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "annoter.html").write_text(render_html(items), "utf-8")
+    (folder / "cle_ne_pas_ouvrir.json").write_text(dumps(key), "utf-8")
+    return {"items": len(items), "page": str(folder / "annoter.html")}
+
+
+def _kappa(proto: dict[str, Any], annotations: str) -> dict[str, Any]:
+    from aiact.evaluation.annotation import kappa_report
+
+    key = json.loads((RUN_DIR / "annotation" / "cle_ne_pas_ouvrir.json").read_text("utf-8"))
+    human = json.loads(Path(annotations).read_text(encoding="utf-8"))
+    return kappa_report(human, key, min_kappa=float(proto["judge"]["calibration"]["min_kappa"]))
+
+
 def main(argv: list[str] | None = None) -> int:
     from aiact.config import load_config
 
@@ -230,10 +428,21 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--freeze", action="store_true")
     group.add_argument("--estimate", action="store_true")
+    group.add_argument("--trial", action="store_true")
+    group.add_argument("--annotate", metavar="RESULTATS_JSONL")
+    group.add_argument("--kappa", metavar="ANNOTATIONS_JSON")
     args = parser.parse_args(argv)
     config, proto = load_config(), load_protocol()
-    result = _freeze(config, proto) if args.freeze else _estimate(config, proto)
-    name = "freeze.json" if args.freeze else "estimate.json"
+    if args.freeze:
+        result, name = _freeze(config, proto), "freeze.json"
+    elif args.trial:
+        result, name = _trial(config, proto), "trial_summary.json"
+    elif args.annotate:
+        result, name = _annotate(proto, args.annotate), "annotate.json"
+    elif args.kappa:
+        result, name = _kappa(proto, args.kappa), "kappa.json"
+    else:
+        result, name = _estimate(config, proto), "estimate.json"
     RUN_DIR.mkdir(parents=True, exist_ok=True)
     (RUN_DIR / name).write_text(json.dumps(result, ensure_ascii=False, indent=1), "utf-8")
     sys.stdout.write(json.dumps(result, ensure_ascii=False, indent=1) + "\n")

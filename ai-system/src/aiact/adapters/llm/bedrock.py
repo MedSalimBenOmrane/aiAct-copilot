@@ -75,6 +75,7 @@ class BedrockLLM:
         self.last_cost = 0.0
         self.last_latency = 0.0
         self.last_stop_reason: str | None = None
+        self.last_reasoning_tokens = 0  # Converse : estimé sur le texte de raisonnement
 
     def cost(self, input_tokens: int, output_tokens: int) -> float:
         return (
@@ -103,6 +104,12 @@ class BedrockLLM:
             self.ledger.record(self.spec.name, self.last_cost, 0)
         self.last_stop_reason = response.get("stopReason")
         blocks = response["output"]["message"]["content"]
+        reasoning = "".join(
+            b["reasoningContent"].get("reasoningText", {}).get("text", "")
+            for b in blocks
+            if "reasoningContent" in b
+        )
+        self.last_reasoning_tokens = self.count(reasoning) if reasoning else 0
         text = "".join(b["text"] for b in blocks if "text" in b).strip()
         return Generation(
             text=text, model=self.spec.model_id, input_tokens=n_in, output_tokens=n_out

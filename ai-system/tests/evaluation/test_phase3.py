@@ -2,15 +2,14 @@ import pytest
 
 from aiact.domain.models import Chunk
 from aiact.evaluation import phase3
+from aiact.evaluation.answers import is_refusal, parse_citations
 from aiact.evaluation.phase3 import (
     build_user_prompt,
     context_passages,
     estimate_answer_cost,
     format_passages,
     freeze_digest,
-    is_refusal,
     load_protocol,
-    parse_citations,
 )
 
 
@@ -82,3 +81,71 @@ def test_catalog_is_eu_only() -> None:
     for m in load_protocol()["catalog"]:
         assert m["region"] in {"eu-central-1", "eu-west-1", "eu-west-3", "eu-north-1"}
         assert m["input_per_mtok"] > 0 and m["output_per_mtok"] > 0
+
+
+def test_score_answer_in_corpus_classification() -> None:
+    from aiact.evaluation.phase3 import score_answer
+
+    passages = [{"units": ["AIA:art6(3)"]}, {"units": ["RGPD:art4(1)"]}]
+    judge = {"faithfulness": 1.0, "coverage": 0.5}
+    m = score_answer(
+        "Oui [1].\nClassification : haut risque",
+        passages,
+        units=["AIA:art6(2)"],
+        qtype="classification",
+        expected_risk=["high_risk"],
+        judge=judge,
+        refusal_sentence="Les passages fournis ne permettent pas.",
+        weights={"coverage": 0.4, "faithfulness": 0.4, "citation_precision": 0.2},
+    )
+    assert m["refused"] is False and m["classification"] == "high_risk"
+    assert m["classification_correct"] is True
+    assert m["composite"] == pytest.approx(0.4 * 0.5 + 0.4 * 1.0 + 0.2 * 1.0)
+
+
+def test_score_answer_refusals() -> None:
+    from aiact.evaluation.phase3 import score_answer
+
+    kw = {
+        "refusal_sentence": "Les passages fournis ne permettent pas.",
+        "judge": None,
+        "weights": {"coverage": 0.4, "faithfulness": 0.4, "citation_precision": 0.2},
+    }
+    out = score_answer(
+        "Les passages fournis ne permettent pas.",
+        [],
+        units=[],
+        qtype="out_of_corpus",
+        expected_risk=[],
+        **kw,
+    )
+    assert out["refused"] is True and out["correct_refusal"] is True and out["composite"] is None
+    wrong = score_answer(
+        "Les passages fournis ne permettent pas.",
+        [],
+        units=["AIA:art5"],
+        qtype="factual",
+        expected_risk=[],
+        **kw,
+    )
+    assert wrong["false_refusal"] is True and wrong["composite"] == 0.0
+
+
+def test_trial_questions_one_of_each_type() -> None:
+    from aiact.evaluation.phase3 import trial_questions
+
+    qs = {
+        "g003": {"type": "factual"},
+        "g001": {"type": "classification"},
+        "g002": {"type": "out_of_corpus"},
+        "g000": {"type": "factual"},
+    }
+    assert trial_questions(qs) == ["g000", "g001", "g002"]
+
+
+def test_prompts_ask_for_the_classification_line() -> None:
+    for p in load_protocol()["prompts"].values():
+        assert (
+            "Classification :" in p["system"]
+            and "pas un modèle d'IA à usage général" in p["system"]
+        )

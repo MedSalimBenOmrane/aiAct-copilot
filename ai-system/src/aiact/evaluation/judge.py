@@ -95,6 +95,54 @@ class Judge:
         return sum(self.key_point_covered(answer, k) for k in key_points) / len(key_points)
 
 
+GROUPED_SYSTEM = (
+    "Tu évalues une réponse juridique. On te donne des extraits numérotés, une réponse et "
+    "une liste numérotée d'éléments attendus.\n"
+    "1. Découpe la réponse en affirmations factuelles atomiques et autonomes. Ignore la "
+    "phrase de refus et les formules de politesse.\n"
+    "2. Pour chaque affirmation, indique si elle est entièrement soutenue par les extraits, "
+    "sans aucune connaissance extérieure.\n"
+    "3. Pour chaque élément attendu, dans l'ordre, indique si la réponse le contient, même "
+    "formulé autrement.\n"
+    'Réponds uniquement en JSON : {"claims": [{"text": "...", "supported": true}], '
+    '"key_points": [true, false]}. Liste « claims » vide si la réponse n\'affirme rien.'
+)
+
+
+class GroupedJudge:
+    """Juge groupé (phase 3) : un seul appel par réponse, les extraits envoyés une fois, un
+    verdict par affirmation et un par élément attendu. Sortie JSON vérifiée."""
+
+    def __init__(self, llm: LLM) -> None:
+        self._llm = llm
+
+    def evaluate(self, answer: str, contexts: Sequence[str], key_points: Sequence[str]) -> dict:
+        passages = "\n\n".join(f"[{i + 1}] {c}" for i, c in enumerate(contexts))
+        expected = "\n".join(f"{i + 1}. {k}" for i, k in enumerate(key_points)) or "(aucun)"
+        prompt = f"Extraits :\n{passages}\n\nRéponse :\n{answer}\n\nÉléments attendus :\n{expected}"
+        data = _parse_json(self._llm.generate(GROUPED_SYSTEM, prompt).text)
+        claims, kps = data.get("claims"), data.get("key_points")
+        if not isinstance(claims, list) or not all(
+            isinstance(c, dict)
+            and isinstance(c.get("text"), str)
+            and isinstance(c.get("supported"), bool)
+            for c in claims
+        ):
+            raise JudgeParseError("`claims` : liste de {text, supported} attendue")
+        if (
+            not isinstance(kps, list)
+            or len(kps) != len(key_points)
+            or not all(isinstance(k, bool) for k in kps)
+        ):
+            raise JudgeParseError("`key_points` : un booléen par élément attendu")
+        return {
+            "faithfulness": sum(c["supported"] for c in claims) / len(claims) if claims else None,
+            "coverage": sum(kps) / len(kps) if kps else None,
+            "claims": claims,
+            "key_points": kps,
+        }
+
+
 # --- Calibration --------------------------------------------------------------
 
 

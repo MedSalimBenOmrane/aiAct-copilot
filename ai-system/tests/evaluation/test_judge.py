@@ -113,3 +113,77 @@ class TestFamily:
     def test_warnings(self) -> None:
         warnings = same_family_warnings("claude-opus-5-5", ["claude-haiku-5-5", "gpt-5"])
         assert len(warnings) == 1 and "claude-haiku-5-5" in warnings[0]
+
+
+# --- Juge groupé (phase 3) ------------------------------------------------------
+
+
+class _OneShot:
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.calls: list[tuple[str, str]] = []
+
+    def generate(self, system: str, prompt: str):
+        from aiact.domain.models import Generation
+
+        self.calls.append((system, prompt))
+        return Generation(text=self.text, model="judge", input_tokens=1, output_tokens=1)
+
+
+def test_grouped_judge_one_call_one_verdict_per_claim() -> None:
+    from aiact.evaluation.judge import GroupedJudge
+
+    llm = _OneShot(
+        '{"claims": [{"text": "A", "supported": true}, '
+        '{"text": "B", "supported": false}], "key_points": [true, false, true]}'
+    )
+    out = GroupedJudge(llm).evaluate("réponse", ["extrait 1", "extrait 2"], ["k1", "k2", "k3"])
+    assert len(llm.calls) == 1
+    assert "[2] extrait 2" in llm.calls[0][1] and "3. k3" in llm.calls[0][1]
+    assert out["faithfulness"] == 0.5
+    assert out["coverage"] == pytest.approx(2 / 3)
+    assert [c["supported"] for c in out["claims"]] == [True, False]
+
+
+def test_grouped_judge_no_claims_and_no_key_points() -> None:
+    from aiact.evaluation.judge import GroupedJudge
+
+    out = GroupedJudge(_OneShot('{"claims": [], "key_points": []}')).evaluate("refus", ["x"], [])
+    assert out["faithfulness"] is None and out["coverage"] is None
+
+
+def test_grouped_judge_rejects_wrong_key_point_count() -> None:
+    from aiact.evaluation.judge import GroupedJudge, JudgeParseError
+
+    with pytest.raises(JudgeParseError):
+        GroupedJudge(_OneShot('{"claims": [], "key_points": [true]}')).evaluate(
+            "r", ["x"], ["k1", "k2"]
+        )
+
+
+def test_cache_key_includes_generation_settings(tmp_path: Path) -> None:
+    inner = _OneShot("x")
+    cache = JsonCache(tmp_path, "llm")
+    CachedLLM(inner, cache, model_id="m", params={"temperature": 0.0}).generate("s", "p")
+    CachedLLM(inner, cache, model_id="m", params={"temperature": 0.0}).generate("s", "p")
+    CachedLLM(inner, cache, model_id="m", params={"temperature": 1.0}).generate("s", "p")
+    assert len(inner.calls) == 2
+
+
+def test_cache_keeps_call_metadata(tmp_path: Path) -> None:
+    inner = _OneShot("x")
+    inner.last_cost, inner.last_latency, inner.last_reasoning_tokens = 0.01, 1.5, 7
+    inner.last_stop_reason = "end_turn"
+    cache = JsonCache(tmp_path, "llm")
+    first = CachedLLM(inner, cache, model_id="m", params={})
+    first.generate("s", "p")
+    assert first.last_meta["cost"] == 0.01 and first.last_hit is False
+    again = CachedLLM(inner, cache, model_id="m", params={})
+    again.generate("s", "p")
+    assert again.last_hit is True
+    assert again.last_meta == {
+        "cost": 0.01,
+        "latency": 1.5,
+        "reasoning_tokens": 7,
+        "stop_reason": "end_turn",
+    }

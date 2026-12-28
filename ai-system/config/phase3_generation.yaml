@@ -1,8 +1,16 @@
 # Phase 3 : LLM × prompts, sur des passages figés.
-# STATUT : NON VERROUILLÉ. Candidats et juge choisis le 2026-12-28. Avant tout appel payant,
-# l'utilisateur lève les blocages signalés (`status`) et valide (ou corrige) les poids du composite, les garde-fous et la règle de décision.
-# Ensuite seulement : verrouillage (fichier .lock.json), puis essais. Rien n'est modifié
+# STATUT : NON VERROUILLÉ. Décisions de l'utilisateur du 2026-12-28 reportées ci-dessous.
+# Reste à valider : poids du composite, garde-fous et règle de décision (PROPOSITION).
+# Ensuite seulement : verrouillage (.lock.json), puis les 80 questions. Rien n'est modifié
 # après le verrouillage.
+#
+# Limites décidées :
+# - Claude Haiku 5.5 retiré : le jeu de test a été écrit par Claude ; un gain de Claude
+#   serait ininterprétable (biais de style ou de formulation).
+# - Mistral Large 3 non retenu : aucune source AWS n'indique que bedrock-mantle à Stockholm
+#   garde le traitement dans l'UE (la fiche du modèle ne liste aucune région UE). Remplacé
+#   par Ministral 14B 3.0 (Irlande), en fin de vie chez AWS : « legacy » le 25/10/2026,
+#   fin de service le 25/04/2027 ; à remplacer avant cette date en production.
 
 phase: phase3_generation
 split: dev                      # le test ne sert qu'une fois, à la fin, pour le rapport
@@ -16,7 +24,7 @@ context:
   file: eval/runs/phase3/passages_dev.json
   sha256: 025075a46d285f40f40f0ce5c9bb06203faa7d112beb4a5d74343e976a7e6f9c  # vérifié avant chaque essai
 
-generation:
+generation:                     # identique pour tous les candidats
   temperature: 0.0
   max_tokens: 800
   repetitions: 1                # température 0 : une seule réponse par question et prompt
@@ -40,6 +48,7 @@ prompts:
       - Cite tes sources avec le numéro de l'extrait entre crochets, par exemple [2] ou [1][3].
       - N'invente aucun article, aucun numéro de paragraphe ni aucune citation.
       - Si les extraits ne contiennent pas la réponse, commence ta réponse par la phrase : « Les passages fournis ne permettent pas de répondre à cette question. »
+      - Si la question demande de qualifier un système d'IA au regard de l'AI Act, termine par une dernière ligne de la forme « Classification : X », où X est exactement l'une de ces valeurs : interdit, haut risque, transparence, risque minimal, pas un système d'IA, pas un modèle d'IA à usage général.
   B_strict:
     description: une citation par affirmation, refus si les passages ne suffisent pas
     system: |-
@@ -51,58 +60,72 @@ prompts:
       4. Si les extraits ne suffisent pas pour répondre, écris uniquement : « Les passages fournis ne permettent pas de répondre à cette question. » Tu peux ajouter une seule phrase qui précise l'information manquante.
       5. Pas d'introduction ni de conclusion sans citation.
       6. Ne cite jamais un numéro d'extrait qui n'existe pas.
+      7. Si la question demande de qualifier un système d'IA au regard de l'AI Act, termine par une dernière ligne de la forme « Classification : X », où X est exactement l'une de ces valeurs : interdit, haut risque, transparence, risque minimal, pas un système d'IA, pas un modèle d'IA à usage général.
 
-# Candidats donnés par l'utilisateur le 2026-12-28, vérifiés sans appel payant (accès au compte :
-# GetFoundationModelAvailability ou liste /v1/models de bedrock-mantle ; prix : API Price List).
-# Jamais de profil « global ». Raisonnement étendu désactivé partout où c'est possible.
+# Candidats (décision de l'utilisateur du 2026-12-28), vérifiés sans appel payant : accès au
+# compte (GetFoundationModelAvailability ou liste /v1/models de bedrock-mantle), prix (API
+# Price List). Jamais de profil « global ». Raisonnement étendu désactivé partout où c'est
+# possible ; là où ce n'est pas documenté, les tokens de raisonnement sont mesurés.
 candidates:
-  - name: claude-haiku-5.5
-    catalog: claude-haiku-5.5
-    status: "BLOQUÉ : accord Anthropic non accepté sur le compte (agreementAvailability NOT_AVAILABLE)"
-    additional_fields: {thinking: {type: disabled}}   # réflexion adaptative active par défaut
-    temperature: null           # Claude 4.7+ : température 0 refusée (non vérifié par un appel)
-  - name: mistral-large-3
-    catalog: mistral-large-3
-    status: "à confirmer : servi par bedrock-mantle à Stockholm, mais la fiche AWS n'indique aucune région UE"
-    fallback: ministral-3-14b   # vérifié : Irlande, bedrock-runtime, accès autorisé
+  - name: ministral-3-14b
+    catalog: ministral-3-14b    # Irlande, bedrock-runtime ; pas de mode raisonnement
   - name: nova-2-lite
-    catalog: nova-2-lite
-    status: vérifié
-    additional_fields: {}       # raisonnement désactivé par défaut : ne pas envoyer reasoningConfig
+    catalog: nova-2-lite        # profil eu. depuis Stockholm ; raisonnement désactivé par défaut
   - name: gemma-4-31b
-    catalog: gemma-4-31b
-    status: "vérifié (bedrock-mantle, Francfort) ; paramètre pour couper le raisonnement non documenté"
+    catalog: gemma-4-31b        # bedrock-mantle, Francfort (« In-Region » sur la fiche AWS) ;
+                                # paramètre pour couper le raisonnement non documenté
 
 judge:
-  model: deepseek-v3.2          # choix de l'utilisateur ; famille DeepSeek, distincte des candidats
+  model: deepseek-v3.2          # famille DeepSeek, distincte des candidats ; Stockholm
+  mode: grouped                 # un seul appel par réponse, un verdict par affirmation
   temperature: 0.0
+  max_tokens: 2000
   calibration:
-    answers: 30                 # annotées à la main
-    min_kappa: 0.6
+    answers: 30                 # 10 par LLM, 5 par prompt, notées à l'aveugle (oui / non)
+    min_kappa: 0.6              # sur chacune des deux questions (fidélité, couverture)
+
+# Essai de contrôle avant la campagne : 3 LLM × 2 prompts × 3 questions de dev (une
+# factuelle, une classification, une hors corpus), juge compris.
+trial:
+  budget_usd: 0.50
+budget_usd: 10.0                # plafond de toute la phase 3 (registre de coûts)
 
 # PROPOSITION, à valider avant le verrouillage.
 metrics:
-  correctness: éléments attendus (key_points) couverts, juge ; questions du corpus
-  faithfulness: affirmations soutenues par les passages, juge ; réponses non refusées
-  citation_validity: >-
-    part des réponses non refusées qui citent au moins un extrait et dont toutes les
-    citations existent (déterministe, sans juge)
-  refusal_out_of_corpus: part des questions hors corpus refusées (phrase fixe, déterministe)
-  false_refusal: part des questions du corpus refusées à tort (déterministe)
-composite:                      # PROPOSITION
-  correctness: 0.40
+  without_judge:
+    citation_precision: >-
+      part des extraits cités [n] dont l'article ([n] converti en article et paragraphe)
+      est un article attendu ; 0 si aucune citation valide
+    citations_valid: au moins une citation et aucun numéro inexistant
+    classification_macro_f1: >-
+      macro-F1 sur les questions de classification (ligne « Classification : »), classes du
+      jeu de test ; réponse sans ligne valide = erreur
+    correct_refusal: questions hors corpus refusées (phrase fixe)
+    false_refusal: questions du corpus refusées à tort
+    truncated: réponses coupées (max_tokens atteint)
+    latency: médiane et p95 par réponse (appel réussi seulement)
+    cost_per_1000_questions: coût réel (usage renvoyé par Bedrock)
+  with_judge:
+    faithfulness: affirmations soutenues par les extraits / affirmations
+    coverage: éléments attendus (key_points) couverts / éléments attendus
+composite:                      # PROPOSITION ; par question du corpus ; refus à tort = 0
+  coverage: 0.40
   faithfulness: 0.40
-  citation_validity: 0.20
-guardrails:                     # PROPOSITION
-  - {metric: refusal_out_of_corpus, min: 0.80}
+  citation_precision: 0.20
+guardrails:                     # PROPOSITION ; un candidat qui en manque un est écarté
+  - {metric: correct_refusal, min: 0.80}
   - {metric: false_refusal, max: 0.15}
-rule:
+  - {metric: classification_macro_f1, min: 0.50}
+  - {metric: citations_valid, min: 0.90}
+  - {metric: truncated, max: 0.05}
+rule:                           # comme en phase 2
   alpha: 0.05
   correction: holm
   n_resamples: 10000
   seed: 2026
-  # comme les phases 1 et 2 : chaque candidat comparé au meilleur ; si l'écart avec un
-  # candidat moins cher n'est pas significatif, garder le moins cher.
+  # bootstrap apparié (IC 95 %) et Wilcoxon par question sur le composite, Holm ; chaque
+  # couple (LLM, prompt) comparé au meilleur ; si l'écart avec un couple moins cher n'est
+  # pas significatif, garder le moins cher (coût pour 1 000 questions).
 
 # Catalogue : LLM de Bedrock utilisables avec un traitement dans l'UE (API Converse de
 # bedrock-runtime), relevé le 2026-12-28 avec ListFoundationModels / ListInferenceProfiles
