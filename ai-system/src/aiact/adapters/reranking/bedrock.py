@@ -55,11 +55,14 @@ class CostLedger:
         self.path = path
         self.limit_usd = limit_usd
 
-    def total(self) -> float:
+    def rows(self) -> list[dict[str, Any]]:
         if not self.path.exists():
-            return 0.0
+            return []
         lines = self.path.read_text(encoding="utf-8").splitlines()
-        return sum(json.loads(line)["usd"] for line in lines if line.strip())
+        return [json.loads(line) for line in lines if line.strip()]
+
+    def total(self) -> float:
+        return sum(float(r["usd"]) for r in self.rows())
 
     def check(self, usd: float) -> None:
         if self.total() + usd > self.limit_usd + 1e-12:
