@@ -1,0 +1,34 @@
+# Phase 3 : règle de secours, sans juge.
+#
+# STATUT : fixée et commitée le 2026-12-29 AVANT le calcul du kappa du lot 2.
+# Elle ne sert que si la vérification du juge v2 échoue (un kappa < 0,6 sur les
+# affirmations ou sur les éléments attendus). Les réponses, les garde-fous sans juge et
+# les tests statistiques sont ceux du protocole verrouillé phase3_generation.yaml.
+
+applies_if: judge_v2_verification_failed
+
+score:   # de 0 à 1 par question (code : aiact.evaluation.phase3_decision.fallback_score)
+  in_corpus: >-
+    F1 des citations au niveau de l'article, considérants exclus (précision et rappel)
+  classification: moyenne de ce F1 et de la classification exacte (0 ou 1)
+  false_refusal: 0              # refus complet sur une question du corpus
+  out_of_corpus: 1 si refus complet, sinon 0
+  pair: moyenne sur les 80 questions de dev
+
+guardrails:   # sans juge, inchangés
+  - {metric: correct_refusal, min: 0.80}
+  - {metric: false_refusal, max: 0.15}
+  - {metric: citations_valid, min: 0.90}
+  - {metric: truncated, max: 0.05}
+  - {metric: classification_macro_f1, exclude_if_ci_high_below: 0.50, flag_if_below: 0.50}
+
+rule:
+  alpha: 0.05
+  correction: holm
+  tests: wilcoxon apparié par question, IC 95 % par bootstrap apparié
+  n_resamples: 10000
+  seed: 2026
+  tie_max_diff: 0.03          # égalité si non significatif ET écart < 0,03
+  tiebreak: [false_refusal, cost]   # moins de refus à tort, puis coût
+
+judge_v1_scores: indicatif, juge non validé

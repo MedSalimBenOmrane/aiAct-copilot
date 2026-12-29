@@ -119,14 +119,23 @@ def citation_metrics(
     scored = [n for n in valid if not _is_recital(passages[n - 1]["units"])]
     hits = [n for n in scored if set(project_units(passages[n - 1]["units"], "article")) & gold]
     cited_articles = set(project_units(cited_units(valid, passages), "article"))
+    # F1 au niveau de l'article, considérants exclus des deux côtés (règle de secours)
+    gold_art = {u for u in gold if LegalUnitId.parse(u).kind != "rec"}
+    scored_art = set(project_units(cited_units(scored, passages), "article"))
+    recall = len(scored_art & gold_art) / len(gold_art) if gold_art else 0.0
     return {
         "n_citations": len(cits),
         "citations_valid": bool(cits) and len(valid) == len(cits),
         "citation_precision": len(hits) / len(scored) if scored else 0.0,
         "recital_share": (len(valid) - len(scored)) / len(valid) if valid else None,
         "citation_recall": len(cited_articles & gold) / len(gold) if gold else None,
+        "citation_f1": _f1(len(hits) / len(scored) if scored else 0.0, recall),
         "cited_labels": [unit_label(u) for u in cited_units(valid, passages)],
     }
+
+
+def _f1(precision: float, recall: float) -> float:
+    return 2 * precision * recall / (precision + recall) if precision + recall else 0.0
 
 
 def _fold(text: str) -> str:
