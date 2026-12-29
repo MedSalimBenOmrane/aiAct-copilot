@@ -124,3 +124,148 @@ def decide(
         "excluded": excluded,
         "comparisons": comps,
     }
+
+
+# --- Analyse de la campagne (réponses en cache, aucun appel payant) -----------------------
+
+FALLBACK_PATH = "config/phase3_fallback.yaml"
+
+
+def _load_rows() -> list[dict[str, Any]]:
+    import json
+
+    from aiact.evaluation.gold import GOLD_V1_PATH, load_gold, select_split
+    from aiact.evaluation.phase3 import RUN_DIR, load_frozen, load_protocol, score_answer
+
+    proto = load_protocol()
+    data = load_frozen()
+    gold = {q.id: q for q in select_split(load_gold(GOLD_V1_PATH), proto["split"])}
+    weights = {k: float(v) for k, v in proto["composite"].items()}
+    lines = (RUN_DIR / "results.jsonl").read_text(encoding="utf-8").splitlines()
+    rows = []
+    for r in (json.loads(x) for x in lines if x.strip()):
+        g = gold[r["question_id"]]
+        m = score_answer(
+            r["answer"],
+            data["questions"][r["question_id"]]["passages"],
+            units=g.units,
+            qtype=g.type,
+            expected_risk=g.expected_risk,
+            judge=r.get("judge"),
+            refusal_sentence=proto["refusal_sentence"],
+            weights=weights,
+        )
+        m["fallback"] = fallback_score(m, in_corpus=bool(g.units), qtype=g.type)
+        rows.append({**r, "metrics": m, "expected_risk": list(g.expected_risk)})
+    return rows
+
+
+def analyze() -> dict[str, Any]:
+    """Règle de secours sur les 6 couples ; composite du juge v1 donné à part (indicatif)."""
+    from pathlib import Path
+
+    import numpy as np
+    import yaml
+
+    from aiact.config import AI_SYSTEM_ROOT
+    from aiact.evaluation.stats import bootstrap_ci
+
+    fb = yaml.safe_load(Path(AI_SYSTEM_ROOT / FALLBACK_PATH).read_text(encoding="utf-8"))
+    rule = fb["rule"]
+    rows = _load_rows()
+    pairs = sorted({(r["model"], r["prompt"]) for r in rows})
+    name = {p: f"{p[0]} / {p[1]}" for p in pairs}
+    by = {p: sorted((r for r in rows if (r["model"], r["prompt"]) == p),
+                    key=lambda r: r["question_id"]) for p in pairs}  # fmt: skip
+    qids = [r["question_id"] for r in by[pairs[0]]]
+    assert all([r["question_id"] for r in by[p]] == qids for p in pairs)
+    table, scores, keys, viol, flags = {}, {}, {}, {}, {}
+    for p in pairs:
+        rs = by[p]
+        m = pair_metrics(rs, n_resamples=rule["n_resamples"], seed=rule["seed"])
+        s = [r["metrics"]["fallback"] for r in rs]
+        ci = bootstrap_ci(s, n_resamples=rule["n_resamples"], seed=rule["seed"])
+        ic = [r for r in rs if r["type"] != "out_of_corpus" and not r["metrics"]["refused"]]
+        m |= {
+            "score": ci.mean,
+            "score_ci": [ci.low, ci.high],
+            "citation_f1": float(np.mean([r["metrics"]["citation_f1"] for r in ic])),
+            "citation_precision": float(np.mean([r["metrics"]["citation_precision"] for r in ic])),
+            "by_type": {
+                t: float(np.mean([r["metrics"]["fallback"] for r in rs if r["type"] == t]))
+                for t in sorted({r["type"] for r in rs})
+            },
+        }
+        v, f = check_guardrails(m, fb["guardrails"])
+        table[name[p]], scores[name[p]], viol[name[p]], flags[name[p]] = m, s, v, f
+        keys[name[p]] = (m["false_refusal"], m["cost_per_1000"])
+    d = decide(scores, keys, viol, rule)
+    # composite du juge v1 : indicatif, juge non validé ; g068 (juge en échec) manquante
+    missing = {
+        r["question_id"] for r in rows if r["type"] != "out_of_corpus"
+        and r["metrics"]["composite"] is None
+    }  # fmt: skip
+    v1 = {}
+    for p in pairs:
+        rs = [r for r in by[p] if r["type"] != "out_of_corpus" and r["question_id"] not in missing]
+        comp = [r["metrics"]["composite"] for r in rs]
+        judged = [r for r in rs if r.get("judge")]
+        v1[name[p]] = {
+            "composite": float(np.mean(comp)),
+            "coverage": float(np.mean([r["judge"].get("coverage") or 0.0 for r in judged])),
+            "faithfulness": float(
+                np.mean(
+                    [
+                        r["judge"]["faithfulness"]
+                        for r in judged
+                        if r["judge"].get("faithfulness") is not None
+                    ]
+                )
+            ),
+            "n": len(rs),
+        }
+    comps = d.pop("comparisons")
+    d["comparisons"] = {
+        n: {
+            "mean": c.mean.mean,
+            "diff_vs_best": [c.diff_vs_best.mean, c.diff_vs_best.low, c.diff_vs_best.high],
+            "p": c.p_value,
+            "p_holm": c.p_holm,
+            "significant": c.significant,
+        }
+        for n, c in comps.items()
+    }
+    winner = next(p for p in pairs if name[p] == d["winner"])
+    worst = sorted(by[winner], key=lambda r: (r["metrics"]["fallback"], r["question_id"]))
+    return {
+        "table": table,
+        "violations": viol,
+        "flags": flags,
+        "decision": d,
+        "judge_v1_indicative": {"missing": sorted(missing), "pairs": v1},
+        "winner_lowest": [
+            {
+                "question_id": r["question_id"],
+                "type": r["type"],
+                "score": r["metrics"]["fallback"],
+                "refusal": r["metrics"]["refusal"],
+                "cited": r["metrics"].get("cited_labels"),
+                "classification": r["metrics"].get("classification"),
+                "expected_risk": r["expected_risk"],
+            }
+            for r in worst[:12]
+        ],
+    }
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+
+    from aiact.evaluation.phase3 import RUN_DIR
+
+    result = analyze()
+    (RUN_DIR / "decision_fallback.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=1), "utf-8"
+    )
+    sys.stdout.write("ok\n")
