@@ -156,6 +156,9 @@ Les tokens de Ministral, Nova et DeepSeek concordent exactement avec CloudWatch.
 
 ## 9. Limites
 
+- Les passages évalués viennent de la recherche en mémoire ; en production, pgvector donne
+  parfois un ordre un peu différent (99,8 % de la fenêtre du reranker identique, T-14).
+  Écart accepté ; le test final (T-20) passera par pgvector.
 - **Jeu de test écrit par Claude, annotations faites par Claude** (Opus 5.6), à l'aveugle
   mais sans relecture humaine : **aucune validation humaine**. Les éléments attendus et
   l'annotateur ne sont pas indépendants.

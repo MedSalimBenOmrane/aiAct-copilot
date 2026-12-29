@@ -1,4 +1,4 @@
-"""Tests du tableau de bord : lecture de MLflow et rendu Streamlit sans erreur."""
+"""Lecture de MLflow (runs, décision). La présentation est testée dans `tests/dashboard/`."""
 
 from pathlib import Path
 
@@ -11,8 +11,6 @@ from aiact.evaluation.tracking import MlflowTracker
 
 from .conftest import FIXTURES
 from .test_runner_end_to_end import _evaluator
-
-DASHBOARD = Path(__file__).parents[2] / "eval" / "dashboard.py"
 
 
 @pytest.fixture
@@ -47,20 +45,6 @@ class TestDashboardData:
     def test_unknown_phase(self, tracked: MlflowTracker) -> None:
         assert runs_table(tracked, "nope").empty
         assert decision(tracked, "nope") is None
-
-
-def test_streamlit_app_renders(
-    tracked: MlflowTracker, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from streamlit.testing.v1 import AppTest
-
-    monkeypatch.setenv("AIACT_TRACKING_DIR", str(tmp_path))
-    app = AppTest.from_file(str(DASHBOARD), default_timeout=60).run()
-    assert not app.exception, app.exception
-    assert app.metric[0].value == "overlap_fast"
-    charts = [e for e in app.main if getattr(e, "type", "") == "vega_lite_chart"]
-    assert len(charts) == 3
-    assert len(app.dataframe) == 2
 
 
 def _phase3_result() -> tuple[dict, list]:
@@ -127,11 +111,7 @@ def _phase3_result() -> tuple[dict, list]:
     return result, rows
 
 
-def test_phase3_dashboard_shows_fallback_score_and_folded_indicative_judge(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from streamlit.testing.v1 import AppTest
-
+def test_phase3_logged_to_mlflow_with_notice(tmp_path: Path) -> None:
     from aiact.evaluation.phase3_decision import log_phase3
 
     tracker = MlflowTracker(tmp_path / "mlflow.db", tmp_path / "mlruns")
@@ -140,11 +120,3 @@ def test_phase3_dashboard_shows_fallback_score_and_folded_indicative_judge(
     dec = decision(tracker, "phase3_generation")
     assert dec["winner"] == "m / A" and "pas été validé" in dec["notice"]
     assert set(runs_table(tracker, "phase3_generation")["candidate"]) == {"m / A", "m / B"}
-
-    monkeypatch.setenv("AIACT_TRACKING_DIR", str(tmp_path))
-    app = AppTest.from_file(str(DASHBOARD), default_timeout=60).run()
-    assert not app.exception, app.exception
-    assert any("juge IA n'a pas été validé" in w.value for w in app.warning)
-    assert any("règle de secours" in s.value for s in app.subheader)
-    labels = [e.label for e in app.expander]
-    assert any("indicatif" in label for label in labels)

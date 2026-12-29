@@ -1,0 +1,217 @@
+"""Présentation (T-27) : rendu de chaque page, chiffres identiques aux rapports, aucune
+fuite du split test, aucune dépendance coûteuse ou secrète à l'exécution."""
+
+import ast
+import gzip
+import json
+import re
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from aiact.evaluation import dashboard_export as ex
+
+ROOT = Path(__file__).parents[2]
+DASH = ROOT / "dashboard"
+DATA = DASH / "data"
+REPORTS = ROOT / "eval" / "reports"
+ADR = ROOT.parent / "docs" / "adr"
+VIEWS = sorted((DASH / "views").glob("*.py"))
+FORBIDDEN = {
+    "aiact",
+    "mlflow",
+    "boto3",
+    "botocore",
+    "sqlalchemy",
+    "psycopg",
+    "asyncpg",
+    "torch",
+    "sentence_transformers",
+    "transformers",
+    "requests",
+    "httpx",
+    "os",
+}
+
+
+def _json(name: str):
+    if name.endswith(".gz"):
+        with gzip.open(DATA / name, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    return json.loads((DATA / name).read_text("utf-8"))
+
+
+def _fr(x: float, d: int = 3) -> str:
+    return f"{x:.{d}f}".replace(".", ",")
+
+
+def _text(at: AppTest) -> str:
+    parts = [e.value for e in at.markdown] + [e.value for e in at.caption]
+    parts += [e.body for kind in ("success", "warning", "info") for e in getattr(at, kind)]
+    parts += [str(m.value) for m in at.metric] + [m.label for m in at.metric]
+    return "\n".join(map(str, parts))
+
+
+@pytest.fixture(scope="module")
+def pages() -> dict[str, AppTest]:
+    out = {}
+    for view in VIEWS:
+        at = AppTest.from_file(str(DASH / "app.py"), default_timeout=60)
+        at.run()
+        at.switch_page(f"views/{view.name}")
+        at.run()
+        out[view.stem] = at
+    return out
+
+
+# --- rendu ----------------------------------------------------------------------------------
+
+
+def test_six_pages(pages):
+    assert set(pages) == {
+        "accueil",
+        "architecture",
+        "comparaison",
+        "evaluation",
+        "explorateur",
+        "limites",
+    }
+
+
+@pytest.mark.parametrize("view", [v.stem for v in VIEWS])
+def test_each_page_renders_without_error(pages, view):
+    assert not pages[view].exception, pages[view].exception
+    assert pages[view].title
+
+
+# --- chiffres affichés = chiffres des rapports ------------------------------------------------
+
+
+def test_phase3_figures_match_report(pages):
+    report = (REPORTS / "phase3_report.md").read_text("utf-8")
+    p3 = _json("phase3.json")
+    win = next(r for r in p3["rows"] if r["id"] == p3["winner"])
+    shown = f"{_fr(win['score'])} [{_fr(win['low'])} ; {_fr(win['high'])}]"
+    assert shown in report
+    for r in p3["rows"]:
+        assert re.search(rf"{_fr(r['score'])} \[{_fr(r['low'])} ; {_fr(r['high'])}\]", report)
+    k = p3["judge_kappa"]
+    assert f"**{_fr(k['claims']['kappa'], 2)}**" in report
+    assert f"**{_fr(k['key_points']['kappa'], 2)}**" in report
+    assert _fr(win["score"]) in _text(pages["accueil"])
+    page = _text(pages["comparaison"])
+    assert "règle de secours" in page and "juge IA n'a pas été validé" in page
+    assert "pas de différence mesurable" in page  # Gemma A face à Gemma B
+
+
+def test_phase3_judge_v1_is_folded_and_indicative(pages):
+    at = pages["comparaison"]
+    labels = [e.label for e in at.expander]
+    assert any("indicatif" in lab for lab in labels)
+    p3 = _json("phase3.json")
+    report = (REPORTS / "phase3_report.md").read_text("utf-8")
+    best = max(p3["judge_v1_indicative"], key=lambda v: v["composite"])
+    assert _fr(best["composite"]) in report
+
+
+def test_phase2_figures_match_report():
+    report = (REPORTS / "phase2c_report.md").read_text("utf-8")
+    p2 = _json("phase2.json")
+    for r in p2["rows"]:
+        if r["source"] == "phase 2c":
+            assert f"{_fr(r['composite'])} [{_fr(r['low'])} ; {_fr(r['high'])}]" in report
+    adr2 = (ADR / "ADR-002-phase2-reranking.md").read_text("utf-8")
+    cohere = next(r for r in p2["rows"] if r["id"] == p2["winner"])
+    assert f"{_fr(cohere['cost_per_1000_usd'], 1)} $ pour 1 000 questions" in adr2
+
+
+def test_phase1_figures_match_adr():
+    adr1 = (ADR / "ADR-001-phase1-indexation.md").read_text("utf-8")
+    p1 = _json("phase1.json")
+    rows = {r["id"]: r for r in p1["rows"]}
+    assert len(rows) == 28
+    for name in p1["finalists"]:
+        r = rows[name]
+        assert f"Composite : {_fr(r['composite'])} [{_fr(r['low'])} ; {_fr(r['high'])}]" in adr1
+
+
+def test_costs_match_reports():
+    c = _json("costs.json")
+    p2c = next(p for p in c["phases"] if p["phase"].startswith("Phase 2c"))
+    adr2 = (ADR / "ADR-002-phase2-reranking.md").read_text("utf-8")
+    assert f"coûté {_fr(p2c['usd'], 2)} $ en tout" in adr2
+    p3 = sum(p["usd"] for p in c["phases"] if p["phase"].startswith("Phase 3"))
+    assert f"{_fr(p3, 2)} $" in (REPORTS / "phase3_report.md").read_text("utf-8")
+
+
+def test_judge_kappas_match_calibration_report(pages):
+    report = (REPORTS / "phase3_judge_calibration.md").read_text("utf-8")
+    j = _json("evaluation.json")["judge"]
+    for v in (j["v1"]["faithful"], j["v1"]["complete"]):
+        assert _fr(v["kappa"], 2) in report
+    page = _text(pages["evaluation"])
+    assert "accord entre deux IA" in page.replace("**", "").replace("\n", " ")
+    assert "validation humaine" not in page.replace("sans validation humaine", "")
+
+
+def test_exported_data_is_up_to_date():
+    """Les fichiers versionnés sont ce que produit le script (aucun chiffre à la main)."""
+    fresh = {
+        "phase1.json": ex.export_phase1(),
+        "phase2.json": ex.export_phase2(),
+        "phase3.json": ex.export_phase3(),
+        "evaluation.json": ex.export_evaluation(),
+        "costs.json": ex.export_costs(),
+        "architecture.json": ex.export_architecture(),
+    }
+    for name, payload in fresh.items():
+        assert json.loads(json.dumps(payload, ensure_ascii=False)) == _json(name), name
+
+
+# --- confidentialité du split test ------------------------------------------------------------
+
+
+def test_no_test_question_in_dashboard_data():
+    from aiact.evaluation.gold import GOLD_V1_PATH, load_gold
+
+    test = [q for q in load_gold(GOLD_V1_PATH) if q.split == "test"]
+    assert len(test) == 40
+    blob = "\n".join(
+        (
+            gzip.decompress(p.read_bytes()).decode("utf-8")
+            if p.suffix == ".gz"
+            else p.read_text("utf-8")
+        )
+        for p in DATA.iterdir()
+    )
+    for q in test:
+        assert f'"{q.id}"' not in blob, q.id
+        assert q.question[:60] not in blob, q.id
+    explorer = _json("explorer.json.gz")
+    assert len(explorer["questions"]) == 80
+    assert {q.id for q in test}.isdisjoint(q["id"] for q in explorer["questions"])
+
+
+# --- lecture seule ----------------------------------------------------------------------------
+
+
+def test_dashboard_imports_nothing_costly_or_secret():
+    for path in [DASH / "app.py", DASH / "common.py", *VIEWS]:
+        for node in ast.walk(ast.parse(path.read_text("utf-8"))):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                names = [node.module or ""]
+            else:
+                continue
+            for n in names:
+                assert n.split(".")[0] not in FORBIDDEN, (path.name, n)
+
+
+def test_deployment_files():
+    req = (DASH / "requirements.txt").read_text("utf-8")
+    assert "streamlit==" in req and "aiact" not in req and "torch" not in req
+    root_cfg = ROOT.parent / ".streamlit" / "config.toml"
+    assert root_cfg.read_text("utf-8") == (DASH / ".streamlit" / "config.toml").read_text("utf-8")
+    assert sum(p.stat().st_size for p in DATA.iterdir()) < 1_000_000

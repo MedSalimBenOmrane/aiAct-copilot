@@ -90,6 +90,14 @@ En commun aux trois trios :
 
 - **Index** : le trio retenu à l'issue de la phase 2 sera indexé dans pgvector. Les
   vecteurs déjà calculés sont réutilisables tels quels (cache `.npy` float32, portable).
+- **Recherche exacte, sans index HNSW** (décision de l'utilisateur, 2026-12-29, T-14) :
+  1 753 passages, environ 5 ms par requête. HNSW ne ferait gagner que 3 ms et, avec son
+  réglage par défaut (`ef_search` = 40), ne renverrait que 40 passages au lieu de la
+  fenêtre du reranker. Détail : `ai-system/eval/reports/t14_hnsw_report.md`.
+- **Limite connue, non corrigée** : l'ordre de la recherche exacte de pgvector diffère
+  parfois de celui de la recherche en mémoire utilisée pendant l'évaluation (quasi-égalités
+  de score ; 99,8 % de la fenêtre du reranker identique). Le test final (T-20) passera par
+  pgvector, c'est-à-dire par le chemin de production.
 - **Phase 2** : rerankers sur les trois finalistes, « sans reranker » compris.
 - **Code** : les changements adoptés pendant la phase restent en place dans le code :
   - BM25 avec l'analyse française et la pondération de Lucene ;

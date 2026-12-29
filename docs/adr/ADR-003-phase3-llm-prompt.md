@@ -1,7 +1,7 @@
 # ADR-003 : LLM et prompt de génération (phase 3)
 
 - Statut : **acceptée** le 2026-12-29 par l'utilisateur
-- Tickets : T-16 et T-17 (fermés) ; suites dans T-18
+- Tickets : T-16 (calibrage du juge) et T-17 (LLM × prompts), fermés ; suites dans T-18
 - Date : 2026-12-29
 - Rapports :
   - `ai-system/eval/reports/phase3_report.md`
@@ -81,6 +81,10 @@ bedrock-mantle (compatible OpenAI, signé SigV4). Rien d'autre.
 
 ## Limites
 
+- **Ordre de pgvector** : en production, la recherche exacte passe par pgvector, dont
+  l'ordre diffère parfois de la recherche en mémoire qui a produit les passages évalués
+  (99,8 % de la fenêtre du reranker identique). Écart accepté, non corrigé ; le test final
+  (T-20) passera par pgvector.
 - **Le juge IA n'est pas validé** (kappa 0,30 et 0,43, accord entre deux IA) : la fidélité
   et la complétude du texte ne sont donc pas mesurées de façon fiable. Le choix repose sur
   les citations, les refus et la classification ; une réponse peut bien citer et mal

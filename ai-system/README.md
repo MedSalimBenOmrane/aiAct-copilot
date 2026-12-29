@@ -85,6 +85,34 @@ uv run python -m aiact.evaluation.phase1 --dry-run        # 28 configs sur le mi
 Caches portables dans `.cache/` (`aiact.cache` : JSON et `.npy` float32, clés sans chemin absolu) ; réglages matériels dans `hardware:` de `config/default.yaml`.
 
 ```bash
-uv run streamlit run eval/dashboard.py   # tableau de bord (lit mlflow.db)
 uv run mlflow ui --backend-store-uri sqlite:///mlflow.db   # interface MLflow brute
 ```
+
+## Présentation du projet (Streamlit)
+
+Six pages en français, lisibles en deux minutes : accueil, architecture, comparaison des
+composants (IC à 95 %), évaluation, explorateur des questions de mise au point, limites et
+coûts. **Lecture seule** : l'application ne lit que `dashboard/data/` (petits fichiers JSON
+versionnés) ; aucun appel à AWS, aucun modèle, aucune clé, aucune base, pas de MLflow.
+
+```bash
+cd ai-system
+uv run python -m aiact.evaluation.dashboard_export   # régénère dashboard/data/ (local, caches)
+uv run streamlit run dashboard/app.py                 # http://localhost:8501
+```
+
+Aucun chiffre n'est recopié à la main : tout vient du script d'export, et
+`tests/dashboard/` vérifie que les chiffres affichés sont ceux des rapports et que rien des
+40 questions de test n'est exporté.
+
+### Mise en ligne sur Streamlit Community Cloud (préparée, non publiée)
+
+1. Sur share.streamlit.io, « Create app » depuis ce dépôt GitHub, branche `main`.
+2. Fichier principal : `ai-system/dashboard/app.py` ; Python 3.12.
+3. Dépendances : `ai-system/dashboard/requirements.txt` (cherché d'abord à côté du fichier
+   principal, avant le `pyproject.toml` de la racine : seul Streamlit, Altair et pandas sont
+   installés, sans le paquet du service IA).
+4. Thème : `.streamlit/config.toml` à la racine du dépôt (Community Cloud lance l'application
+   depuis la racine) ; copie identique dans `ai-system/dashboard/.streamlit/` pour le
+   lancement local.
+5. Aucun secret à déclarer.
