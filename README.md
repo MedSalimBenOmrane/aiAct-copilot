@@ -5,7 +5,7 @@ et le RGPD (règlement (UE) 2016/679), à partir des textes français publiés s
 Chaque brique du pipeline RAG (découpage, embeddings, recherche, reranker, LLM, prompt) a été choisie par des
 essais mesurés et suivis dans MLflow. Les règles de décision étaient écrites avant les essais, et les écarts au protocole sont documentés.
 L'étude d'évaluation est terminée. L'agent, l'API et le site web sont à venir.
-Projet de Mohamed Salim Ben Omrane.
+Projet de Mohamed Salim Ben Omrane ([LinkedIn](https://www.linkedin.com/in/salim-ben-omrane-15a015287/)).
 
 **Démo en ligne** : _lien à venir_
 

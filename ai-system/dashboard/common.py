@@ -18,7 +18,7 @@ DATA = Path(__file__).parent / "data"
 AUTHOR = {
     "name": "Mohamed Salim Ben Omrane",
     "github": "https://github.com/MedSalimBenOmrane/aiAct-copilot",
-    "linkedin": None,
+    "linkedin": "https://www.linkedin.com/in/salim-ben-omrane-15a015287/",
 }
 
 # Palette de référence (skill dataviz, mode clair validé) : emplacements dans l'ordre fixe.

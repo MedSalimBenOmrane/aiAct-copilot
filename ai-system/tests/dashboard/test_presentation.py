@@ -247,7 +247,8 @@ def test_home_shows_author_status_and_configurations(pages):
     text = _all_text(pages["accueil"])
     assert "Mohamed Salim Ben Omrane" in text
     assert "github.com/MedSalimBenOmrane/aiAct-copilot" in text
-    assert "LinkedIn" in text and "agent, l'API et le site web" in text
+    assert "linkedin.com/in/salim-ben-omrane-15a015287" in text
+    assert "agent, l'API et le site web" in text
     labels = [m.label for m in pages["accueil"].metric]
     assert "Configurations comparées" in labels
     assert "Réponses justes (score)" in labels
@@ -328,6 +329,7 @@ def test_root_readme_matches_exported_figures():
     assert f"{k['cost_per_1000_usd']:.2f}".replace(".", ",") + " $ pour 1 000" in readme
     assert (ROOT.parent / "docs/img/accueil.jpg").stat().st_size < 300_000
     assert "Démo en ligne" in readme
+    assert "linkedin.com/in/salim-ben-omrane-15a015287" in readme
 
 
 def _vega_charts(at: AppTest) -> list:
