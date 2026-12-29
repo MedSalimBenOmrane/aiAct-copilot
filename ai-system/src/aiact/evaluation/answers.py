@@ -15,7 +15,10 @@ from typing import Any
 
 from aiact.domain.legal import LegalUnitId, project_units
 
-_CITATION = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
+# Un numéro d'extrait, éventuellement suivi d'un point (« [8a] », « [1.d] », « [3(b)] ») :
+# le point désigne une partie de l'extrait n, qui reste la source citée.
+_CITED = r"\d+(?:\.?[a-z]|\([a-z]\))?"
+_CITATION = re.compile(rf"\[({_CITED}(?:\s*[,;]\s*{_CITED})*)\]")
 _CLASSIFICATION = re.compile(r"^\s*classification\s*:\s*(.+?)\s*\.?\s*$", re.I | re.M)
 ACT_NAMES = {"AIA": "AI Act", "RGPD": "RGPD"}
 
@@ -31,8 +34,9 @@ CLASSES = {
 
 
 def parse_citations(text: str) -> list[int]:
-    """Numéros d'extraits cités ([2], [1][3], [2, 4]), dans l'ordre d'apparition."""
-    return [int(n) for g in _CITATION.findall(text) for n in re.split(r"\s*[,;]\s*", g)]
+    """Numéros d'extraits cités ([2], [1][3], [2, 4], [8a] → 8), dans l'ordre d'apparition."""
+    groups = _CITATION.findall(text)
+    return [int(re.match(r"\d+", n).group()) for g in groups for n in re.split(r"\s*[,;]\s*", g)]
 
 
 def is_refusal(text: str, sentence: str) -> bool:
@@ -40,8 +44,10 @@ def is_refusal(text: str, sentence: str) -> bool:
 
 
 _REFUSAL_OPENER = re.compile(
-    r"^(?:les )?(?:passages|extraits)(?: fournis)? ne (?:me )?permettent pas(?: [\w-]+){0,2}? "
-    r"(?:de repondre|d'y repondre)"
+    r"^(?:les )?(?:passages|extraits)(?: fournis)? ne (?:me )?(?:"
+    r"permettent pas(?: [\w-]+){0,2}? (?:de repondre|d'y repondre)"
+    r"|contiennent (?:pas|aucune?)|mentionnent pas|precisent pas|traitent pas"
+    r"|abordent pas|fournissent pas|indiquent pas)\b"
 )
 # Bascule vers une réponse après le refus annoncé (une explication du refus reste un refus).
 _PIVOT = re.compile(
@@ -126,6 +132,18 @@ def citation_metrics(
 def _fold(text: str) -> str:
     text = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
     return "".join(c for c in text if not unicodedata.combining(c)).strip(' .«»"')
+
+
+def has_classification(text: str) -> bool:
+    """La réponse contient-elle une ligne « Classification : … » (même en gras) ?"""
+    return bool(_CLASSIFICATION.search(re.sub(r"[*_`]", "", text)))
+
+
+def strip_classification(text: str) -> str:
+    """Réponse sans ses lignes « Classification : … » (mesurées par le macro-F1, pas par le
+    juge)."""
+    lines = text.splitlines(keepends=True)
+    return "".join(x for x in lines if not _CLASSIFICATION.match(re.sub(r"[*_`]", "", x)))
 
 
 def parse_classification(text: str) -> str | None:

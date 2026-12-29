@@ -204,3 +204,24 @@ def test_run_requires_a_lock(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(phase3, "LOCK_PATH", tmp_path / "absent.lock.json")
     with pytest.raises(RuntimeError):
         phase3.check_lock({"phase": "phase3_generation"})
+
+
+def test_unrequested_classification_is_measured() -> None:
+    from aiact.evaluation.phase3 import score_answer
+
+    kw = dict(
+        units=["AIA:art5(1)"],
+        expected_risk=[],
+        judge=None,
+        refusal_sentence=SENTENCE,
+        weights={"coverage": 1.0},
+    )
+    text = "Réponse [1].\nClassification : interdit"
+    passages = [{"units": ["AIA:art5(1)"], "text": "t"}]
+    assert score_answer(text, passages, qtype="factual", **kw)["unrequested_classification"]
+    assert not score_answer(text, passages, qtype="classification", **kw)[
+        "unrequested_classification"
+    ]
+    assert not score_answer("Réponse [1].", passages, qtype="factual", **kw)[
+        "unrequested_classification"
+    ]

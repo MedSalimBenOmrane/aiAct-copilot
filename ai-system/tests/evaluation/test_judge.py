@@ -187,3 +187,69 @@ def test_cache_keeps_call_metadata(tmp_path: Path) -> None:
         "reasoning_tokens": 7,
         "stop_reason": "end_turn",
     }
+
+
+# --- Juge v2 : preuve citée pour chaque élément, une seule nouvelle demande ---------------
+
+
+class _Script:
+    def __init__(self, *texts: str) -> None:
+        self.texts = list(texts)
+        self.calls: list[tuple[str, str]] = []
+
+    def generate(self, system: str, prompt: str):
+        from aiact.domain.models import Generation
+
+        self.calls.append((system, prompt))
+        return Generation(text=self.texts.pop(0), model="judge", input_tokens=1, output_tokens=1)
+
+
+ANSWER = (
+    "Le fournisseur doit notifier l'incident dans les meilleurs délais [2].\n"
+    "Classification : haut risque"
+)
+
+
+def _v2(claims: list, kps: list) -> str:
+    return json.dumps({"claims": claims, "key_points": kps}, ensure_ascii=False)
+
+
+def test_v2_classification_line_is_not_sent_and_evidence_is_checked() -> None:
+    from aiact.evaluation.judge import EvidenceJudge
+
+    out = _v2(
+        [{"text": "Le fournisseur notifie l'incident.", "supported": True}],
+        [
+            {"present": True, "evidence": "notifier l’incident dans les MEILLEURS délais"},
+            {"present": True, "evidence": "sous 72 heures"},  # absent de la réponse
+            {"present": True, "evidence": ""},  # sans passage
+            {"present": False, "evidence": "Le fournisseur doit notifier"},
+        ],
+    )
+    llm = _Script(out)
+    v = EvidenceJudge(llm, "SYS").evaluate(ANSWER, ["a", "b"], ["k1", "k2", "k3", "k4"])
+    assert "Classification" not in llm.calls[0][1] and llm.calls[0][0] == "SYS"
+    assert v["key_points"] == [True, False, False, False]
+    assert v["unproven"] == 2 and v["coverage"] == 0.25 and v["faithfulness"] == 1.0
+    assert v["attempts"] == 1
+
+
+def test_v2_evidence_with_ellipsis_and_markdown() -> None:
+    from aiact.evaluation.judge import quoted_in
+
+    text = "**Le fournisseur** doit notifier [2] l'incident, puis informer l'autorité."
+    assert quoted_in("« Le fournisseur doit notifier l'incident … informer l'autorité »", text)
+    assert not quoted_in("le déployeur doit notifier", text)
+    assert not quoted_in("…", text)
+
+
+def test_v2_one_retry_then_error() -> None:
+    from aiact.evaluation.judge import EvidenceJudge, JudgeParseError
+
+    good = _v2([], [{"present": False, "evidence": ""}])
+    llm = _Script("pas du JSON", good)
+    v = EvidenceJudge(llm, "SYS").evaluate("Réponse.", ["a"], ["k1"])
+    assert v["attempts"] == 2 and v["faithfulness"] is None and v["coverage"] == 0.0
+    assert llm.calls[1][1] != llm.calls[0][1]  # nouvelle demande, autre clé de cache
+    with pytest.raises(JudgeParseError):
+        EvidenceJudge(_Script("x", "y", good), "SYS").evaluate("Réponse.", ["a"], ["k1"])

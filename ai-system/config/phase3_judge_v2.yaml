@@ -1,0 +1,78 @@
+# Phase 3 : protocole v2 du juge (le protocole de génération phase3_generation.yaml reste
+# verrouillé et inchangé : réponses, poids, garde-fous et règle de décision identiques).
+#
+# STATUT : NON VERROUILLÉ (mise au point en cours sur les 30 réponses déjà notées).
+#
+# Pourquoi une v2 : le juge v1 (DeepSeek v3.2, consignes courtes) a échoué au calibrage :
+# kappa 0,05 en fidélité et 0,51 en complétude face à l'annotateur (accord entre deux IA).
+# Aucun score par modèle n'a été calculé ni vu.
+#
+# Corrections de mesure faites en même temps (aucun score vu) :
+# - refus : variantes « … ne contiennent pas / aucune …, ne mentionnent pas, ne précisent
+#   pas … » reconnues (8 réponses hors corpus deviennent des refus complets, 1 partiel) ;
+# - citations : [8a], [1.d], [3(b)] sont lues comme [8], [1], [3] ;
+# - nouvelle mesure rapportée : classification ajoutée alors que la question n'en demande pas.
+
+version: 2
+
+judges:   # comparés pendant la mise au point ; le meilleur est retenu (champ `selected`)
+  - {name: deepseek-v3.2, model_id: deepseek.v3.2, region: eu-north-1, input_per_mtok: 0.74, output_per_mtok: 2.22}
+  # Qwen3 235B A22B Instruct 2507 : sans raisonnement, Stockholm, prix officiel AWS
+  # (Price List API, eu-north-1, standard). Limite : les embeddings de la phase 1 sont de
+  # la famille Qwen (recherche, pas génération ni jugement).
+  - {name: qwen3-235b-2507, model_id: qwen.qwen3-235b-a22b-2507-v1:0, region: eu-north-1, input_per_mtok: 0.22, output_per_mtok: 0.88}
+
+settings: {temperature: 0.0, max_tokens: 3000, retries: 1}   # une seule nouvelle demande
+
+# Consignes communes au juge et à l'annotateur (affichées en haut de la page d'annotation).
+instructions: |-
+  Fidélité, affirmation par affirmation :
+  - la ligne « Classification : X » n'est pas comptée (le macro-F1 la mesure déjà) ;
+  - appliquer une règle présente dans les extraits aux faits de la question est accepté ;
+  - une connaissance extérieure, un exemple absent des extraits, une citation modifiée, ou une condition déformée ou contredite n'est pas soutenue ;
+  - un mauvais numéro d'extrait n'est pas une faute de fidélité si un autre extrait soutient l'affirmation.
+  Complétude, élément par élément :
+  - un élément est présent si tout son sens y est ; une condition ou une obligation distincte qui manque le rend absent ;
+  - si l'élément est l'application au cas posé, énoncer la règle ne suffit pas ;
+  - le passage de la réponse qui prouve la présence doit être cité ; sans passage, l'élément est absent.
+
+# Au plus trois versions du prompt. Chacune : préambule + consignes communes + format.
+prompts:
+  v2.0:
+    preamble: |-
+      Tu es un évaluateur strict et impartial de réponses juridiques sur l'AI Act et le RGPD. Tu reçois la question, des extraits numérotés, la réponse à évaluer et la liste des éléments attendus.
+      Découpe la réponse en affirmations factuelles (une idée vérifiable par affirmation ; ignore les phrases sans contenu) et juge chacune ; puis juge chaque élément attendu.
+    format: |-
+      Réponds uniquement par un objet JSON de la forme :
+      {"claims": [{"text": "affirmation", "supported": true}], "key_points": [{"present": true, "evidence": "passage recopié mot pour mot de la réponse"}]}
+      avec exactement un objet par élément attendu, dans l'ordre. Si un élément est absent : {"present": false, "evidence": ""}.
+
+# Mise au point sur les 30 réponses déjà notées (lot 1).
+tuning:
+  references:
+    faithful: variant_classification_not_counted   # r03, r09, r27, r30 passent à « oui »
+    complete: annotations                          # annotations.json tel quel
+  faithful_overrides: [r03, r09, r27, r30]
+  choice: >-
+    meilleur min(kappa fidélité, kappa complétude) sur le lot 1 ; à égalité, le moins cher.
+    Au plus trois versions du prompt.
+  budget_usd: 0.60          # plafond commun à la mise au point et à la préparation du lot 2
+
+selected: null              # {judge, prompt}, rempli après la mise au point, avant verrouillage
+
+# Vérification sur 30 réponses jamais notées (lot 2).
+verification:
+  answers: 30               # 10 par LLM, 5 par prompt
+  balance: judge_v1         # environ moitié bonnes, moitié mauvaises selon le juge v1
+  exclude: [lot1, out_of_corpus, full_refusal, judge_v1_error]
+  unit: >-
+    l'annotateur note chaque affirmation (découpage du juge retenu, affiché sans son avis)
+    et chaque élément attendu
+  criterion: >-
+    kappa de Cohen ≥ 0,6 (estimation ponctuelle) sur les affirmations ET sur les éléments
+    attendus, toutes réponses confondues ; IC 95 % par bootstrap sur les réponses (2000
+    tirages, graine 2026). Kappa par réponse entière rapporté à titre indicatif.
+  min_kappa: 0.6
+  on_failure: >-
+    on arrête d'ajuster le juge ; décision sur les mesures sans juge (citations, refus,
+    macro-F1) ; notes du juge seulement indicatives.

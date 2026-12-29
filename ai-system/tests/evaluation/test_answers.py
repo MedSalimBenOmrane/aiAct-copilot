@@ -108,3 +108,34 @@ def test_refusal_with_explanation_only_is_full() -> None:
     assert refusal_kind(answered, SENT) == "partial"
     classified = SENT + "\nClassification : haut risque"
     assert refusal_kind(classified, SENT) == "partial"
+
+
+def test_refusal_variants_without_the_official_verb() -> None:
+    from aiact.evaluation.answers import refusal_kind
+
+    for opener in (
+        "Les passages fournis ne contiennent pas d'informations spécifiques sur le CRA.",
+        "Les passages fournis ne contiennent aucune information concernant l'annexe XVI.",
+        "Les passages fournis ne contiennent aucune mention de l'article 120.",
+        "Les passages fournis ne mentionnent pas spécifiquement l'article 5, point m).",
+        "Les extraits fournis ne précisent pas le montant exact.",
+    ):
+        assert refusal_kind(opener + " Il manque le texte concerné.", SENT) == "full", opener
+    told = "Les extraits fournis ne précisent pas le montant. Le fournisseur paie [1]."
+    assert refusal_kind(told, SENT) == "partial"
+    assert refusal_kind("Les extraits précisent que le fournisseur paie [1].", SENT) == "answer"
+
+
+def test_citations_with_point_suffix() -> None:
+    from aiact.evaluation.answers import parse_citations
+
+    assert parse_citations("selon [8a] et [1.d], puis [3(b)] et [2, 4, 5h]") == [8, 1, 3, 2, 4, 5]
+    assert parse_citations("les points [a], [i] et [...] ne sont pas des extraits") == []
+
+
+def test_strip_classification_line() -> None:
+    from aiact.evaluation.answers import has_classification, strip_classification
+
+    text = "Le système est interdit [1].\n\n**Classification : interdit**\n"
+    assert strip_classification(text).strip() == "Le système est interdit [1]."
+    assert has_classification(text) and not has_classification("Aucune ligne.")

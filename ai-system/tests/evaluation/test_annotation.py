@@ -115,3 +115,52 @@ def test_kappa_report_gives_raw_agreement_and_intervals() -> None:
     assert f["agreement"] == pytest.approx(29 / 30)
     assert f["agreement_ci"][0] < 29 / 30 < f["agreement_ci"][1]
     assert f["kappa_ci"][0] <= f["kappa"] <= f["kappa_ci"][1]
+
+
+# --- Lot 2 : notes par affirmation et par élément attendu -------------------------------
+
+
+def _detail_item(rid: str) -> dict:
+    return {
+        "id": rid,
+        "question": "Q ?",
+        "answer": "Réponse [1].",
+        "passages": ["extrait un", "extrait deux"],
+        "cited": [1],
+        "key_points": ["élément A", "élément B"],
+        "claims": ["Affirmation une.", "Affirmation deux."],
+    }
+
+
+def test_detail_page_shows_instructions_and_claims_without_verdict() -> None:
+    from aiact.evaluation.annotation import render_detail_html
+
+    page = render_detail_html([_detail_item("r01")], "CONSIGNE-X\n- point")
+    assert page.index("CONSIGNE-X") < page.index('id="r01"')
+    assert "Affirmation une." in page and 'name="claims-r01-1"' in page
+    assert 'name="key_points-r01-0"' in page
+    for word in ("supported", "present", "evidence", "judge", "unproven"):
+        assert word not in page
+
+
+def test_detail_kappa_pools_units_and_bootstraps_answers() -> None:
+    from aiact.evaluation.annotation import detail_kappa_report
+
+    key = {
+        "r01": {"claims": [True, False], "key_points": [True, True]},
+        "r02": {"claims": [True, True, False], "key_points": [False, True]},
+        "r03": {"claims": [False], "key_points": [False]},
+    }
+    same = {
+        r: {u: {str(i): v for i, v in enumerate(key[r][u])} for u in ("claims", "key_points")}
+        for r in key
+    }
+    rep = detail_kappa_report(same, key, min_kappa=0.6, seed=1)
+    assert rep["claims"]["n"] == 6 and rep["claims"]["kappa"] == 1.0
+    assert rep["key_points"]["n"] == 5 and rep["passed"]
+    assert rep["answer_level"]["faithful"]["n"] == 3 and rep["missing"] == []
+    flipped = {r: {u: {i: not v for i, v in d.items()} for u, d in same[r].items()} for r in same}
+    bad = detail_kappa_report(flipped, key, min_kappa=0.6, seed=1)
+    assert bad["claims"]["kappa"] < 0 and not bad["passed"]
+    partial = {"r01": same["r01"], "r02": {"claims": {"0": True}, "key_points": {}}}
+    assert detail_kappa_report(partial, key, min_kappa=0.6)["missing"] == ["r02", "r03"]

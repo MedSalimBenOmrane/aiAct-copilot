@@ -14,6 +14,7 @@ Repris du dépôt de référence, avec trois corrections :
 
 import json
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
@@ -140,6 +141,110 @@ class GroupedJudge:
             "coverage": sum(kps) / len(kps) if kps else None,
             "claims": claims,
             "key_points": kps,
+        }
+
+
+# --- Juge v2 (phase 3) : preuve citée pour chaque élément attendu -----------------------
+
+_ELLIPSIS = re.compile(r"…|\.{3}")
+_NOISE = re.compile(r"\[[^\]\n]{0,12}\]|[*_`#]")
+
+
+def _norm(text: str) -> str:
+    text = unicodedata.normalize("NFKD", _NOISE.sub(" ", text).lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = text.replace("’", "'").replace("‘", "'")
+    return " ".join(text.split())
+
+
+def quoted_in(evidence: str, text: str) -> bool:
+    """Le passage cité par le juge figure-t-il dans la réponse ? Comparaison sans casse,
+    accents, Markdown ni citations [n] ; « … » sépare des fragments, tous exigés."""
+    body = _norm(text)
+    fragments = [_norm(f).strip(" «»\"'.,;:!?()") for f in _ELLIPSIS.split(evidence)]
+    fragments = [f for f in fragments if f]
+    return bool(fragments) and all(f in body for f in fragments)
+
+
+class EvidenceJudge:
+    """Juge v2 : un appel par réponse (consignes dans `system`, fixées par le protocole v2).
+
+    - La ligne « Classification : X » est retirée avant l'appel (le macro-F1 la mesure).
+    - Pour chaque élément attendu, le juge cite le passage de la réponse qui le prouve ; un
+      élément déclaré présent sans passage, ou dont le passage ne figure pas dans la réponse,
+      est compté absent (`unproven`).
+    - Sortie inutilisable : une seule nouvelle demande, qui rappelle l'erreur (autre clé de
+      cache) ; au second échec, `JudgeParseError`.
+    """
+
+    def __init__(self, llm: LLM, system: str, *, retries: int = 1) -> None:
+        self._llm, self._system, self._retries = llm, system, retries
+
+    def evaluate(
+        self,
+        answer: str,
+        contexts: Sequence[str],
+        key_points: Sequence[str],
+        *,
+        question: str = "",
+    ) -> dict:
+        from aiact.evaluation.answers import strip_classification
+
+        body = strip_classification(answer).strip()
+        passages = "\n\n".join(f"[{i + 1}] {c}" for i, c in enumerate(contexts))
+        expected = "\n".join(f"{i + 1}. {k}" for i, k in enumerate(key_points)) or "(aucun)"
+        prompt = (
+            f"Question :\n{question}\n\nExtraits :\n{passages}\n\nRéponse :\n{body}\n\n"
+            f"Éléments attendus :\n{expected}"
+        )
+        error = ""
+        for attempt in range(self._retries + 1):
+            ask = (
+                prompt
+                if not error
+                else (
+                    f"{prompt}\n\nTa sortie précédente était inutilisable ({error}). "
+                    "Réponds uniquement par l'objet JSON demandé."
+                )
+            )
+            try:
+                out = self._parse(self._llm.generate(self._system, ask).text, body, key_points)
+            except JudgeParseError as e:
+                error = str(e)
+                continue
+            return {**out, "attempts": attempt + 1}
+        raise JudgeParseError(error)
+
+    @staticmethod
+    def _parse(text: str, body: str, key_points: Sequence[str]) -> dict:
+        data = _parse_json(text)
+        claims, kps = data.get("claims"), data.get("key_points")
+        if not isinstance(claims, list) or not all(
+            isinstance(c, dict)
+            and isinstance(c.get("text"), str)
+            and isinstance(c.get("supported"), bool)
+            for c in claims
+        ):
+            raise JudgeParseError("`claims` : liste de {text, supported} attendue")
+        if (
+            not isinstance(kps, list)
+            or len(kps) != len(key_points)
+            or not all(
+                isinstance(k, dict)
+                and isinstance(k.get("present"), bool)
+                and isinstance(k.get("evidence", ""), str)
+                for k in kps
+            )
+        ):
+            raise JudgeParseError("`key_points` : un {present, evidence} par élément attendu")
+        proven = [k["present"] and quoted_in(k.get("evidence", ""), body) for k in kps]
+        return {
+            "faithfulness": sum(c["supported"] for c in claims) / len(claims) if claims else None,
+            "coverage": sum(proven) / len(proven) if proven else None,
+            "claims": claims,
+            "key_points": proven,
+            "evidence": [k.get("evidence", "") for k in kps],
+            "unproven": sum(k["present"] for k in kps) - sum(proven),
         }
 
 

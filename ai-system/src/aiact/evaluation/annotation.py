@@ -234,3 +234,170 @@ def kappa_report(
 
 def dumps(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=1)
+
+
+# --- Lot 2 : notes par affirmation et par élément attendu -------------------------------
+
+UNITS = {
+    "claims": ("Affirmations (découpage du juge)", "soutenue par les extraits ?"),
+    "key_points": ("Éléments attendus", "présent dans la réponse ?"),
+}
+
+
+def _detail_html(item: Mapping[str, Any]) -> str:
+    e = html.escape
+    cited = set(item.get("cited", []))
+    shown = (
+        "".join(
+            f"<p><b>[{i}]</b> {e(t)}</p>" for i, t in enumerate(item["passages"], 1) if i in cited
+        )
+        or "<p>(aucun extrait cité)</p>"
+    )
+    folded = "".join(
+        f"<p><b>[{i}]</b> {e(t)}</p>" for i, t in enumerate(item["passages"], 1) if i not in cited
+    )
+    rid = e(item["id"])
+    blocks = ""
+    for unit, (title, ask) in UNITS.items():
+        rows = (
+            "".join(
+                f"<li>{e(text)}<br><small>{ask}</small> "
+                f'<label><input type="radio" name="{unit}-{rid}-{n}" value="oui"> oui</label> '
+                f'<label><input type="radio" name="{unit}-{rid}-{n}" value="non"> non</label></li>'
+                for n, text in enumerate(item[unit])
+            )
+            or "<li>(aucun)</li>"
+        )
+        blocks += f'<p><b>{title} :</b></p><ol start="1">{rows}</ol>'
+    return (
+        f'<section id="{rid}"><h2>{rid}</h2><p><b>Question :</b> {e(item["question"])}</p>'
+        f"<p><b>Extraits cités :</b></p>{shown}"
+        f"<details><summary>Autres extraits ({len(item['passages']) - len(cited)})</summary>"
+        f"{folded}</details>"
+        f'<div class="answer">{e(item["answer"])}</div>{blocks}</section>'
+    )
+
+
+_DETAIL_SCRIPT = """<script>
+const KEY = "aiact-phase3-lot2";
+const TOTAL = __UNITS__;
+const notes = JSON.parse(localStorage.getItem(KEY) || "{}");
+function refresh() {
+  let done = 0;
+  for (const id in notes) for (const u in notes[id]) done += Object.keys(notes[id][u]).length;
+  document.getElementById("count").textContent = done + " / " + TOTAL + " notes";
+}
+document.querySelectorAll("input[type=radio]").forEach(r => {
+  const [unit, id, n] = r.name.split("-");
+  if (notes[id] && notes[id][unit] && notes[id][unit][n] === (r.value === "oui")) r.checked = true;
+  r.addEventListener("change", () => {
+    notes[id] = notes[id] || {claims: {}, key_points: {}};
+    notes[id][unit] = notes[id][unit] || {};
+    notes[id][unit][n] = r.value === "oui";
+    localStorage.setItem(KEY, JSON.stringify(notes));
+    refresh();
+  });
+});
+document.getElementById("export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(notes, null, 1)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "annotations.json";
+  a.click();
+});
+document.getElementById("import").addEventListener("change", ev => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  file.text().then(t => {
+    Object.assign(notes, JSON.parse(t));
+    localStorage.setItem(KEY, JSON.stringify(notes));
+    location.reload();
+  });
+});
+refresh();
+</script></body></html>
+"""
+
+
+def render_detail_html(items: Sequence[Mapping[str, Any]], instructions: str) -> str:
+    """Page du lot 2 : consignes en haut, puis chaque affirmation (découpage du juge, sans
+    son avis) et chaque élément attendu à noter oui / non. Reprise possible (navigateur,
+    import d'un export)."""
+    head = _PAGE.split("__ITEMS__")[0]
+    head = head.replace("Calibrage du juge (aveugle)", "Vérification du juge v2 (aveugle)")
+    head = head.replace(
+        "<b>Calibrage du juge</b> : notez chaque réponse par oui ou non.",
+        "<b>Vérification du juge v2</b> : notez chaque affirmation et chaque élément.",
+    )
+    consignes = "<br>".join(html.escape(line) for line in instructions.splitlines())
+    body = "\n".join(_detail_html(i) for i in items)
+    units = sum(len(i["claims"]) + len(i["key_points"]) for i in items)
+    return (
+        f'{head}<section id="consignes"><h2>Consignes</h2><p>{consignes}</p></section>\n'
+        f"{body}\n{_DETAIL_SCRIPT.replace('__UNITS__', str(units))}"
+    )
+
+
+def _pooled(rids: Sequence[str], pairs: Mapping[str, list[tuple[bool, bool]]]) -> list:
+    return [p for r in rids for p in pairs[r]]
+
+
+def detail_kappa_report(
+    human: Mapping[str, Mapping[str, Mapping[str, bool]]],
+    key: Mapping[str, Mapping[str, Any]],
+    *,
+    min_kappa: float,
+    seed: int = 2026,
+    n_boot: int = 2000,
+) -> dict[str, Any]:
+    """Kappa annotateur / juge sur les affirmations et sur les éléments attendus, toutes
+    réponses confondues ; IC 95 % par bootstrap sur les réponses. Seules les réponses
+    entièrement notées comptent (`missing` sinon). Kappa par réponse entière : indicatif."""
+    done = [
+        r
+        for r in sorted(key)
+        if r in human and all(len(human[r].get(u, {})) == len(key[r][u]) for u in UNITS)
+    ]
+    report: dict[str, Any] = {"missing": [r for r in sorted(key) if r not in done]}
+    rng = random.Random(seed)
+    boots = [[rng.choice(done) for _ in done] for _ in range(n_boot)] if done else []
+    for unit in UNITS:
+        pairs = {
+            r: [(bool(human[r][unit][str(i)]), bool(j)) for i, j in enumerate(key[r][unit])]
+            for r in done
+        }
+        flat = _pooled(done, pairs)
+        if not flat:
+            report[unit] = {"n": 0, "kappa": None}
+            continue
+        h, j = zip(*flat, strict=True)
+        values = sorted(
+            cohen_kappa(*zip(*s, strict=True)) for s in (_pooled(b, pairs) for b in boots) if s
+        )
+        agree = sum(a == b for a, b in flat)
+        report[unit] = {
+            "n": len(flat),
+            "kappa": cohen_kappa(h, j),
+            "kappa_ci": [values[int(0.025 * len(values))], values[int(0.975 * len(values)) - 1]],
+            "agreement": agree / len(flat),
+            "agreement_ci": list(_wilson(agree, len(flat))),
+        }
+    whole = {}
+    for crit, unit in (("faithful", "claims"), ("complete", "key_points")):
+        rows = [r for r in done if key[r][unit]]
+        hv = [all(human[r][unit][str(i)] for i in range(len(key[r][unit]))) for r in rows]
+        jv = [all(key[r][unit]) for r in rows]
+        whole[crit] = {
+            "n": len(rows),
+            "kappa": cohen_kappa(hv, jv) if rows else None,
+            "kappa_ci": _kappa_ci(hv, jv, seed=seed) if rows else None,
+            "agreement": sum(a == b for a, b in zip(hv, jv, strict=True)) / len(rows)
+            if rows
+            else None,
+        }
+    report["answer_level"] = whole
+    report["passed"] = all(
+        report[u].get("kappa") is not None and report[u]["kappa"] >= min_kappa for u in UNITS
+    )
+    report["annotated"] = len(done)
+    return report

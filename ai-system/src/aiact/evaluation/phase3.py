@@ -32,7 +32,12 @@ import yaml
 
 from aiact.config import AI_SYSTEM_ROOT
 from aiact.domain.models import Chunk
-from aiact.evaluation.answers import citation_metrics, parse_classification, refusal_kind
+from aiact.evaluation.answers import (
+    citation_metrics,
+    has_classification,
+    parse_classification,
+    refusal_kind,
+)
 from aiact.evaluation.phase2 import token_window
 
 PROTOCOL_PATH = AI_SYSTEM_ROOT / "config" / "phase3_generation.yaml"
@@ -282,6 +287,8 @@ def score_answer(
         "partial_refusal": kind == "partial",
         "correct_refusal": None if in_corpus else refused,  # hors corpus : refus complet seul
         "false_refusal": refused if in_corpus else None,
+        # classification ajoutée alors que la question n'en demande pas (rapportée)
+        "unrequested_classification": qtype != "classification" and has_classification(text),
     }
     if in_corpus and not refused:  # refus partiel : noté normalement
         out.update(citation_metrics(text, passages, units))
