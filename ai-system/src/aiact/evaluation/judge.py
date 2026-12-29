@@ -146,24 +146,25 @@ class GroupedJudge:
 
 # --- Juge v2 (phase 3) : preuve citée pour chaque élément attendu -----------------------
 
-_ELLIPSIS = re.compile(r"…|\.{3}")
-_NOISE = re.compile(r"\[[^\]\n]{0,12}\]|[*_`#]")
+_ELLIPSIS = re.compile(r"\[\s*(?:…|\.{3})\s*\]|…|\.{3}")
+_NOISE = re.compile(r"\[[^\]\n]{0,12}\]|\[\d*\s*$")  # citations [n], citation coupée
 
 
 def _norm(text: str) -> str:
+    """Mots seuls : sans casse, accents, ponctuation, Markdown ni citations [n]."""
     text = unicodedata.normalize("NFKD", _NOISE.sub(" ", text).lower())
     text = "".join(c for c in text if not unicodedata.combining(c))
-    text = text.replace("’", "'").replace("‘", "'")
-    return " ".join(text.split())
+    return " ".join(re.findall(r"\w+", text))
 
 
 def quoted_in(evidence: str, text: str) -> bool:
     """Le passage cité par le juge figure-t-il dans la réponse ? Comparaison sans casse,
-    accents, Markdown ni citations [n] ; « … » sépare des fragments, tous exigés."""
+    accents, ponctuation, Markdown ni citations [n] ; « … » ou « [...] » sépare des
+    fragments, tous exigés, chacun formé de mots entiers."""
     body = _norm(text)
-    fragments = [_norm(f).strip(" «»\"'.,;:!?()") for f in _ELLIPSIS.split(evidence)]
+    fragments = [_norm(f) for f in _ELLIPSIS.split(evidence)]
     fragments = [f for f in fragments if f]
-    return bool(fragments) and all(f in body for f in fragments)
+    return bool(fragments) and all(f" {f} " in f" {body} " for f in fragments)
 
 
 class EvidenceJudge:

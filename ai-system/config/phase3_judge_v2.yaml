@@ -1,7 +1,9 @@
 # Phase 3 : protocole v2 du juge (le protocole de génération phase3_generation.yaml reste
 # verrouillé et inchangé : réponses, poids, garde-fous et règle de décision identiques).
 #
-# STATUT : NON VERROUILLÉ (mise au point en cours sur les 30 réponses déjà notées).
+# STATUT : VERROUILLÉ le 2026-12-29 (empreinte dans phase3_judge_v2.lock.json), après la
+# mise au point sur les 30 réponses déjà notées (lot 1). Aucune version n'atteint 0,6 sur le
+# lot 1 ; la vérification sur le lot 2 (jamais noté) tranche.
 #
 # Pourquoi une v2 : le juge v1 (DeepSeek v3.2, consignes courtes) a échoué au calibrage :
 # kappa 0,05 en fidélité et 0,51 en complétude face à l'annotateur (accord entre deux IA).
@@ -46,6 +48,16 @@ prompts:
       Réponds uniquement par un objet JSON de la forme :
       {"claims": [{"text": "affirmation", "supported": true}], "key_points": [{"present": true, "evidence": "passage recopié mot pour mot de la réponse"}]}
       avec exactement un objet par élément attendu, dans l'ordre. Si un élément est absent : {"present": false, "evidence": ""}.
+  v2.1:   # mêmes consignes ; méthode précisée après les désaccords de v2.0 sur le lot 1
+    preamble: |-
+      Tu es un évaluateur strict et impartial de réponses juridiques sur l'AI Act et le RGPD. Tu reçois la question, des extraits numérotés, la réponse à évaluer et la liste des éléments attendus.
+      Découpe la réponse en affirmations factuelles (une idée vérifiable par affirmation ; ignore les phrases sans contenu) et juge chacune ; puis juge chaque élément attendu.
+      Méthode pour la fidélité : compare chaque affirmation aux extraits seulement, jamais à tes connaissances (une affirmation exacte en droit mais absente des extraits n'est pas soutenue) ; vérifie mot pour mot les citations entre guillemets et chaque condition, délai, seuil ou exception. Une conclusion qui applique une règle des extraits aux faits de la question est soutenue, même si les extraits ne mentionnent pas ces faits.
+      Méthode pour la complétude : décompose chaque élément attendu en ses conditions, délais et qualificatifs (par exemple « dans les meilleurs délais » ou « libre, spécifique, éclairée et univoque ») ; l'élément n'est présent que si chacun figure dans la réponse.
+    format: |-
+      Réponds uniquement par un objet JSON de la forme :
+      {"claims": [{"text": "affirmation", "supported": true}], "key_points": [{"present": true, "evidence": "passage recopié mot pour mot de la réponse"}]}
+      avec exactement un objet par élément attendu, dans l'ordre. « evidence » est une copie exacte d'un passage de la RÉPONSE, jamais de l'élément attendu ni des extraits ; tu peux omettre des mots avec « … ». Si un élément est absent : {"present": false, "evidence": ""}.
 
 # Mise au point sur les 30 réponses déjà notées (lot 1).
 tuning:
@@ -58,7 +70,14 @@ tuning:
     Au plus trois versions du prompt.
   budget_usd: 0.60          # plafond commun à la mise au point et à la préparation du lot 2
 
-selected: null              # {judge, prompt}, rempli après la mise au point, avant verrouillage
+# Mise au point (lot 1, 30 réponses, accord entre deux IA) : kappa fidélité / complétude
+#   qwen3-235b-2507 v2.0 : 0,44 / 0,43   (0,047 $)
+#   qwen3-235b-2507 v2.1 : 0,44 / 0,51   (0,048 $)
+#   deepseek-v3.2   v2.0 : 0,52 / 0,47   (0,145 $)   <- meilleur min
+#   deepseek-v3.2   v2.1 : 0,36 / 0,63   (0,149 $)
+# Deux versions sur trois utilisées ; pas de troisième (budget restant 0,21 $, et 6 « non »
+# seulement en fidélité : IC très larges, risque d'ajuster au bruit).
+selected: {judge: deepseek-v3.2, prompt: v2.0}
 
 # Vérification sur 30 réponses jamais notées (lot 2).
 verification:

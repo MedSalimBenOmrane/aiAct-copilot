@@ -253,3 +253,18 @@ def test_v2_one_retry_then_error() -> None:
     assert llm.calls[1][1] != llm.calls[0][1]  # nouvelle demande, autre clé de cache
     with pytest.raises(JudgeParseError):
         EvidenceJudge(_Script("x", "y", good), "SYS").evaluate("Réponse.", ["a"], ["k1"])
+
+
+def test_v2_evidence_tolerates_bracket_ellipsis_punctuation_and_cut_citation() -> None:
+    from aiact.evaluation.judge import quoted_in
+
+    text = (
+        "« Sous-traitant » : la personne physique ou morale, l'autorité publique, qui traite.\n"
+        "* Contexte : risques."
+    )
+    assert quoted_in(
+        "« sous-traitant » : la personne physique ou morale [...] qui traite. [11", text
+    )
+    assert quoted_in("la personne physique ou morale […] qui traite", text)
+    assert quoted_in("traite. Contexte risques", text)
+    assert not quoted_in("la personne morale qui traite", text)

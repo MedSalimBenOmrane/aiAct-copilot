@@ -1,0 +1,8 @@
+{
+ "protocol_hash": "49861c902c760883f87037de9c27d1fc7de5a88ab45ab38960c591042a6ebe2a",
+ "generation_lock": "64255cb43e690e38f2831bc3b605de96e82879a181153d0061904fedced9e32e",
+ "selected": {
+  "judge": "deepseek-v3.2",
+  "prompt": "v2.0"
+ }
+}
