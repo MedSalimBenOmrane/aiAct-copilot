@@ -49,9 +49,10 @@ m[1].metric(
     help="Part des articles attendus présents dans les extraits donnés au LLM (dev)",
 )
 m[2].metric(
-    "Citations, refus et classification justes",
+    "Réponses justes (score)",
     f"{fr(win['score'])} sur 1",
-    help="Score de la règle de secours, sans juge IA (questions de mise au point)",
+    help="Citations, refus et classification justes : score de la règle de secours, sans "
+    "juge IA, de 0 à 1 (questions de mise au point)",
 )
 m[3].metric(
     "Coût pour 1 000 questions",

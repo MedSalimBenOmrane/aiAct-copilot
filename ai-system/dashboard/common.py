@@ -24,6 +24,7 @@ AUTHOR = {
 # Palette de référence (skill dataviz, mode clair validé) : emplacements dans l'ordre fixe.
 SERIES = ["#257de0", "#f47230", "#00b894"]  # bleu, orange, aqua (3 premiers : tous couples OK)
 TEXT_SECONDARY = "#666666"
+NEUTRAL = "#8c8c8c"  # gris des références (« sans reranker ») : contraste 3,4:1 sur blanc
 GRID = "#e6e6e6"
 GOOD, CRITICAL = "#0aac23", "#dc3c3d"  # statut : toujours avec icône et libellé
 
@@ -96,10 +97,11 @@ def ci_chart(
     top_axis: bool = False,
     order: list[str] | None = None,
     label_limit: int = 380,
+    colors: list[str] | None = None,
 ) -> alt.Chart:
     """Point (moyenne) et trait (IC 95 %) par ligne ; couleur = rôle ou entité (ordre fixe
     de la palette), légende en haut ; survol sur le trait et le point."""
-    scale = alt.Scale(domain=groups, range=SERIES[: len(groups)])
+    scale = alt.Scale(domain=groups, range=colors or SERIES[: len(groups)])
     color = alt.Color(
         f"{group}:N",
         scale=scale,

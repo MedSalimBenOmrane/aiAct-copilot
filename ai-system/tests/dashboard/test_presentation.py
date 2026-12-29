@@ -250,7 +250,7 @@ def test_home_shows_author_status_and_configurations(pages):
     assert "LinkedIn" in text and "agent, l'API et le site web" in text
     labels = [m.label for m in pages["accueil"].metric]
     assert "Configurations comparées" in labels
-    assert "Citations, refus et classification justes" in labels
+    assert "Réponses justes (score)" in labels
     assert any(str(m.value).endswith("sur 1") for m in pages["accueil"].metric)
 
 
@@ -328,3 +328,49 @@ def test_root_readme_matches_exported_figures():
     assert f"{k['cost_per_1000_usd']:.2f}".replace(".", ",") + " $ pour 1 000" in readme
     assert (ROOT.parent / "docs/img/accueil.jpg").stat().st_size < 300_000
     assert "Démo en ligne" in readme
+
+
+def _vega_charts(at: AppTest) -> list:
+    out = []
+
+    def walk(node) -> None:
+        if getattr(node, "type", None) == "vega_lite_chart":
+            out.append(node.proto)
+        children = getattr(node, "children", None)
+        if isinstance(children, dict):
+            for child in children.values():
+                walk(child)
+
+    walk(at._tree)
+    return out
+
+
+def _color_domains(spec: dict) -> list[tuple[str, list]]:
+    found = []
+    for layer in [spec, *spec.get("layer", [])]:
+        color = layer.get("encoding", {}).get("color", {})
+        if "field" in color and "domain" in color.get("scale", {}):
+            found.append((color["field"], color["scale"]["domain"]))
+    return found
+
+
+def test_every_phase2_row_is_drawn(pages):
+    """Chaque ligne du tableau de la phase 2 a sa catégorie dans la palette des deux
+    graphiques : une catégorie hors du domaine de couleur n'est pas tracée."""
+    import pyarrow as pa
+
+    names = {r["name"] for r in _json("phase2.json")["rows"]}
+    checked = 0
+    for proto in _vega_charts(pages["comparaison"]):
+        spec = json.loads(proto.spec)
+        domains = [d for f, d in _color_domains(spec) if f == "où"]
+        if not domains:
+            continue
+        drawn: set[str] = set()
+        for ds in proto.datasets:
+            table = pa.ipc.open_stream(ds.data.data).read_all().to_pandas()
+            if {"name", "où"} <= set(table.columns):
+                drawn |= set(table.loc[table["où"].isin(domains[0]), "name"])
+        assert drawn == names, names - drawn
+        checked += 1
+    assert checked >= 2  # graphique IC et nuage qualité-latence

@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 from common import (
     FR_LABEL,
+    NEUTRAL,
     NOT_SIGNIFICANT,
     SERIES,
     _axis,
@@ -198,8 +199,10 @@ with t2:
     )
     df = pd.DataFrame(rows)
     df["ic"] = [ci(a, b) for a, b in zip(df["low"], df["high"], strict=True)]
-    df["où"] = df["where"].str.split(" ").str[0]
-    groups = ["local", "cloud"]
+    # Couleur par famille ; « aucun » (où = « — ») en gris neutre, comme référence.
+    df["où"] = ["sans reranker" if w == "—" else w.split(" ")[0] for w in df["where"]]
+    groups = ["local", "cloud", "sans reranker"]
+    colors = [SERIES[0], SERIES[1], NEUTRAL]
     left, right = st.container(), st.container()
     with left:
         st.markdown("**Qualité** (score composite, IC 95 %)")
@@ -212,6 +215,7 @@ with t2:
                 high="high",
                 group="où",
                 groups=groups,
+                colors=colors,
                 x_title="Score composite",
                 x_domain=(0.3, 0.8),
                 row=34,
@@ -248,7 +252,7 @@ with t2:
         )
         color = alt.Color(
             "où:N",
-            scale=alt.Scale(domain=groups, range=SERIES[:2]),
+            scale=alt.Scale(domain=groups, range=colors),
             legend=alt.Legend(orient="top", title=None),
         )
         pts = base.mark_circle(size=120, opacity=1, stroke="white", strokeWidth=2).encode(
