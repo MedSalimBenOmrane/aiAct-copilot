@@ -156,7 +156,7 @@ def _load_rows() -> list[dict[str, Any]]:
             weights=weights,
         )
         m["fallback"] = fallback_score(m, in_corpus=bool(g.units), qtype=g.type)
-        rows.append({**r, "metrics": m, "expected_risk": list(g.expected_risk)})
+        rows.append({**r, "metrics": m, "expected_risk": list(g.expected_risk), "lang": g.lang})
     return rows
 
 
@@ -258,6 +258,113 @@ def analyze() -> dict[str, Any]:
     }
 
 
+PHASE3_EXPERIMENT = "phase3_generation"
+SCORE_LABEL = "Score de la règle de secours (sans juge)"
+_RUN_METRICS = (
+    "citation_f1", "citation_precision", "citations_valid", "correct_refusal",
+    "false_refusal", "partial_refusal", "macro_f1", "truncated",
+    "unrequested_classification", "latency_p95", "cost_per_1000",
+)  # fmt: skip
+
+
+def _fr(x: float) -> str:
+    return f"{x:.2f}".replace(".", ",")
+
+
+def notice(kappas: tuple[float, float]) -> str:
+    return (
+        "Le juge IA n'a pas été validé : kappa "
+        f"{_fr(kappas[0])} sur les affirmations et {_fr(kappas[1])} sur les éléments attendus "
+        "(lot 2, accord entre deux IA, seuil 0,6). Le score affiché est celui de la règle de "
+        "secours, sans juge (citations, refus, classification) : la fidélité et la complétude "
+        "du texte ne sont pas mesurées de façon fiable."
+    )
+
+
+def log_phase3(
+    tracker: Any,
+    result: Mapping[str, Any],
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    kappas: tuple[float, float],
+) -> None:
+    """Enregistre la phase 3 dans MLflow : un run par couple (score de secours), un run
+    `_decision` avec l'avertissement et les notes du juge v1 (indicatif)."""
+    d = result["decision"]
+    for name, m in result["table"].items():
+        comp = d["comparisons"].get(name)
+        metrics = {
+            "composite": m["score"],
+            "composite.ci_low": m["score_ci"][0],
+            "composite.ci_high": m["score_ci"][1],
+            "latency_s": m["latency_median"],
+            **{k: m.get(k) for k in _RUN_METRICS},
+        }
+        if comp:
+            diff = comp["diff_vs_best"]
+            metrics |= {
+                "diff_vs_best": diff[0],
+                "diff_vs_best.ci_low": diff[1],
+                "diff_vs_best.ci_high": diff[2],
+                "p_holm": comp["p_holm"],
+            }
+        role = (
+            "gagnant" if name == d["winner"]
+            else "exclu" if name in d["excluded"]
+            else "ex aequo" if name in d["tied"]
+            else "candidat"
+        )  # fmt: skip
+        per_q = {
+            r["question_id"]: {
+                "type": r["type"],
+                "lang": r.get("lang", ""),
+                "composite": r["metrics"]["fallback"],
+                "cost": r["cost"],
+                "latency": r["latency"],
+                "metrics": {"citation_f1": r["metrics"].get("citation_f1")},
+            }
+            for r in rows
+            if f"{r['model']} / {r['prompt']}" == name
+        }
+        tracker.log_run(
+            PHASE3_EXPERIMENT,
+            name,
+            params={"score": "fallback"},
+            tags={"role": role, "violations": "; ".join(result["violations"].get(name, []))},
+            metrics=metrics,
+            artifacts={"per_question.json": per_q},
+        )
+    reason = f"{d['winner']} : meilleur score de secours parmi les couples éligibles"
+    if len(d["tied"]) > 1:
+        reason += " ; égalité avec " + ", ".join(n for n in d["tied"] if n != d["winner"])
+        reason += " (écart non significatif et < 0,03), départage : moins de refus à tort"
+    indicative = [
+        {"couple": n, **{k: v for k, v in x.items()}}
+        for n, x in result["judge_v1_indicative"]["pairs"].items()
+    ]
+    tracker.log_run(
+        PHASE3_EXPERIMENT,
+        "_decision",
+        params={},
+        tags={"role": "decision", "winner": d["winner"]},
+        metrics={},
+        artifacts={
+            "decision.json": {
+                "phase": PHASE3_EXPERIMENT,
+                "winner": d["winner"],
+                "best": d["best"],
+                "finalists": list(d["tied"]),
+                "reason": reason,
+                "excluded": d["excluded"],
+                "score_label": SCORE_LABEL,
+                "notice": notice(kappas),
+                "indicative": indicative,
+                "indicative_missing": result["judge_v1_indicative"]["missing"],
+            }
+        },
+    )
+
+
 if __name__ == "__main__":
     import json
     import sys
@@ -268,4 +375,15 @@ if __name__ == "__main__":
     (RUN_DIR / "decision_fallback.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=1), "utf-8"
     )
+    if "--mlflow" in sys.argv[1:]:  # une seule fois : la phase n'est jamais refaite
+        from aiact.config import load_config
+        from aiact.evaluation.dashboard_data import list_phases
+        from aiact.evaluation.tracking import MlflowTracker
+
+        tracker = MlflowTracker.from_config(load_config())
+        if PHASE3_EXPERIMENT in list_phases(tracker):
+            raise SystemExit(f"{PHASE3_EXPERIMENT} déjà enregistrée dans MLflow")
+        k = json.loads((RUN_DIR / "judge_v2" / "kappa2.json").read_text("utf-8"))
+        kappas = (k["claims"]["kappa"], k["key_points"]["kappa"])
+        log_phase3(tracker, result, _load_rows(), kappas=kappas)
     sys.stdout.write("ok\n")

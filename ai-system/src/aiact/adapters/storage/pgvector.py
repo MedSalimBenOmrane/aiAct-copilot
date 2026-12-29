@@ -9,9 +9,12 @@ Choix de conception :
   "legal_unit__bge-m3") : plusieurs index peuvent coexister sans migration.
 - La colonne `embedding` est de type `vector` sans dimension fixe, car la
   dimension dépend du modèle d'embedding retenu.
-- Recherche exacte (pas d'index ANN) : quelques milliers de passages, la
-  recherche exacte est rapide et donne exactement les mêmes résultats que la
-  recherche en mémoire de la phase 1 (garantie vérifiée par un test).
+- Recherche exacte (pas d'index ANN) : 1 753 passages, environ 5 ms par requête ;
+  un index HNSW ne ferait gagner que 3 ms et amputerait la fenêtre du reranker avec
+  les réglages par défaut (T-14, `eval/reports/t14_hnsw_report.md`).
+- Mêmes résultats que la recherche en mémoire de la phase 1 sur le jeu du test ; sur
+  le corpus réel, des quasi-égalités de score changent parfois l'ordre (99,8 % de la
+  fenêtre du reranker identique, voir T-14).
 - Score renvoyé = similarité cosinus (1 - distance), plus haut = plus pertinent.
 """
 

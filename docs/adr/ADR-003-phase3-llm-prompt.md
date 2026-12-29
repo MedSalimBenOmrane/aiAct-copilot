@@ -1,6 +1,7 @@
 # ADR-003 : LLM et prompt de génération (phase 3)
 
-- Statut : **brouillon**, en attente de la validation de l'utilisateur
+- Statut : **acceptée** le 2026-12-29 par l'utilisateur
+- Tickets : T-16 et T-17 (fermés) ; suites dans T-18
 - Date : 2026-12-29
 - Rapports :
   - `ai-system/eval/reports/phase3_report.md`
@@ -41,6 +42,26 @@ Prompt : A (libre), température 0, 800 tokens au plus.**
   valides 1,00, réponses coupées 0, macro-F1 0,72 [0,52 ; 0,98].
 - Les notes du juge v1 (indicatif, juge non validé) placent aussi Gemma A en tête.
 
+**Modèle de repli : Nova 2 Lite (`eu.amazon.nova-2-lite-v1:0`, profil UE, appelé depuis
+Stockholm) avec le prompt B**, si Gemma 4 31B est indisponible. Score de secours 0,651
+[0,573 ; 0,728], significativement sous Gemma A (écart −0,103, p Holm 0,006) ; garde-fous
+respectés ; 1,98 $ pour 1 000 questions, latence médiane 1,2 s.
+
+## Fin de vie
+
+Fiche AWS du modèle (consultée le 2026-12-29) :
+<https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-31b.html>
+
+- Cycle de vie : *Active* ; lancé le 31 mars 2026 ; pas encore de date de fin de vie.
+- **Fin de vie au plus tôt le 31 mars 2027** (« EOL no sooner than: March 31, 2027 »).
+- Période « legacy » d'au moins 6 mois, ouverte par l'annonce de la date de fin de vie :
+  plus de nouveaux clients, et les clients existants peuvent perdre l'accès après 15 jours
+  sans usage. D'après la politique AWS, seules les dates de la fiche du modèle comptent.
+- Disponible à Francfort (eu-central-1) en région seulement, sans profil inter-régions ;
+  uniquement via bedrock-mantle (pas de Converse ni d'InvokeModel).
+- Politique applicable : celle des modèles lancés avant le 7 septembre 2026 (page liée par
+  la fiche, non relue ici).
+
 ## Coûts et latence
 
 | Mesure | Gemma 4 31B / A |
@@ -60,30 +81,39 @@ bedrock-mantle (compatible OpenAI, signé SigV4). Rien d'autre.
 
 ## Limites
 
-- **Juge non validé** : le choix repose sur les citations, les refus et la classification.
-  Ni la fidélité ni la couverture du contenu ne sont mesurées de façon fiable. Une réponse
-  peut bien citer et mal raisonner.
+- **Le juge IA n'est pas validé** (kappa 0,30 et 0,43, accord entre deux IA) : la fidélité
+  et la complétude du texte ne sont donc pas mesurées de façon fiable. Le choix repose sur
+  les citations, les refus et la classification ; une réponse peut bien citer et mal
+  raisonner.
 - **Jeu de test et annotations faits par Claude**, sans validation humaine ; échantillons
   de calibrage équilibrés exprès.
 - **Claude Haiku 5.5 retiré** (biais de famille avec le jeu de test) ; Mistral Large 3
   écarté (pas de source AWS dans l'UE).
 - **Fin de vie de Ministral 3 14B** le 2027-04-25 : sans effet sur ce choix.
 - Gemma via bedrock-mantle n'apparaît pas dans CloudWatch : coût à confirmer sur la
-  facture. Date de fin de vie de Gemma 4 31B sur Bedrock non vérifiée.
+  facture.
+- Fin de vie de Gemma 4 31B possible dès le 31 mars 2027 (voir plus haut) ; repli prévu
+  sur Nova 2 Lite.
 - Gemma A ajoute une ligne « Classification » à 53 % des réponses qui n'en demandent pas.
 - Questions croisées AI Act / RGPD : score 0,47, le plus faible.
 
 ## Points ouverts
 
-1. Validation humaine d'un échantillon (au moins les 30 réponses du lot 2) pour savoir
+1. **T-18, classification non demandée** : l'application masquera la ligne
+   « Classification : X » quand la question ne demande pas de classer un système. Le prompt
+   et les résultats de la phase 3 ne changent pas.
+2. **T-18, questions croisées AI Act / RGPD** (score 0,47) : recherche par règlement dans
+   l'agent, comme prévu à l'ADR-002.
+3. Validation humaine d'un échantillon (au moins les 30 réponses du lot 2) pour savoir
    lequel des deux annotateurs IA a raison, avant de réutiliser un juge LLM.
-2. Classification non demandée : à traiter quand le routeur sera codé (pas avant la
-   demande de l'utilisateur).
-3. Rapport final sur le jeu de test (40 questions), une seule fois.
-4. Vérifier la fin de vie de Gemma 4 31B et le coût réel sur la facture AWS.
+4. Rapport final sur le jeu de test (40 questions), une seule fois.
+5. Coût réel de Gemma sur la facture AWS ; surveiller l'annonce de fin de vie.
 
 ## Conséquences
 
-- Le service de génération utilise Gemma 4 31B, prompt A, via l'adaptateur `MantleLLM`.
+- Le service de génération utilise Gemma 4 31B, prompt A, via l'adaptateur `MantleLLM` ;
+  repli sur Nova 2 Lite, prompt B, via `BedrockLLM` (Converse).
+- Recherche : exacte dans pgvector, sans index HNSW (T-14, fermé :
+  `ai-system/eval/reports/t14_hnsw_report.md`).
 - Aucun juge LLM n'est utilisé en production ; les mesures sans juge restent la référence
   de suivi jusqu'à une validation humaine.

@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 
 import altair as alt
+import pandas as pd
 import streamlit as st
 
 from aiact.config import load_config
@@ -24,10 +25,13 @@ TEXT_SECONDARY = "#666666"
 st.set_page_config(page_title="AI Act Copilot — évaluation", layout="wide")
 
 
-@st.cache_resource
 def tracker() -> MlflowTracker:
     # AIACT_TRACKING_DIR : autre dossier MLflow (tests, copie d'une autre machine).
-    override = os.environ.get("AIACT_TRACKING_DIR")
+    return _tracker(os.environ.get("AIACT_TRACKING_DIR"))
+
+
+@st.cache_resource
+def _tracker(override: str | None) -> MlflowTracker:  # un tracker par dossier MLflow
     if override:
         base = Path(override)
         return MlflowTracker(base / "mlflow.db", base / "mlruns")
@@ -50,13 +54,16 @@ if dec is not None:
     cols[1].metric("Meilleur score", dec["best"])
     cols[2].metric("Finalistes", ", ".join(dec["finalists"]))
     st.caption(dec["reason"])
+    if dec.get("notice"):
+        st.warning(dec["notice"])
     if dec["excluded"]:
         st.warning(
             "Exclus par les garde-fous : "
             + "; ".join(f"{k} ({', '.join(v)})" for k, v in dec["excluded"].items())
         )
 
-st.subheader("Score composite moyen et IC 95 %")
+score_label = (dec or {}).get("score_label") or "Score composite moyen"
+st.subheader(f"{score_label} et IC 95 %")
 base = alt.Chart(runs).encode(
     y=alt.Y("candidate:N", sort="-x", title=None),
     tooltip=[
@@ -76,6 +83,15 @@ points = base.mark_circle(color=SERIES, size=90, opacity=1, stroke="white", stro
     x="composite:Q"
 )
 st.altair_chart(intervals + points, width="stretch")
+
+if dec is not None and dec.get("indicative"):
+    with st.expander("Notes du juge v1 : indicatif, juge non validé"):
+        st.caption(
+            "Composite 0,40 couverture + 0,40 fidélité + 0,20 précision des citations. "
+            "Ces notes ne décident de rien : le juge a échoué au calibrage. "
+            "Questions manquantes : " + (", ".join(dec.get("indicative_missing", [])) or "aucune")
+        )
+        st.dataframe(pd.DataFrame(dec["indicative"]), width="stretch", hide_index=True)
 
 st.subheader("Tableau de comparaison")
 st.dataframe(runs.drop(columns=["run_id"]), width="stretch", hide_index=True)
