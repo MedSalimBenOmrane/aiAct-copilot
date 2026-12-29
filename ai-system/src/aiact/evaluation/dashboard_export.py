@@ -14,6 +14,7 @@ deux parties apparaissent ; l'explorateur ne contient que des questions de dev.
 import ast
 import gzip
 import json
+import re
 import statistics
 import subprocess
 from collections import Counter
@@ -122,9 +123,15 @@ def export_phase1() -> dict[str, Any]:
     w2 = d2["candidates"][d2["winner"]]["params"]
     final = f"{w2['chunking']}__{w2['embedding']}__{w2['method']}"
     proto = _yaml("phase1_indexation.yaml")
+    rows = _comparison_rows(d1)
+    rank = {r["id"]: i + 1 for i, r in enumerate(rows)}
     return {
         "n": len(d1["candidates"]),
-        "rows": _comparison_rows(d1),
+        "rows": rows,
+        "ranks": {f: rank[f] for f in finalists},
+        "added": sorted(set(finalists) - {d1["best"], d1["winner"]}),
+        "max_finalists": proto["decision"]["max_finalists"],
+        "tiebreak": proto["decision"]["tiebreak"],
         "best": d1["best"],
         "rule_winner": d1["winner"],
         "finalists": finalists,
@@ -152,7 +159,9 @@ def export_phase2() -> dict[str, Any]:
             {
                 "id": name,
                 "name": label(name),
-                "where": "cloud (Bedrock, Francfort)" if name in calib else "local (GPU)",
+                "where": "cloud (Bedrock, Francfort)"
+                if name in calib
+                else ("—" if name == "none" else "local (GPU)"),
                 "composite": t["composite"],
                 "low": t["low"],
                 "high": t["high"],
@@ -202,10 +211,27 @@ def export_phase2() -> dict[str, Any]:
         "reference": "qwen3-reranker-0.6b",
         "n_questions": d2c["n_questions"],
         "window": p2c.get("window"),
+        "rule_phase2": {
+            k: _yaml("phase2_reranking.yaml")["decision"][k]
+            for k in ("max_finalists", "tiebreak", "tiebreak_tolerance")
+        },
+        "rule_phase2c": p2c["rule"],
     }
 
 
 # --- Phase 3 ------------------------------------------------------------------------------
+
+
+def judge_v1_coverage(results: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    """Réponses notées par le juge v1 ; les autres : refus complets non jugés, erreurs."""
+    judged = [r for r in results if r.get("judge")]
+    rest = [r for r in results if not r.get("judge")]
+    return {
+        "answers": len(results),
+        "judged": len(judged),
+        "full_refusals": sum(r["metrics"]["refusal"] == "full" for r in rest),
+        "judge_errors": sum(bool(r.get("judge_error")) for r in rest),
+    }
 
 
 def export_phase3() -> dict[str, Any]:
@@ -271,6 +297,7 @@ def export_phase3() -> dict[str, Any]:
         ],
         "judge_v1_missing": ind["missing"],
         "winner_errors": d["winner_lowest"][:3],
+        "judge_v1_coverage": judge_v1_coverage(_jsonl(RUNS / "phase3" / "results.jsonl")),
     }
 
 
@@ -387,6 +414,26 @@ def export_architecture() -> dict[str, Any]:
 # --- Résumé et explorateur ------------------------------------------------------------------
 
 
+def count_configurations() -> int:
+    """Configurations différentes comparées dans les phases 1, 2, 2c et 3, chacune comptée
+    une fois (un trio « sans reranker » de la phase 2 est déjà une configuration de la
+    phase 1 ; Qwen3 et « aucun » de la phase 2c reprennent des lignes de la phase 2)."""
+    d1 = _json(RUNS / "phase1_indexation" / "decision.json")
+    d2 = _json(RUNS / "phase2_reranking" / "decision.json")
+    d2c = _json(RUNS / "phase2c" / "decide.json")
+    d3 = _json(RUNS / "phase3" / "decision_fallback.json")
+
+    def trio(p: Mapping[str, Any]) -> tuple[str, str, str]:
+        return (p["chunking"], p.get("embedding", "-"), p["method"])
+
+    keys = {(*trio(c["params"]), "none", "-") for c in d1["candidates"].values()}
+    keys |= {(*trio(c["params"]), c["params"]["reranker"], "-") for c in d2["candidates"].values()}
+    prod = trio(d2["candidates"][d2["winner"]]["params"])
+    keys |= {(*prod, r, "-") for r in d2c["table"]}
+    keys |= {(*prod, d2c["winner"], pair) for pair in d3["table"]}
+    return len(keys)
+
+
 def export_summary(p2: Mapping, p3: Mapping, ev: Mapping, costs: Mapping) -> dict[str, Any]:
     proto3 = _yaml("phase3_generation.yaml")
     p2c = _yaml("phase2c_cloud.yaml")
@@ -409,6 +456,7 @@ def export_summary(p2: Mapping, p3: Mapping, ev: Mapping, costs: Mapping) -> dic
     return {
         "pipeline": steps,
         "key_figures": {
+            "configurations": count_configurations(),
             "questions": ev["gold"]["total"],
             "article_recall_4000": rr["article_recall_4000"],
             "cost_per_1000_usd": rr["cost_per_1000_usd"] + llm["cost_per_1000"],
@@ -428,9 +476,19 @@ def _labels(units: Sequence[str]) -> list[str]:
             lab = unit_label(u)
         except Exception:  # unité non canonique : affichée telle quelle
             lab = u
+        lab = latin_suffix(lab)
         if lab not in out:
             out.append(lab)
     return out
+
+
+_LATIN = {"a": "bis", "b": "ter", "c": "quater", "d": "quinquies", "e": "sexies"}
+
+
+def latin_suffix(label: str) -> str:
+    """« art. 4a » → « art. 4 bis » (numérotation des articles insérés)."""
+    return re.sub(r"\b(art\.|article) (\d+)([a-e])\b",
+                  lambda m: f"{m[1]} {m[2]} {_LATIN[m[3]]}", label)  # fmt: skip
 
 
 def export_explorer() -> dict[str, Any]:

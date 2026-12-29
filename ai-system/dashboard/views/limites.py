@@ -47,7 +47,10 @@ st.dataframe(
     hide_index=True,
     width="stretch",
 )
+cov = load("phase3.json")["judge_v1_coverage"]
 st.caption(
     "Montants lus dans les registres de coûts des essais ; reranker cloud étalonné sur la "
-    "facturation réelle. Le juge v1 coûte cher car il notait 480 réponses."
+    f"facturation réelle. Le juge v1 coûte cher : il a jugé {cov['judged']} réponses sur "
+    f"{cov['answers']} ({cov['full_refusals']} refus complets exclus, "
+    f"{cov['judge_errors']} erreur du juge)."
 )

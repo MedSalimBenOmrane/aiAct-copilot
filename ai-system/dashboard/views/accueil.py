@@ -1,5 +1,5 @@
 import streamlit as st
-from common import duration, fr, load, pct
+from common import AUTHOR, duration, fr, load, pct
 
 s = load("summary.json")
 k = s["key_figures"]
@@ -10,6 +10,12 @@ st.title("AI Act Copilot")
 st.markdown(
     "Un assistant qui répond aux questions sur le **règlement européen sur l'IA** (AI Act) "
     "et le **RGPD**, en citant les articles sur lesquels il s'appuie."
+)
+linkedin = f"[LinkedIn]({AUTHOR['linkedin']})" if AUTHOR["linkedin"] else "LinkedIn : lien à venir"
+st.markdown(f"Projet de **{AUTHOR['name']}** · [code sur GitHub]({AUTHOR['github']}) · {linkedin}")
+st.info(
+    "**État du projet** : l'étude d'évaluation (recherche, reranker, LLM) est terminée. "
+    "À venir : l'agent, l'API et le site web."
 )
 
 c1, c2 = st.columns(2)
@@ -23,17 +29,19 @@ with c1:
 with c2:
     st.subheader("La solution")
     st.markdown(
-        "Un pipeline **RAG** (recherche puis génération) sur la version française officielle "
-        "des deux textes. Chaque brique a été choisie par des **essais mesurés**, comparés "
+        "Un pipeline **RAG** (recherche puis génération) sur les textes français "
+        "publiés sur EUR-Lex. Chaque brique a été choisie par des **essais mesurés**, comparés "
         "avec des intervalles de confiance, selon des règles écrites avant les essais."
     )
 
 st.subheader("4 chiffres clés")
 m = st.columns(4)
 m[0].metric(
-    "Questions d'évaluation",
-    k["questions"],
-    help="Jeu figé : 80 de mise au point, 40 de test final",
+    "Configurations comparées",
+    k["configurations"],
+    help="Configurations différentes essayées dans les trois phases (découpage, embeddings, "
+    "recherche, reranker, LLM et prompt), chacune comptée une fois, sur "
+    f"{k['questions']} questions figées",
 )
 m[1].metric(
     "Articles attendus retrouvés",
@@ -41,9 +49,9 @@ m[1].metric(
     help="Part des articles attendus présents dans les extraits donnés au LLM (dev)",
 )
 m[2].metric(
-    "Score de la réponse",
-    fr(win["score"]),
-    help="Score de la règle de secours (citations justes, refus, classification), de 0 à 1 (dev)",
+    "Citations, refus et classification justes",
+    f"{fr(win['score'])} sur 1",
+    help="Score de la règle de secours, sans juge IA (questions de mise au point)",
 )
 m[3].metric(
     "Coût pour 1 000 questions",
@@ -63,8 +71,8 @@ rows = [
 st.dataframe(rows, hide_index=True, width="stretch")
 st.caption(
     f"Latence totale : environ {fr(k['latency_sum_medians_s'], 1)} s (somme des médianes). "
-    "Chiffres mesurés sur les 80 questions de mise au point ; les 40 questions de test sont "
-    "réservées au rapport final."
+    "Chiffres mesurés sur les 80 questions de mise au point ; les 40 questions de test n'ont "
+    "jamais servi à choisir, et ne sont pas montrées ici."
 )
 
 with st.expander("Comment lire cette présentation"):

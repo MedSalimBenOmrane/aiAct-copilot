@@ -1,3 +1,5 @@
+import math
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -30,13 +32,35 @@ NAMES = {
     "bm25": "BM25",
 }
 METHODS = ["dense", "hybride (RRF)", "BM25"]
+SHORT = {  # libellés courts du graphique (écrans étroits) ; noms complets au survol
+    "paragraph_header": "¶ + en-tête",
+    "paragraph": "paragraphe",
+    "fixed": "fenêtre fixe",
+    "article": "article",
+    "qwen3-0.6b": "Qwen3-0.6B",
+    "e5-large-instruct": "e5-large",
+    "bge-m3": "BGE-M3",
+    "—": "lexical",
+    "dense": "dense",
+    "hybrid_rrf": "hybride",
+    "bm25": "BM25",
+}
+TIEBREAK = {"false_refusal": "faux refus", "cost": "coût"}
+TIEBREAKS = {"peak_vram_gb": "VRAM", "dim": "dimension des vecteurs", "latency": "latence"}
+TOP = 10
 
 st.title("Comparaison des composants")
 st.markdown(
-    "Trois phases, chacune faite une seule fois, un facteur à la fois. Chaque candidat est "
-    "comparé au meilleur (bootstrap apparié, Wilcoxon, correction de Holm). Quand l'écart "
-    f"n'est pas significatif, on l'écrit « **{NOT_SIGNIFICANT}** » et on garde le moins cher "
-    "ou le plus rapide. Mesures sur les 80 questions de mise au point."
+    "Trois phases, **une étape du pipeline à la fois** : découpage, embeddings et méthode de "
+    "recherche croisés (phase 1), puis le reranker (phase 2), puis le LLM et le prompt "
+    "(phase 3). Chaque candidat est comparé au meilleur (bootstrap apparié, Wilcoxon, "
+    f"correction de Holm). Quand l'écart n'est pas significatif, on l'écrit « **{NOT_SIGNIFICANT}"
+    "** » et la règle de départage de la phase s'applique (voir chaque onglet). Mesures sur "
+    "les 80 questions de mise au point."
+)
+st.caption(
+    "Règles écrites avant les essais. Les écarts au protocole sont documentés : 3e finaliste "
+    "ajouté en phase 1 (ADR-001), juge v2 puis règle de secours en phase 3 (ADR-003)."
 )
 t1, t2, t3 = st.tabs(["Phase 1 : indexation", "Phase 2 : reranker", "Phase 3 : LLM × prompt"])
 
@@ -47,6 +71,11 @@ with t1:
     for c in ("chunking", "embedding", "method"):
         df[c] = df[c].map(NAMES)
     df["config"] = df["chunking"] + " · " + df["embedding"] + " · " + df["method"]
+    df["court"] = [
+        " · ".join(SHORT[x] for x in (r.chunking, r.embedding, r.method))
+        for r in pd.DataFrame(p1["rows"]).itertuples()
+    ]
+    df["rang"] = range(1, len(df) + 1)
     df["ic"] = [ci(a, b) for a, b in zip(df["low"], df["high"], strict=True)]
     df["verdict"] = [
         "meilleur"
@@ -54,12 +83,23 @@ with t1:
         else (NOT_SIGNIFICANT if not r.significant else "moins bon")
         for r in df.itertuples()
     ]
-    final = p1["final"].split("__")
-    final_label = " · ".join(NAMES[x] for x in final)
+    final_label = " · ".join(NAMES[x] for x in p1["final"].split("__"))
+    ranks = sorted(p1["ranks"].values())
+    rule_rank = p1["ranks"][p1["rule_winner"]]
+    added = ", ".join(f"la {p1['ranks'][a]}e" for a in p1["added"])
     st.success(
-        f"**Retenu : {final_label}.** {p1['n']} configurations ; les {len(p1['finalists'])} "
-        "meilleures ne se distinguent pas entre elles, elles passent en phase 2, qui tranche "
-        "avec le reranker."
+        f"**{p1['n']} configurations ; finalistes : "
+        + ", ".join(f"{r}e" if r > 1 else "1re" for r in ranks)
+        + f". Retenu après la phase 2 : {final_label}.**"
+    )
+    st.markdown(
+        f"Règle écrite avant les essais : au plus {p1['max_finalists']} finalistes, le meilleur "
+        "score (1re) et, parmi les configurations sans différence mesurable avec lui, la plus "
+        "légère (départage : "
+        + ", puis ".join(TIEBREAKS[t] for t in p1["tiebreak"])
+        + f") : ici la {rule_rank}e. **Écart documenté** (ADR-001) : {added} a été ajoutée "
+        "comme 3e finaliste, car le départage entre les configurations e5 tenait à un écart de "
+        "latence de l'ordre du bruit de mesure. La phase 2 a tranché avec le reranker."
     )
     f = st.columns(3)
     sel_c = f[0].multiselect("Découpage", sorted(df["chunking"].unique()), placeholder="tous")
@@ -69,24 +109,33 @@ with t1:
     for col, sel in (("chunking", sel_c), ("embedding", sel_e), ("method", sel_m)):
         if sel:
             keep &= df[col].isin(sel)
-    view = df[keep]
+    view = df[keep].assign(famille=lambda d: d["method"].str.replace(" (RRF)", ""))
+    filtered = bool(sel_c or sel_e or sel_m)
+    if not filtered and len(view) > TOP and not st.toggle(f"Tout voir ({len(view)} lignes)"):
+        view = view.head(TOP)
+        st.caption(f"Les {TOP} meilleures configurations ; le reste avec « Tout voir ».")
     if view.empty:
         st.info("Aucune configuration ne correspond à ces filtres.")
     else:
         st.altair_chart(
             ci_chart(
                 view,
-                label="config",
+                label="court",
                 value="composite",
                 low="low",
                 high="high",
-                group="method",
-                groups=METHODS,
+                group="famille",
+                groups=["dense", "hybride", "BM25"],
                 x_title="Score composite (IC 95 %)",
-                x_domain=(0.1, 0.7),
+                x_domain=(
+                    math.floor(view["low"].min() * 20) / 20,
+                    math.ceil(view["high"].max() * 20) / 20,
+                ),
                 row=24,
                 top_axis=True,
+                label_limit=220,
                 tooltip=[
+                    alt.Tooltip("rang:Q", title="Rang"),
                     alt.Tooltip("config:N", title="Configuration"),
                     alt.Tooltip("composite:Q", title="Score", format=".3f"),
                     alt.Tooltip("ic:N", title="IC 95 %"),
@@ -99,6 +148,7 @@ with t1:
             st.dataframe(
                 pd.DataFrame(
                     {
+                        "Rang": view["rang"],
                         "Configuration": view["config"],
                         "Score": view["composite"].map(fr),
                         "IC 95 %": view["ic"],
@@ -135,6 +185,16 @@ with t2:
         f"{fr(ref['latency_median_s'] / win['latency_median_s'], 0)} fois plus rapide "
         "en latence médiane. Sans reranker, on perd "
         f"{fr(none_test['diff'])} point de score (écart significatif)."
+    )
+    r2, r2c = p2["rule_phase2"], p2["rule_phase2c"]
+    tol = r2["tiebreak_tolerance"]["latency"]
+    st.markdown(
+        "Règles écrites avant les essais. **Phase 2** (rerankers locaux) : meilleur score ; s'il "
+        "n'y a pas de différence mesurable, départage par la "
+        + " puis la ".join(TIEBREAKS[t] for t in r2["tiebreak"])
+        + f" (tolérance de {pct(tol)} sur la latence). **Phase 2c** (cloud) : latence p95 ≤ "
+        f"{fr(r2c['latency_p95_max_s'], 0)} s, gain significatif face à « aucun », puis "
+        "meilleur score parmi les modèles cloud."
     )
     df = pd.DataFrame(rows)
     df["ic"] = [ci(a, b) for a, b in zip(df["low"], df["high"], strict=True)]
@@ -232,10 +292,10 @@ with t2:
                 "Où": df["where"],
                 "Score": df["composite"].map(fr),
                 "IC 95 %": df["ic"],
-                "Articles retrouvés": df["article_recall_4000"].map(pct),
-                "Latence médiane": df["latency_median_s"].map(duration),
+                "Articles": df["article_recall_4000"].map(pct),
+                "Latence méd.": df["latency_median_s"].map(duration),
                 "Latence p95": df["latency_p95_s"].map(duration),
-                "Coût / 1000 questions": df["cost_per_1000_usd"].map(lambda x: f"{fr(x, 2)} $"),
+                "Coût / 1000 q": df["cost_per_1000_usd"].map(lambda x: f"{fr(x, 2)} $"),
             }
         ),
         hide_index=True,
@@ -286,6 +346,12 @@ with t3:
         f" ; départage par les faux refus ({pct(win['false_refusal'])} contre "
         f"{pct(runner['false_refusal'], 1)})."
     )
+    st.markdown(
+        "Règle écrite avant les essais : le meilleur score l'emporte, sauf égalité (écart non "
+        f"significatif **et** inférieur à {fr(p3['tie_max_diff'], 2)}), départagée alors par les "
+        + ", puis le ".join(TIEBREAK[t] for t in p3["tiebreak"])
+        + "."
+    )
     df = pd.DataFrame(rows)
     df["ic"] = [ci(a, b) for a, b in zip(df["low"], df["high"], strict=True)]
     models = list(dict.fromkeys(df.sort_values("score", ascending=False)["model"]))
@@ -326,18 +392,8 @@ with t3:
                 "Couple": df["name"],
                 "Score": df["score"].map(fr),
                 "IC 95 %": df["ic"],
-                "Écart au retenu": [
-                    "—"
-                    if r.id == p3["winner"]
-                    else "non comparé (exclu)"
-                    if r.violations
-                    else gap_text(r.diff_vs_best, r.diff_low, r.diff_high, r.significant).split(
-                        " : "
-                    )[1]
-                    for r in df.itertuples()
-                ],
                 "Verdict": df["verdict"],
-                "Latence médiane": df["latency_median"].map(lambda x: f"{fr(x, 1)} s"),
+                "Latence méd.": df["latency_median"].map(lambda x: f"{fr(x, 1)} s"),
                 "Coût / 1000 q": df["cost_per_1000"].map(lambda x: f"{fr(x, 2)} $"),
             }
         ),
@@ -347,15 +403,15 @@ with t3:
 
     st.markdown("**Garde-fous** (fixés avant les essais)")
     gl = {
-        "correct_refusal": "Refus corrects",
+        "correct_refusal": "Refus justes",
         "false_refusal": "Faux refus",
-        "citations_valid": "Citations valides",
-        "truncated": "Réponses tronquées",
+        "citations_valid": "Citations OK",
+        "truncated": "Tronquées",
         "classification_macro_f1": "Macro-F1",
     }
     table = []
     for r in rows:
-        line = {"Couple": r["name"]}
+        line = {"Couple": f"{r['model']} · {r['prompt'][0]}"}
         for g in p3["guardrails"]:
             key = "macro_f1" if g["metric"] == "classification_macro_f1" else g["metric"]
             rule = (
@@ -373,7 +429,7 @@ with t3:
                 if g["metric"] in r["flags"]
                 else "✅"
             )
-            line[f"{gl[g['metric']]} ({rule})"] = f"{mark} {val}"
+            line[f"{gl[g['metric']]} {rule}"] = f"{mark} {val}"
         table.append(line)
     st.dataframe(table, hide_index=True, width="stretch")
     st.caption("✅ respecté · ⚠️ signalé (sous 0,5, sans exclusion) · ❌ manqué : couple exclu.")

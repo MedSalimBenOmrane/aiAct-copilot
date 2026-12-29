@@ -14,6 +14,13 @@ import streamlit as st
 
 DATA = Path(__file__).parent / "data"
 
+# Auteur (affichage). LinkedIn : à renseigner (None = « lien à venir »).
+AUTHOR = {
+    "name": "Mohamed Salim Ben Omrane",
+    "github": "https://github.com/MedSalimBenOmrane/aiAct-copilot",
+    "linkedin": None,
+}
+
 # Palette de référence (skill dataviz, mode clair validé) : emplacements dans l'ordre fixe.
 SERIES = ["#257de0", "#f47230", "#00b894"]  # bleu, orange, aqua (3 premiers : tous couples OK)
 TEXT_SECONDARY = "#666666"
@@ -88,11 +95,16 @@ def ci_chart(
     row: int = 30,
     top_axis: bool = False,
     order: list[str] | None = None,
+    label_limit: int = 380,
 ) -> alt.Chart:
     """Point (moyenne) et trait (IC 95 %) par ligne ; couleur = rôle ou entité (ordre fixe
     de la palette), légende en haut ; survol sur le trait et le point."""
     scale = alt.Scale(domain=groups, range=SERIES[: len(groups)])
-    color = alt.Color(f"{group}:N", scale=scale, legend=alt.Legend(orient="top", title=None))
+    color = alt.Color(
+        f"{group}:N",
+        scale=scale,
+        legend=alt.Legend(orient="top", columns=2, title=None),
+    )
     xscale = alt.Scale(domain=list(x_domain)) if x_domain else alt.Scale(zero=False)
     xaxis = alt.Axis(
         tickCount=6, orient="top" if top_axis else "bottom", labelExpr=FR_LABEL, labelFlush=False
@@ -101,22 +113,26 @@ def ci_chart(
         f"{label}:N",
         sort=order or alt.EncodingSortField(field=value, order="descending"),
         title=None,
-        axis=alt.Axis(labelLimit=380, labelOverlap=False),
+        axis=alt.Axis(labelLimit=label_limit, labelOverlap=False),
     )
     base = alt.Chart(df).encode(y=y, tooltip=tooltip)
-    hit = base.mark_rule(strokeWidth=14, opacity=0).encode(x=alt.X(f"{low}:Q"), x2=f"{high}:Q")
+    # Toutes les couches portent la même échelle x : sinon Vega-Lite fusionne un domaine
+    # par défaut (qui part de 0) et ignore x_domain.
+    hit = base.mark_rule(strokeWidth=14, opacity=0).encode(
+        x=alt.X(f"{low}:Q", scale=xscale, axis=xaxis), x2=f"{high}:Q"
+    )
     rules = base.mark_rule(strokeWidth=2).encode(
         x=alt.X(f"{low}:Q", title=x_title, scale=xscale, axis=xaxis), x2=f"{high}:Q", color=color
     )
     points = base.mark_circle(size=110, opacity=1, stroke="white", strokeWidth=2).encode(
-        x=f"{value}:Q", color=color
+        x=alt.X(f"{value}:Q", scale=xscale, axis=xaxis), color=color
     )
     layers = [hit, rules, points]
     if threshold is not None:
         layers.append(
             alt.Chart(pd.DataFrame({"t": [threshold]}))
             .mark_rule(color=TEXT_SECONDARY, strokeWidth=1)
-            .encode(x="t:Q")
+            .encode(x=alt.X("t:Q", scale=xscale, axis=xaxis))
         )
     # La hauteur inclut légende et axes (autosize « fit » de Streamlit) : marge de 120 px.
     height = row * df[label].nunique() + 120

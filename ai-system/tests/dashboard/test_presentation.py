@@ -215,3 +215,116 @@ def test_deployment_files():
     root_cfg = ROOT.parent / ".streamlit" / "config.toml"
     assert root_cfg.read_text("utf-8") == (DASH / ".streamlit" / "config.toml").read_text("utf-8")
     assert sum(p.stat().st_size for p in DATA.iterdir()) < 1_000_000
+
+
+# --- relecture (phrases exactes, comptages) ---------------------------------------------------
+
+WRONG = [
+    "un facteur à la fois",
+    "on garde le moins cher",
+    "jamais modifiés ensuite",
+    "chacune faite une seule fois",
+    "ne sont pas publiées",
+    "480 réponses",
+    "version française officielle",
+    "les 3 meilleures",
+]
+
+
+def _all_text(at: AppTest) -> str:
+    parts = [_text(at)] + [e.label for e in at.expander] + [e.label for e in at.toggle]
+    return "\n".join(parts).replace("**", "").replace("\n", " ")
+
+
+@pytest.mark.parametrize("view", [v.stem for v in VIEWS])
+def test_no_inexact_sentence(pages, view):
+    text = _all_text(pages[view]).lower()
+    for phrase in WRONG:
+        assert phrase not in text, (view, phrase)
+
+
+def test_home_shows_author_status_and_configurations(pages):
+    text = _all_text(pages["accueil"])
+    assert "Mohamed Salim Ben Omrane" in text
+    assert "github.com/MedSalimBenOmrane/aiAct-copilot" in text
+    assert "LinkedIn" in text and "agent, l'API et le site web" in text
+    labels = [m.label for m in pages["accueil"].metric]
+    assert "Configurations comparées" in labels
+    assert "Citations, refus et classification justes" in labels
+    assert any(str(m.value).endswith("sur 1") for m in pages["accueil"].metric)
+
+
+def test_configurations_counted_once():
+    rows = (
+        len(_json("phase1.json")["rows"])
+        + len(
+            json.loads((ROOT / "eval/runs/phase2_reranking/decision.json").read_text("utf-8"))[
+                "candidates"
+            ]
+        )
+        + len(json.loads((ROOT / "eval/runs/phase2c/decide.json").read_text("utf-8"))["table"])
+        + len(_json("phase3.json")["rows"])
+    )
+    # reprises : 3 trios « sans reranker » (phase 2 = phase 1), « aucun » et Qwen3 (2c = phase 2)
+    assert _json("summary.json")["key_figures"]["configurations"] == rows - 3 - 2
+
+
+def test_phase1_finalists_and_rule_are_explained(pages):
+    p1 = _json("phase1.json")
+    assert sorted(p1["ranks"].values()) == [1, 2, 6]
+    text = _all_text(pages["comparaison"])
+    assert "1re, 2e, 6e" in text and "Écart documenté" in text and "la 6e" in text
+
+
+def test_judge_v1_coverage(pages):
+    c = _json("phase3.json")["judge_v1_coverage"]
+    assert c["judged"] + c["full_refusals"] + c["judge_errors"] == c["answers"] == 480
+    assert f"jugé {c['judged']} réponses" in _all_text(pages["limites"])
+
+
+def test_latin_article_suffix():
+    assert ex.latin_suffix("AI Act, art. 4a, § 2") == "AI Act, art. 4 bis, § 2"
+    assert ex.latin_suffix("AI Act, art. 60b") == "AI Act, art. 60 ter"
+    assert ex.latin_suffix("AI Act, annexe III, point 5") == "AI Act, annexe III, point 5"
+
+
+def test_ci_chart_respects_x_domain():
+    import sys
+
+    import pandas as pd
+
+    sys.path.insert(0, str(DASH))
+    from common import ci_chart
+
+    df = pd.DataFrame({"n": ["a", "b"], "v": [0.5, 0.6], "lo": [0.4, 0.5], "hi": [0.6, 0.7]})
+    spec = ci_chart(
+        df,
+        label="n",
+        value="v",
+        low="lo",
+        high="hi",
+        group="n",
+        groups=["a", "b"],
+        x_title="x",
+        tooltip=[],
+        x_domain=(0.3, 0.8),
+    ).to_dict()
+    domains = [lay["encoding"]["x"]["scale"]["domain"] for lay in spec["layer"]]
+    assert domains and all(d == [0.3, 0.8] for d in domains)
+
+
+def test_none_reranker_is_not_local():
+    rows = {r["id"]: r for r in _json("phase2.json")["rows"]}
+    assert rows["none"]["where"] == "—"
+
+
+def test_root_readme_matches_exported_figures():
+    readme = (ROOT.parent / "README.md").read_text("utf-8")
+    k = _json("summary.json")["key_figures"]
+    win = next(r for r in _json("phase3.json")["rows"] if r["id"] == _json("phase3.json")["winner"])
+    assert f"| Configurations comparées | {k['configurations']} " in readme
+    assert f"{k['article_recall_4000'] * 100:.0f} %" in readme
+    assert f"{win['score']:.3f}".replace(".", ",") + " sur 1" in readme
+    assert f"{k['cost_per_1000_usd']:.2f}".replace(".", ",") + " $ pour 1 000" in readme
+    assert (ROOT.parent / "docs/img/accueil.jpg").stat().st_size < 300_000
+    assert "Démo en ligne" in readme

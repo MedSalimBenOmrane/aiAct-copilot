@@ -4,6 +4,14 @@ import streamlit as st
 from common import bar_chart, ci, ci_chart, fr, load, pct
 
 ev = load("evaluation.json")
+p1, p2, p3 = load("phase1.json"), load("phase2.json"), load("phase3.json")
+TB = {
+    "peak_vram_gb": "VRAM",
+    "dim": "dimension",
+    "latency": "latence",
+    "false_refusal": "faux refus",
+    "cost": "coût",
+}
 g = ev["gold"]
 TYPES = {
     "classification": "Classification d'un système d'IA",
@@ -47,9 +55,19 @@ st.markdown(
 st.subheader("Des règles fixées avant les essais")
 st.markdown(
     "Poids du score, garde-fous et règle de décision sont **écrits et commités avant** "
-    "chaque phase, jamais modifiés ensuite. Chaque candidat est comparé au meilleur par "
-    "bootstrap apparié (IC 95 %) et test de Wilcoxon, corrigé par Holm "
-    f"(α = {fr(ev['alpha'], 2)}). Si l'écart n'est pas significatif, on garde le moins cher."
+    "chaque phase. Chaque candidat est comparé au meilleur par bootstrap apparié (IC 95 %) "
+    f"et test de Wilcoxon, corrigé par Holm (α = {fr(ev['alpha'], 2)}). Sans différence "
+    "mesurable, chaque phase a sa règle de départage :\n"
+    "- **phase 1** : la configuration la plus légère ("
+    + ", puis ".join(TB[t] for t in p1["tiebreak"])
+    + ") ;\n- **phase 2** : "
+    + ", puis ".join(TB[t] for t in p2["rule_phase2"]["tiebreak"])
+    + f" ; en phase 2c, latence p95 ≤ {fr(p2['rule_phase2c']['latency_p95_max_s'], 0)} s et "
+    "gain significatif face à « aucun » ;\n"
+    f"- **phase 3** : égalité si l'écart est aussi inférieur à {fr(p3['tie_max_diff'], 2)}, "
+    "puis " + ", puis ".join(TB[t] for t in p3["tiebreak"]) + ".\n\n"
+    "Les écarts au protocole sont documentés : 3e finaliste ajouté en phase 1 (ADR-001), "
+    "juge v2 puis règle de secours en phase 3 (ADR-003)."
 )
 with st.expander("Détail technique : les poids"):
     st.markdown(
