@@ -61,8 +61,10 @@ Phases du projet (à ne pas confondre avec les 3 phases d'évaluation de `ai-sys
 - Messages au format Conventional Commits (feat, fix, test, chore, docs, refactor) avec la portée : ai-system, web, infra, docs. Exemple : `feat(ai-system): add paired bootstrap`.
 - Tag annoté à la fin de chaque phase du projet : `v0.1.0-phase1-ai`, `v0.2.0-phase2-app`, `v0.3.0-phase3-cloud`.
 - Push vers origin après chaque étape validée. Jamais de push forcé (`--force`) sans accord explicite.
+- Un ticket n'est clos que si la CI GitHub est verte (jobs `test` et `image`) sur le dernier commit poussé. Vérifier l'état réel via `https://api.github.com/repos/MedSalimBenOmrane/aiAct-copilot/actions/runs`, ne jamais le supposer.
 
 ## Qualité
 - Tests avant le code. Aucune PR sans tests verts (`cd ai-system && uv run ruff check . && uv run pytest`).
+- Lancer `uv run ruff check --no-cache .` avant de conclure : le cache local peut masquer une erreur que la CI verra (T-21 : tri des imports après le renommage d'un dossier).
 - Aucune donnée personnelle dans les logs. Secrets uniquement via le gestionnaire de secrets ; jamais de `.env` commité.
 - `_reference/` est en lecture seule et ignoré par git ; ne jamais le modifier.
