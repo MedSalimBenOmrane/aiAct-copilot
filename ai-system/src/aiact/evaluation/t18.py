@@ -251,6 +251,7 @@ class Services:
         proto: dict[str, Any],
         amend: dict[str, Any],
         amend3: Mapping[str, Any] | None = None,
+        budget_usd: float | None = None,
     ) -> None:
         from aiact.adapters.reranking.bedrock import BEDROCK_RERANKERS, BedrockReranker, make_client
         from aiact.domain.retrieval_ops import fill
@@ -261,7 +262,8 @@ class Services:
         self.amend = amend
         self.p3 = phase3.load_protocol()
         self.ledger = phase4.LockedLedger(
-            RUN_DIR / "cost_ledger.jsonl", limit_usd=float(proto["budget_usd"])
+            RUN_DIR / "cost_ledger.jsonl",
+            limit_usd=float(proto["budget_usd"] if budget_usd is None else budget_usd),
         )
         p4 = phase4.load_protocol()
         run = phase4._StepA(config, p4)

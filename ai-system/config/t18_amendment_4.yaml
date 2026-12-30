@@ -1,0 +1,51 @@
+# T-18, avenant n° 4 : confirmation sur confirm-v2 (protocole config/t18_agent.yaml et
+# avenants n° 1 à 3 inchangés). Décidé par l'utilisateur le 2026-12-30, écrit et verrouillé
+# avant d'ouvrir le jeu de confirmation (jamais ouvert à cette date).
+
+date: "2026-12-30"
+amends: [config/t18_agent.yaml, config/t18_amendment_1.yaml, config/t18_amendment_2.yaml,
+         config/t18_amendment_3.yaml]
+written_after_dev_results: true
+confirm_set_opened: false
+compared: >-
+  l'agent (avenants n° 1 à 3, Gemma en Priority) contre la référence d'origine (Qwen3-Embedding,
+  Cohere Rerank 3.5, 4 000 tokens, Gemma prompt A), une seule fois, sur confirm-v2 (60 questions)
+
+rule:
+  a_confirmed_if: >-
+    rappel de l'agent ≥ rappel de la référence + 0,03, sans baisse significative du score
+    (bootstrap apparié, Wilcoxon, Holm) ni garde-fou manqué ; règle d'origine inchangée
+  b_scope: >-
+    rappel sur les 40 questions du corpus ; refus corrects sur les 20 hors corpus (au moins 16
+    sur 20) ; score sur les 60
+  c_latency: >-
+    mesurée et publiée, mais ne décide pas : la règle d'origine ne la prévoit pas, et la moitié
+    des questions du corpus sont croisées, donc plus lentes que sur dev ; si le p95 dépasse
+    12 s, il est écrit comme limite connue
+  d_if_not_confirmed: >-
+    la référence est gardée, c'est écrit dans le rapport, et la confirmation n'est pas refaite
+
+budget:
+  limit_usd: 4.0          # plafond de T-18 (le protocole d'origine, 3 $, n'est pas modifié)
+  reserve_usd: 0.10       # avant chaque question et chaque système ; sinon arrêt propre
+  reason: >-
+    confirm-v2 contient plus de questions croisées que dev (20 sur 40 du corpus), donc plus de
+    rerankings pour l'agent, et la référence fait de vrais appels (ses réponses de dev étaient
+    en cache) ; estimation au 2026-12-30 : 1,85 $ dépensés, environ 2,97 $ au total, 3,42 $ au
+    pire ; c'est un plafond, pas un objectif de dépense
+  why_reserve: >-
+    l'agent mesuré transforme toute erreur d'un adaptateur en repli (ordre dense, Nova, analyse
+    en erreur), y compris l'erreur de budget ; il n'est pas modifié, donc le runner s'arrête
+    avant la question (noté pour T-21 dans docs/BACKLOG.md)
+
+fallbacks: >-
+  les replis de l'agent (reranker, Nova, analyse) sont comptés et publiés dans le rapport,
+  question par question ; une réponse obtenue avec un repli reste valable et n'est jamais refaite
+
+execution:
+  once: une seule exécution ; même code (commit) et mêmes verrous pendant toute l'exécution
+  resume: >-
+    après une panne ou un arrêt de budget, la même exécution reprend sans refaire une question
+    déjà répondue ; une erreur technique est relancée (3 essais au plus), une réponse obtenue
+    n'est jamais refaite, même mauvaise
+  test_split: jamais utilisé

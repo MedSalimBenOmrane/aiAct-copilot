@@ -201,3 +201,49 @@ def test_not_confirmed_below_gain_or_refusals_or_guardrail() -> None:
     assert _decide(agent, ref)["confirmed"] is False  # 15 refus corrects sur 20 < 16
     agent = _rows([1.0] * 10, [True] * 20)
     assert _decide(agent, ref, violations=["citations_valid"])["confirmed"] is False
+
+
+# ------------------------------------------------------------------ plafond de budget
+class FakeLedger:
+    def __init__(self, total: float) -> None:
+        self.spent = total
+
+    def total(self) -> float:
+        return self.spent
+
+
+def test_budget_guard_stops_before_question_no_degraded_answer(tmp_path: Path) -> None:
+    from aiact.evaluation.t18_confirm import BudgetStop, budget_guard
+
+    ledger = FakeLedger(3.85)
+    path = tmp_path / "cp.jsonl"
+
+    class Spending(FakeSystem):
+        def __call__(self, q):
+            ledger.spent += 0.06  # chaque réponse coûte 0,06 $
+            return super().__call__(q)
+
+    agent, ref = Spending(), Spending()
+    guard = budget_guard(ledger, limit_usd=4.0, reserve_usd=0.10)
+    with pytest.raises(BudgetStop):
+        run_resumable(
+            qs(3),
+            {"agent": agent, "reference": ref},
+            Checkpoint(path),
+            guard=guard,
+            sleep=lambda s: None,
+        )
+    cp = Checkpoint(path)
+    # 3,85 → agent q0 (3,91) ; avant la référence : reste 0,09 < 0,10 → arrêt avant la question
+    assert agent.calls == ["q0"] and ref.calls == []
+    assert [r["question_id"] for r in cp.rows("agent")] == ["q0"] and cp.rows("reference") == []
+    assert cp.errors() == []  # l'arrêt de budget n'est ni relancé ni compté comme erreur
+    ledger.spent = 1.0  # plafond relevé ou nouveau registre : la même exécution reprend
+    run_resumable(
+        qs(3),
+        {"agent": agent, "reference": ref},
+        Checkpoint(path),
+        guard=budget_guard(ledger, limit_usd=4.0, reserve_usd=0.10),
+        sleep=lambda s: None,
+    )
+    assert ref.calls == ["q0", "q1", "q2"] and agent.calls == ["q0", "q1", "q2"]

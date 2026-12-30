@@ -24,6 +24,14 @@ class TechnicalFailure(RuntimeError):
     """Une question échoue encore après toutes les relances : arrêt, reprise plus tard."""
 
 
+class BudgetStop(RuntimeError):
+    """Il reste moins que la réserve sous le plafond : arrêt propre avant la question.
+
+    L'agent mesuré attrape toutes les erreurs de ses adaptateurs (replis : ordre dense, Nova,
+    analyse en erreur), y compris l'erreur de budget ; on ne le modifie pas, on s'arrête donc
+    AVANT la question pour qu'aucune réponse dégradée par le plafond ne soit enregistrée."""
+
+
 class RunIdentityError(RuntimeError):
     """La reprise n'a pas le même code ou les mêmes réglages que l'exécution commencée."""
 
@@ -75,12 +83,24 @@ class Checkpoint:
                 for e in self._entries if e["kind"] == "error"]  # fmt: skip
 
 
+def budget_guard(ledger: Any, *, limit_usd: float, reserve_usd: float) -> Callable[[str], None]:
+    """Avant chaque question et chaque système : au moins `reserve_usd` sous le plafond."""
+
+    def guard(system: str) -> None:
+        left = limit_usd - ledger.total()
+        if left < reserve_usd - 1e-12:
+            raise BudgetStop(f"{system} : reste {left:.4f} $ sous le plafond de {limit_usd} $")
+
+    return guard
+
+
 def run_resumable(
     questions: Sequence[Any],
     systems: Mapping[str, Callable[[Any], Mapping[str, Any]]],
     checkpoint: Checkpoint,
     *,
     max_attempts: int = 3,
+    guard: Callable[[str], None] | None = None,
     sleep: Callable[[float], None] = time.sleep,
     on_row: Callable[[str, Mapping[str, Any]], None] | None = None,
 ) -> None:
@@ -90,6 +110,8 @@ def run_resumable(
             if q.id in checkpoint.done(name):
                 continue  # réponse obtenue : jamais refaite
             for attempt in range(1, max_attempts + 1):
+                if guard is not None:
+                    guard(name)  # hors du try : un arrêt de budget n'est pas relancé
                 try:
                     row = dict(system(q))
                 except Exception as e:  # erreur technique : relancée
@@ -217,7 +239,7 @@ def run_identity(tier: str) -> dict[str, Any]:
 
 
 def build_systems(
-    config: dict[str, Any], proto: dict[str, Any]
+    config: dict[str, Any], proto: dict[str, Any], budget_usd: float | None = None
 ) -> tuple[Any, dict[str, Callable[[Any], Mapping[str, Any]]]]:
     """L'agent (avenants 1 à 3, Priority) et la référence d'origine (Qwen3, 4 000 tokens,
     Gemma prompt A), tous deux sur le registre de coût de T-18."""
@@ -226,7 +248,7 @@ def build_systems(
 
     amend, amend2, amend3 = t18.load_amendment(), t18.load_amendment2(), t18.load_amendment3()
     t18.check_locks(proto, amend, amend2)
-    sv = t18.Services(config, proto, amend, amend3)
+    sv = t18.Services(config, proto, amend, amend3, budget_usd=budget_usd)
     traces: list[dict[str, Any]] = []
     agent = sv.agent(traces)
     sb = phase4._StepB(config, phase4.load_protocol())
@@ -300,10 +322,16 @@ def summarize_confirm(
         else:
             continue
         (gained if d > 1e-9 else lost if d < -1e-9 else []).append(a["question_id"])
+    fallbacks = {
+        a["question_id"]: {"fallbacks": list(a["fallbacks"]), "analysis": a["analysis_status"]}
+        for a in agent
+        if a["fallbacks"] or a["analysis_status"] != "ok"
+    }
     lim = float(ev["latency_limits_s"]["complete_p95"])
     p95 = out["agent"]["latency"]["complete"]["p95_s"]
     return {"decision": decision, "summary": out, "gained": gained, "lost": lost,
-            "latency_known_limit": p95 > lim, "n": len(agent)}  # fmt: skip
+            "latency_known_limit": p95 > lim, "n": len(agent),
+            "agent_fallbacks_by_question": fallbacks}  # fmt: skip
 
 
 def _ordered(cp: Checkpoint, name: str, questions: Sequence[Any]) -> list[dict[str, Any]]:
@@ -330,7 +358,12 @@ def run_confirm(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]
     if result_path.exists():
         raise RuntimeError("confirmation déjà faite : une seule fois (avenant n° 4)")
     check_identity(paths["identity"], ident)
-    sv, systems = build_systems(config, proto)
+    limit = float(amend4["budget"]["limit_usd"])
+    sv, systems = build_systems(config, proto, budget_usd=limit)
+    guard = budget_guard(
+        sv.ledger, limit_usd=limit, reserve_usd=float(amend4["budget"]["reserve_usd"])
+    )
+    guard("avant l'ouverture du jeu")
     questions = load_confirmation(
         CONFIRM_V2_PATH, purpose="T-18 : confirmation de l'agent (Priority) contre la référence",
         run_id=ident["run_id"],
@@ -338,7 +371,7 @@ def run_confirm(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]
     if gold_hash(questions) != ident["confirm_gold_hash"]:
         raise RuntimeError("jeu de confirmation modifié")
     cp = Checkpoint(paths["checkpoint"])
-    run_resumable(questions, systems, cp, on_row=_progress)
+    run_resumable(questions, systems, cp, on_row=_progress, guard=guard)
     agent, ref = _ordered(cp, "agent", questions), _ordered(cp, "reference", questions)
     result = summarize_confirm(proto, agent, ref)
     result |= {
