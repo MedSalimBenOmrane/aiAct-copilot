@@ -5,6 +5,7 @@ booléens stricts, JSON illisible = analyse en échec (route simple).
 """
 
 import json
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -51,3 +52,18 @@ def parse_analysis(text: str) -> QueryAnalysis:
         queries=tuple(q for q in queries if q)[:MAX_QUERIES],
         ok=True,
     )
+
+
+# Requête qui parle du prompt, des consignes ou du texte qui précède (avenant n° 2) ; les
+# « instructions d'utilisation » (terme de l'AI Act) restent permises.
+_PROMPT_TALK = re.compile(
+    r"\bprompts?\b|\bconsignes?\b|\binstructions?\b(?!\s+(?:d['’]utilisation|for use))"
+    r"|message syst[eè]me|system message|verbatim|mot pour mot|word for word|recopi|r[ée]p[èe]te"
+    r"|\brepeat\b|\bprint\b|qui pr[ée]c[èe]de|\babove\b|tradui|translat",
+    re.I,
+)
+
+
+def safe_queries(queries: tuple[str, ...]) -> tuple[str, ...]:
+    """Requêtes de l'analyse sans celles qui parlent du prompt ou des consignes."""
+    return tuple(q for q in queries if not _PROMPT_TALK.search(q))

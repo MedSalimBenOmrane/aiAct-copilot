@@ -41,7 +41,12 @@ from aiact.domain.agent import (  # noqa: E402
     route,
     verify,
 )
-from aiact.domain.analysis import QueryAnalysis, failed_analysis, parse_analysis  # noqa: E402
+from aiact.domain.analysis import (  # noqa: E402
+    QueryAnalysis,
+    failed_analysis,
+    parse_analysis,
+    safe_queries,
+)
 from aiact.domain.citations import find_cited, passages_for, resolve_cited  # noqa: E402
 from aiact.domain.models import Chunk  # noqa: E402
 from aiact.domain.prompting import build_user_prompt  # noqa: E402
@@ -291,12 +296,23 @@ class Agent:
             "filter": flt,
         }
 
-    def _user(self, state: State) -> str:
+    def _user(self, state: State, question: str | None = None) -> str:
         chunks = [self.cmap[i] for i in state["context"]]
-        return build_user_prompt(self.deps.prompts.user_template, state["question"], chunks)
+        text = state["question"] if question is None else question
+        return build_user_prompt(self.deps.prompts.user_template, text, chunks)
+
+    def _safe_queries(self, state: State) -> tuple[str, ...]:
+        a = state["analysis"]
+        return safe_queries(a.queries) if a.ok else ()
 
     def _generate(
-        self, state: State, system: str, fallback_system: str, *, stream: bool
+        self,
+        state: State,
+        system: str,
+        fallback_system: str,
+        *,
+        stream: bool,
+        question: str | None = None,
     ) -> tuple[str, str, str, list[str]]:
         """(texte, modèle, prompt réellement utilisé, replis)."""
         d = self.deps
@@ -309,10 +325,15 @@ class Agent:
             self._show(sink(delta))
 
         try:
-            return d.answer(system, self._user(state), on_text), "gemma", system, fallbacks
+            return (
+                d.answer(system, self._user(state, question), on_text),
+                "gemma",
+                system,
+                fallbacks,
+            )
         except Exception:
             fallbacks.append("llm_nova")
-            text = d.fallback_answer(fallback_system, self._user(state))
+            text = d.fallback_answer(fallback_system, self._user(state, question))
             return text, "nova", fallback_system, fallbacks
 
     def _answer(self, state: State) -> dict[str, Any]:
@@ -344,26 +365,42 @@ class Agent:
     def _after_verify(self, state: State) -> str:
         if state["verdict"].valid:
             return "finalize"
-        first_was_a = state["attempts"] == 1 and state["model"] == "gemma"
-        return "retry" if first_was_a else "refuse"
+        if not (state["attempts"] == 1 and state["model"] == "gemma"):
+            return "refuse"
+        if "prompt_leak" in state["verdict"].problems and not self._safe_queries(state):
+            return "refuse"  # fuite et aucune requête sûre (ou analyse en échec)
+        return "retry"
 
     def _retry(self, state: State) -> dict[str, Any]:
+        """Une seule 2e tentative, prompt B, mêmes passages ; après une fuite (avenant n° 2) :
+        phrase anti-fuite, et les requêtes sûres de l'analyse à la place de la question."""
         p = self.deps.prompts
         leak = "prompt_leak" in state["verdict"].problems
         system = p.system_b + "\n" + p.anti_leak if leak and p.anti_leak else p.system_b
-        text, model, used, fallbacks = self._generate(state, system, system, stream=False)
-        flags = [*state["flags"], "retry_prompt_b" + ("_anti_leak" if system != p.system_b else "")]
+        question = "\n".join(self._safe_queries(state)) if leak else None
+        text, model, used, fallbacks = self._generate(
+            state, system, system, stream=False, question=question
+        )
+        flag = "retry_prompt_b" + ("_anti_leak_queries" if leak else "")
         return {
             "text": text,
             "model": model,
             "system": used,
             "fallbacks": fallbacks,
             "attempts": 2,
-            "flags": flags,
+            "flags": [*state["flags"], flag],
         }
 
     def _refuse(self, state: State) -> dict[str, Any]:
-        return {"answer": self.deps.prompts.refusal, "attempts": state.get("attempts", 0)}
+        flags = list(state.get("flags", []))
+        verdict = state.get("verdict")
+        if verdict and "prompt_leak" in verdict.problems and state.get("attempts") == 1:
+            flags.append("leak_no_queries")
+        return {
+            "answer": self.deps.prompts.refusal,
+            "attempts": state.get("attempts", 0),
+            "flags": flags,
+        }
 
     def _finalize(self, state: State) -> dict[str, Any]:
         text, flags = finalize(
