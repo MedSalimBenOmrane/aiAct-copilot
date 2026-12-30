@@ -112,7 +112,9 @@ class MantleLLM(BedrockLLM):
         self.last_first_token = 0.0  # secondes jusqu'au premier texte (streaming)
         self.last_stream_retries = 0
 
-    def generate_stream(self, system: str, prompt: str) -> Generation:
+    def generate_stream(
+        self, system: str, prompt: str, on_text: Callable[[str], None] | None = None
+    ) -> Generation:
         """Même requête en streaming ; mesure le temps jusqu'au premier texte affiché."""
         if self.stream_transport is None:
             self.stream_transport = make_stream_transport(self.spec.region)
@@ -147,6 +149,8 @@ class MantleLLM(BedrockLLM):
                         if first is None:
                             first = self.clock() - start
                         parts.append(event["content"])
+                        if on_text is not None:
+                            on_text(event["content"])
                     finish = event.get("finish", finish)
                     usage = event.get("usage", usage)
                 if first is None and finish is None:

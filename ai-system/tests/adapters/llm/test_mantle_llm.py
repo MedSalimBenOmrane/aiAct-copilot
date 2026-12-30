@@ -168,3 +168,15 @@ def test_empty_stream_is_retried_not_counted_as_answer(tmp_path: Path) -> None:
     llm.stream_transport = empty_then_ok
     assert llm.generate_stream("s", "p").text == "Oui."
     assert llm.last_stream_retries == 1
+
+
+def test_stream_passes_each_text_delta_to_callback(tmp_path: Path) -> None:
+    lines = _sse(
+        {"choices": [{"delta": {"content": "Bon"}}]},
+        {"choices": [{"delta": {"content": "jour."}, "finish_reason": "stop"}]},
+    )
+    llm = _llm(None, CostLedger(tmp_path / "l.jsonl", limit_usd=1.0))
+    llm.stream_transport = lambda url, body: iter(lines)
+    seen: list[str] = []
+    assert llm.generate_stream("s", "p", on_text=seen.append).text == "Bonjour."
+    assert seen == ["Bon", "jour."]
