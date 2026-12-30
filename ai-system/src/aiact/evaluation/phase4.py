@@ -1121,20 +1121,22 @@ class _Answerer:
         }  # fmt: skip
 
 
-def _finalist_contexts(sb: _StepB, q: Any) -> dict[str, tuple[list[str], float]]:
-    """Passages remis au LLM et temps avant le LLM des quatre finalistes (caches de B)."""
-    ref = sb._single(
-        q.question, sb._window(ranking(sb.run, "qwen3-0.6b", q.question, sb.best2)["ids"]), 0.0
-    )
-    ref_rank = ranking(sb.run, "qwen3-0.6b", q.question, sb.best2)["latency"]
+def finalist_context(sb: _StepB, q: Any, name: str) -> tuple[list[str], float]:
+    """Passages remis au LLM et temps avant le LLM (séquentiel) d'un finaliste."""
+    if name == "reference":
+        r = ranking(sb.run, "qwen3-0.6b", q.question, sb.best2)
+        p = sb._single(q.question, sb._window(r["ids"]), r["latency"])
+        return p.compose(4000), p.latency
     pipes, _ = sb.pipelines(q.question)
-    co, rr = pipes["reference"], pipes["gemma-routing+reformulation"]
-    return {
-        "reference": (ref.compose(4000), ref_rank + ref.latency),
-        "cohere-12000": (co.compose(12000), co.latency),
-        "cohere-routing-reformulation-4000": (rr.compose(4000), rr.latency),
-        "cohere-routing-reformulation-12000": (rr.compose(12000), rr.latency),
-    }
+    budget = 12000 if name.endswith("12000") else 4000
+    key = "reference" if name.startswith("cohere-12000") else "gemma-routing+reformulation"
+    return pipes[key].compose(budget), pipes[key].latency
+
+
+def _finalist_contexts(sb: _StepB, q: Any) -> dict[str, tuple[list[str], float]]:
+    names = ["reference", "cohere-12000", "cohere-routing-reformulation-4000",
+             "cohere-routing-reformulation-12000"]  # fmt: skip
+    return {n: finalist_context(sb, q, n) for n in names}
 
 
 def decide_d(
@@ -1252,17 +1254,106 @@ def run_step_d(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def run_confirmation(
+    config: dict[str, Any], proto: dict[str, Any], questions: Sequence[Any], winner: str
+) -> dict[str, Any]:
+    """Gagnant de D contre la référence sur un jeu de questions (règle du protocole)."""
+    from aiact.evaluation.phase3_decision import check_guardrails, pair_metrics
+
+    amend = load_protocol(AMENDMENT_PATH)
+    fin = {f["name"]: f for f in amend["finalists"]}
+    sb = _StepB(config, proto)
+    ans = _Answerer(config, sb.run.ledger)
+    names = ["reference", winner]
+    rows: dict[str, list[dict[str, Any]]] = {n: [] for n in names}
+    for q in questions:
+        gold = set(project_units(list(q.units), "article"))
+        par = None
+        if fin[winner]["query"] != "question":
+            par = sb.run.cache.get_or_compute(
+                {"stage": "phase4_parallel_routing", "question": q.question},
+                lambda q=q: routed_reformulation_parallel(sb, q.question),
+            )
+        for n in names:
+            ids, pre = finalist_context(sb, q, n)
+            if par is not None and n == winner:
+                pre = float(par["wall"])
+            r = ans.answer(q, [sb.run.cmap[i] for i in ids])
+            r.update(pre_llm=pre, total_latency=pre + r["latency"],
+                     recall=recall_row(gold, ids, sb.run.cmap, tokens=10**6))  # fmt: skip
+            rows[n].append(r)
+    stats_cfg = proto["stats"]["bootstrap"]
+    kw = {"alpha": float(proto["stats"]["alpha"]), "n_resamples": int(stats_cfg["n_resamples"]),
+          "seed": int(stats_cfg["seed"])}  # fmt: skip
+    score = compare_to_reference(
+        {n: [r["metrics"]["fallback"] for r in rows[n]] for n in names}, "reference", **kw
+    )
+    rec = compare_to_reference(
+        {n: [r["recall"]["recall"] for r in rows[n]] for n in names}, "reference", **kw
+    )
+    out: dict[str, Any] = {"n": len(questions), "winner": winner, "solutions": {}}
+    for n in names:
+        pm = pair_metrics(rows[n], n_resamples=kw["n_resamples"], seed=kw["seed"])
+        viol, flags = check_guardrails(pm, proto["step_D"]["guardrails"])
+        rr = summarize([{"type": r["type"], "llm": r["recall"]} for r in rows[n]], "llm")
+        score_by_type = {
+            t: float(np.mean([r["metrics"]["fallback"] for r in rows[n] if r["type"] == t]))
+            for t in TYPES if any(r["type"] == t for r in rows[n])
+        }  # fmt: skip
+        out["solutions"][n] = {
+            "recall": rr, "recall_stats": rec[n], "score": score[n], "score_by_type": score_by_type,
+            "guardrails": pm, "violations": viol, "flags": flags,
+            "latency": {"total": _latency([r["total_latency"] for r in rows[n]]),
+                        "pre_llm": _latency([r["pre_llm"] for r in rows[n]])},
+        }  # fmt: skip
+    w = out["solutions"][winner]
+    drop = w["score"]["significant"] and w["score"]["diff"] < 0
+    confirmed = w["recall_stats"]["diff"] >= 0.03 - 1e-9 and not drop and not w["violations"]
+    out["confirmed"] = bool(confirmed)
+    out["rows"] = rows
+    return out
+
+
+def run_step_confirm(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
+    """Une seule fois : charge le jeu de confirmation (usage journalisé) et compare."""
+    from aiact.evaluation.confirmation import load_confirmation
+
+    d = json.loads((RUN_DIR / "step_D.json").read_text(encoding="utf-8"))
+    winner = d["decision"]["winner"]
+    if winner in (None, "reference"):
+        result = {
+            "winner": winner,
+            "confirmed": None,
+            "note": "rien à confirmer ; jeu non consommé",
+        }
+        _write("confirmation.json", result)
+        return result
+    questions = load_confirmation(
+        purpose=f"T-28 étape D : confirmation de {winner} contre la référence"
+    )
+    result = run_confirmation(config, proto, questions, winner)
+    _write("confirmation_answers.json", result.pop("rows"))
+    _write("confirmation.json", result)
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
     from aiact.config import load_config
 
     parser = argparse.ArgumentParser(description="Phase 4 (T-28) : améliorer la recherche")
-    parser.add_argument("step", choices=["A", "B", "C", "D"])
+    parser.add_argument("step", choices=["A", "B", "C", "D", "confirm"])
     args = parser.parse_args(argv)
-    run = {"A": run_step_a, "B": run_step_b, "C": run_step_c, "D": run_step_d}[args.step]
+    run = {
+        "A": run_step_a,
+        "B": run_step_b,
+        "C": run_step_c,
+        "D": run_step_d,
+        "confirm": run_step_confirm,
+    }[args.step]
     result = run(load_config(), load_protocol())
-    print(json.dumps(result["decision"], ensure_ascii=False))
+    print(json.dumps(result.get("decision", result), ensure_ascii=False))
     return 0
 
 
