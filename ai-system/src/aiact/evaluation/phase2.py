@@ -30,6 +30,7 @@ from typing import Any, Protocol
 from aiact.cache import JsonCache
 from aiact.domain.models import Chunk, ScoredChunk
 from aiact.domain.ports import Retriever
+from aiact.domain.retrieval_ops import token_window
 from aiact.evaluation.gold import GoldQuestion
 from aiact.evaluation.metrics import recall_at_k, retrieval_scores
 from aiact.evaluation.protocol import Candidate
@@ -169,18 +170,6 @@ def _model_key(name: str) -> str:
         return f"{spec.model_id}@{spec.revision}"
     cloud = BEDROCK_RERANKERS.get(name)
     return f"bedrock:{cloud.model_id}" if cloud else name
-
-
-def token_window(chunks: Sequence[Chunk], tokens: int, max_n: int) -> list[Chunk]:
-    """Premiers passages entiers dont le total reste <= `tokens`, au plus `max_n`."""
-    out: list[Chunk] = []
-    total = 0
-    for c in chunks[:max_n]:
-        if total + c.n_tokens > tokens:
-            break
-        out.append(c)
-        total += c.n_tokens
-    return out
 
 
 def rerank_window_tokens(

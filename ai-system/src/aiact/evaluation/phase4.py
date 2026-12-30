@@ -20,7 +20,8 @@ import yaml
 from aiact.config import AI_SYSTEM_ROOT
 from aiact.domain.legal import project_units
 from aiact.domain.models import Chunk
-from aiact.evaluation.phase2 import token_window
+from aiact.domain.retrieval_ops import compose_ranked, rrf_fuse, split_budget, token_window
+from aiact.domain.retrieval_ops import fill as _fill
 from aiact.evaluation.phase3 import freeze_digest
 from aiact.evaluation.stats import bootstrap_ci, holm, paired_bootstrap_ci, wilcoxon_p
 
@@ -62,15 +63,6 @@ def check_lock(proto: Mapping[str, Any], lock: Path = LOCK_PATH) -> dict[str, An
 
 
 # ------------------------------------------------------------------ étape A : fonctions pures
-def rrf_fuse(rankings: Sequence[Sequence[str]], *, rrf_k: int = 60, depth: int = 200) -> list[str]:
-    """Reciprocal Rank Fusion (rang seul) ; égalités départagées par identifiant."""
-    scores: dict[str, float] = {}
-    for ranking in rankings:
-        for rank, cid in enumerate(ranking[:depth], start=1):
-            scores[cid] = scores.get(cid, 0.0) + 1.0 / (rrf_k + rank)
-    return sorted(scores, key=lambda cid: (-scores[cid], cid))
-
-
 def alternate_union(a: Sequence[str], b: Sequence[str]) -> list[str]:
     """Rangs pris alternativement (a1, b1, a2, b2…), doublons retirés."""
     out: list[str] = []
@@ -159,10 +151,6 @@ def decide_adoption(
 ACTS = ("AIA", "RGPD")
 
 
-def _fill(ids: Sequence[str], cmap: Mapping[str, Chunk], tokens: int, max_n: int) -> list[str]:
-    return [c.id for c in token_window([cmap[i] for i in ids], tokens, max_n)]
-
-
 def balanced_window(
     ids: Sequence[str], cmap: Mapping[str, Chunk], *, tokens: int, max_n: int
 ) -> list[str]:
@@ -198,22 +186,6 @@ def routing_errors(predicted: Sequence[str], expected: set[str]) -> dict[str, li
         "missed": sorted(expected - set(predicted)),
         "extra": sorted(set(predicted) - expected),
     }
-
-
-def split_budget(
-    ranked: Mapping[str, Sequence[tuple[str, float]]], cmap: Mapping[str, Chunk], *, budget: int
-) -> list[str]:
-    """Budget partagé à parts égales entre les règlements visés ; la part non utilisée va
-    aux passages restants par score du reranker. Contexte trié par score décroissant."""
-    share = budget // max(1, len(ranked))
-    scores = {i: s for pairs in ranked.values() for i, s in pairs}
-    chosen: set[str] = set()
-    for pairs in ranked.values():
-        chosen |= set(_fill([i for i, _ in pairs], cmap, share, 10**6))
-    used = sum(cmap[i].n_tokens for i in chosen)
-    rest = sorted((i for i in scores if i not in chosen), key=lambda i: (-scores[i], i))
-    chosen |= set(_fill(rest, cmap, budget - used, 10**6))
-    return sorted(chosen, key=lambda i: (-scores[i], i))
 
 
 # ------------------------------------------------------------------ étape C : fonctions pures
@@ -955,14 +927,6 @@ def routed_reformulation_parallel(sb: _StepB, question: str) -> dict[str, Any]:
     ranked = dict(zip(p["acts"], parallel_map(rerank, wins), strict=True))
     wall = time.perf_counter() - start
     return {"plan": p, "ranked": ranked, "wall": wall}
-
-
-def compose_ranked(
-    ranked: Mapping[str, Sequence[tuple[str, float]]], cmap: Mapping[str, Chunk], budget: int
-) -> list[str]:
-    if len(ranked) == 1:
-        return _fill([i for i, _ in next(iter(ranked.values()))], cmap, budget, 10**6)
-    return split_budget(ranked, cmap, budget=budget)
 
 
 # ------------------------------------------------------------------ étape C : exécution
