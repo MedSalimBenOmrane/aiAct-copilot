@@ -40,9 +40,7 @@ BEDROCK_EMBEDDERS: dict[str, BedrockEmbedderSpec] = {
     s.name: s
     for s in (
         BedrockEmbedderSpec("cohere-embed-v4", "eu.cohere.embed-v4:0", "cohere", 1536, 0.12),
-        BedrockEmbedderSpec(
-            "titan-embed-v2", "amazon.titan-embed-text-v2:0", "titan", 1024, 0.20
-        ),
+        BedrockEmbedderSpec("titan-embed-v2", "amazon.titan-embed-text-v2:0", "titan", 1024, 0.20),
     )
 }
 
