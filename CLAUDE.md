@@ -18,16 +18,17 @@ Monorepo : RAG et agent sur l'AI Act (32024R1689) et le RGPD (32016R0679), versi
 
 ## Évaluation (ai-system)
 - Aucun choix d'IA (découpage, embeddings, recherche, reranker, LLM, prompt) sans essai enregistré dans MLflow (backend SQLite local, artefacts sur disque) ; un seul facteur changé à la fois.
-- Trois phases, chacune faite une seule fois et jamais refaite :
+- Quatre phases, chacune faite une seule fois et jamais refaite :
   1. découpage × embeddings × méthode de recherche, recherche seule (ni reranker, ni sélecteur, ni LLM) ; le meilleur trio est figé et indexé dans pgvector ;
   2. rerankers sur le trio figé, « sans reranker » compris ;
-  3. LLM et prompts sur les passages mis en cache.
+  3. LLM et prompts sur les passages mis en cache ;
+  4. amélioration de la recherche (T-28) : chaque composant ajouté (embedding, fusion, requêtes, composition du contexte) est comparé à la référence actuelle, sans refaire les phases 1 à 3.
 - Les candidats sont fournis par l'utilisateur au début de chaque phase : n'en inventer aucun. Un fichier YAML par phase.
 - Poids du score composite et garde-fous écrits dans le YAML de la phase AVANT les essais, jamais modifiés ensuite.
 - Statistiques : bootstrap apparié (IC 95 %), Wilcoxon par question, correction de Holm ; chaque candidat comparé au meilleur. Si l'écart avec un candidat moins cher ou plus rapide n'est pas significatif, garder le moins cher.
 - Jeu de test figé : dev 80 / test 40. Le test ne sert qu'une fois, à la fin, pour le rapport.
 - Juge LLM unique pour toute la campagne, calibré sur 30 réponses annotées à la main (kappa de Cohen ≥ 0,6).
-- Mettre en cache tout ce qui coûte cher (vecteurs, résultats de recherche, réponses des LLM). Embeddings en local (GPU), LLM uniquement dans le cloud.
+- Mettre en cache tout ce qui coûte cher (vecteurs, résultats de recherche, réponses des LLM). Embeddings en local (GPU) ou dans le cloud via Amazon Bedrock avec traitement dans l'UE ; LLM uniquement dans le cloud.
 - Ne pas coder le routeur ni la classification des systèmes d'IA avant qu'on le demande.
 
 ## Stack
