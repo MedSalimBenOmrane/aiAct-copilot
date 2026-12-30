@@ -12,3 +12,9 @@ Points notés pendant le travail, à traiter dans le ticket indiqué.
   replis ne doivent couvrir que les pannes techniques. Noté le 2026-12-30 pendant la
   confirmation de T-18 ; l'agent mesuré n'a pas été modifié (le runner de confirmation
   s'arrête avant chaque question s'il reste moins de 0,10 $ sous le plafond).
+
+## Après la V1
+
+- **Questions de suivi.** En V1, chaque question est indépendante : l'agent n'a pas été mesuré sur une
+  conversation (contexte des questions précédentes). Une conversation demandera son propre protocole
+  et ses propres mesures avant d'être activée. Noté le 2026-12-30 (T-21, correction h).

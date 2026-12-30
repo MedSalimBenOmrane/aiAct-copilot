@@ -1,6 +1,6 @@
 # T-21 — API du service IA (plan, 2026-12-30)
 
-**Statut : plan proposé le 2026-12-30, à valider par l'utilisateur. Rien n'est codé.**
+**Statut : plan validé le 2026-12-30, avec les réponses et corrections de l'utilisateur (section 13, qui prime sur le reste du plan). Étapes 1 à 7 enchaînées sans accord intermédiaire ; arrêt seulement sur les cas de la section 13.**
 
 - Base : l'agent de l'ADR-005 (T-18 clos), au-dessus de la solution 2 de l'ADR-004 :
   - Cohere Embed v4, recherche dense, fenêtre de 19 000 tokens ;
@@ -19,7 +19,8 @@
 | `GET /health/live` | Le processus répond ; aucun appel externe |
 | `GET /health/ready` | Prêt à servir : configuration chargée, passages en mémoire, PostgreSQL joignable, index Cohere présent, budget du jour non épuisé ; aucun appel payant |
 
-- Corps de `POST /v1/questions` : `question` (1 à 2 000 caractères), `user_ref` (identifiant pseudonyme fourni par le backend web, jamais un e-mail), `request_id` facultatif.
+- Corps de `POST /v1/questions` : `question` (1 à 2 000 caractères), `user_ref` (identifiant pseudonyme fourni par le backend web, jamais un e-mail), `request_id` **obligatoire** (UUID). Le même `request_id` renvoyé une 2e fois ne relance jamais une génération payante : `409`.
+- Chaque question est indépendante en V1 (l'agent n'a pas été mesuré sur une conversation) ; « questions de suivi » est noté dans le BACKLOG.
 - Validation : Pydantic v2. Les schémas des événements SSE sont déclarés dans les composants OpenAPI.
 - Contrat : `contracts/ai-system.openapi.json`, généré depuis FastAPI (`app.openapi()`), versionné.
 - CI : un job régénère le contrat et échoue s'il diffère du fichier commité. Un test de contrat vérifie que chaque événement émis par le mode simulé respecte son schéma.
@@ -33,13 +34,15 @@ Chaque événement a un `id` croissant et un `event` typé. Ce sont les données
 | `notice` | Avis du code avant la réponse (« L'article 120 n'existe pas dans l'AI Act. ») |
 | `text` | Morceau de texte affichable (sortie du `StreamFilter` : retenue de la 1re phrase et des 11 derniers mots) |
 | `replaced` | La réponse affichée est remplacée après vérification ; le client efface ce qu'il a affiché, puis les événements `text` suivants donnent la réponse corrigée |
-| `sources` | Les passages réellement cités : numéro `[n]`, règlement, article (unité juridique), titre, identifiant du passage ; envoyé après la vérification |
+| `sources` | Les passages réellement cités : numéro `[n]`, règlement, article (unité juridique), titre, identifiant du passage et **extrait du passage** (la preuve affichée à côté de la réponse ; jamais dans les traces) ; envoyé après la vérification |
 | `refusal` | Refus complet (hors sujet, passages insuffisants, refus partiel transformé) avec son motif codé, sans texte libre |
 | `error` | Erreur pendant le flux, objet RFC 9457 |
-| `done` | Fin : `route`, `attempts`, `model`, `service_tier`, replis, durées ; jamais de texte |
+| `done` | Fin : `route`, `attempts`, `model`, `service_tier`, replis, durées, **version du corpus** (date des textes utilisés) ; jamais de texte |
 
 - L'agent reçoit un émetteur d'événements à la place du rappel `display(text)` actuel. Le texte émis est exactement celui du comportement mesuré (test de non-régression : la concaténation des `text` est égale au `display` actuel sur les fakes de T-18).
 - Un commentaire SSE `: ping` part toutes les 15 s, pour que les proxys ne coupent pas le flux pendant l'analyse.
+- Client : la route est en POST, donc pas d'`EventSource` (GET seulement). Le site lit le flux avec `fetch` et un lecteur de flux, **sans reconnexion automatique** : elle ferait payer la question deux fois. Après une coupure, le site affiche une erreur ; la même question renvoyée avec le même `request_id` donne `409`.
+- Durée maximale de **60 s** par question, puis événement `error` (`timeout`). Le maximum observé sur dev est de 36,5 s, donc les résultats mesurés ne changent pas.
 
 ## 3. Concurrence
 
@@ -63,8 +66,10 @@ Chaque événement a un `id` croissant et un `event` typé. Ce sont les données
 
 ## 5. Protection des crédits AWS
 
-- **Plafond par jour** : table PostgreSQL `usage_daily` (jour UTC, coût engagé). Avant chaque appel payant, on réserve le pire cas de façon atomique (`UPDATE … WHERE spent + reserve <= cap`), puis on règle au coût réel. Si le plafond est atteint, plus de nouvelles questions jusqu'au lendemain (`429`, `Retry-After`).
-- **Limite par utilisateur** (`user_ref`) : N questions par jour et une seule question en cours à la fois. Une 2e question pendant la 1re donne `429`.
+- **Réservation de la question entière** : avant de commencer, on réserve de façon atomique le pire cas de la question ENTIÈRE (analyse, 3 rerankings, réponse, 2e tentative, repli Nova). Une question n'est donc jamais coupée au milieu et payée pour rien. À la fin, on règle au coût réel et on libère le reste. Une réservation laissée par un plantage expire (délai réglable, plus long que la durée maximale de 60 s).
+- **Plafond par jour** : 2 $ (jour UTC). Si le plafond est atteint, plus de nouvelles questions jusqu'au lendemain (`429`, `Retry-After`).
+- **Plafond total** : 20 $, qui ne se remet jamais à zéro tout seul (seule une action manuelle le relève), pour que tout reste dans les crédits AWS. Atteint : `503` `budget-exhausted`.
+- **Limite par utilisateur** (`user_ref`) : 10 questions par jour et une seule question en cours à la fois. Une 2e question pendant la 1re donne `429`. Au total, 4 générations en parallèle.
 - **Fermeture de la page** : la déconnexion du client SSE lève le drapeau d'annulation. Le rappel de streaming de Gemma lève une exception d'annulation, la connexion à bedrock-mantle se ferme et la génération s'arrête. Les tokens déjà produits sont facturés et comptés.
   - Test : un fake qui compte les morceaux s'arrête après la déconnexion, et rien n'est enregistré comme réponse.
 - Valeurs réglables dans `default.yaml` (section `api:`), jamais en dur.
@@ -121,7 +126,7 @@ Chaque événement a un `id` croissant et un `event` typé. Ce sont les données
   - l'image construite ne contient pas `torch` ;
   - un test de fumée en mode simulé dans le conteneur ;
   - la taille de l'image est publiée.
-- Recherche en production : index pgvector `paragraph_header__cohere-embed-v4`, déjà chargé (ADR-004). Recherche exacte, pour garder les résultats mesurés (à vérifier sur dev : même ordre que la matrice en mémoire).
+- Recherche en production : index pgvector `paragraph_header__cohere-embed-v4`, déjà chargé (ADR-004), en recherche exacte. **Avant de brancher pgvector sur l'agent**, on vérifie sur les 80 questions de dev, avec les vecteurs en cache, que l'ordre des passages est identique à celui de la matrice mesurée. À la moindre différence : arrêt, et on la montre à l'utilisateur.
 
 ## 10. Fichiers, tests, coût, security-guidance
 
@@ -182,6 +187,30 @@ security-guidance :
 5. Contrat OpenAPI et CI.
 6. Image Docker sans PyTorch.
 7. Essais réels (environ 0,20 $), rapport court, mise à jour des README.
+
+## 13. Décisions de l'utilisateur (2026-12-30)
+
+Réponses aux questions de la section 12 :
+- 1, 2, 3, 5, 6, 7, 8, 9 : recommandation retenue.
+- 4 : 2 $ par jour, 10 questions par jour et par utilisateur, 1 question en cours par utilisateur, 4 générations en parallèle, plus un plafond **total de 20 $** qui ne se remet jamais à zéro tout seul.
+- 10 : ni l'un ni l'autre. `v0.1.0-phase1-ai` reste réservé à la fin de T-20 (rapport sur les 40 questions de test). `v0.1.0-agent` est posé sur le commit de clôture de T-18.
+- security-guidance : réactivé après la checklist.
+
+Corrections (intégrées plus haut) :
+- a : réserver le pire cas de la question entière avant de commencer ; une réservation laissée par un plantage expire.
+- b : lecture du flux par `fetch`, sans reconnexion automatique.
+- c : `request_id` obligatoire ; un doublon donne `409` sans relancer de génération payante.
+- d : 60 s au plus par question, puis `error`.
+- e : l'extrait du passage cité dans `sources`, jamais dans les traces.
+- f : la version du corpus dans `done`.
+- g : vérification de l'ordre des passages pgvector sur les 80 questions de dev, avant le branchement.
+- h : questions indépendantes en V1 ; « questions de suivi » noté dans le BACKLOG.
+
+Déroulement : étapes 1 à 7 enchaînées (TDD, un commit et un push par étape verte), essais réels jusqu'à 1 $ sur un registre à part. Arrêt seulement si :
+- un test de T-18 casse ou le comportement de l'agent change ;
+- la vérification g échoue ;
+- le budget risque d'être dépassé ;
+- une dépendance à ajouter ne passe pas la checklist.
 
 ## 12. Questions (recommandation, puis alternative)
 
