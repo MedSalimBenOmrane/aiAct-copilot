@@ -514,10 +514,52 @@ def _score(sv: Services, q: Any, answer: str, context: Sequence[str]) -> dict[st
     return m
 
 
-def run_dev(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
+def agent_row(
+    sv: Services, agent: Any, traces: list[dict[str, Any]], q: Any, amend: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Une question posée à l'agent : réponse, mesures, rappel, nœuds (jamais de texte en trace)."""
     from aiact.domain.legal import project_units
-    from aiact.evaluation.gold import GOLD_V1_PATH, gold_hash, load_gold, select_split
     from aiact.evaluation.phase4 import recall_row
+
+    before = sv.ledger.total()
+    n_traces = len(traces)
+    sv.begin(q.id)
+    r = agent.run(q.question)
+    cost = sv.ledger.total() - before
+    gold = set(project_units(list(q.units), "article"))
+    row = {
+        "question_id": q.id,
+        "type": q.type,
+        "expected_risk": list(q.expected_risk),
+        **_result_row(r),
+        "metrics": _score(sv, q, r.answer, r.context),
+        "latency": r.complete_s,
+        "cost": cost,
+        "stop_reason": sv.answer_llm.last_stop_reason if r.model == "gemma" else None,
+        "recall": recall_row(gold, r.context, sv.run.cmap, tokens=10**6) if gold else None,
+        "context_tokens": sum(sv.run.cmap[i].n_tokens for i in r.context),
+    }
+    replay = {
+        name: replay_first_emit(
+            r.stream_times,
+            n_passages=len(r.context),
+            show_classification=r.show_classification,
+            hold_words=hold,
+            system=sv.system_a,
+            refusal=sv.p3["refusal_sentence"],
+            leak_words=int(amend["rule"]["leak_words"]),
+        )
+        for name, hold in (("hold", int(amend["rule"]["hold_words"])), ("no_hold", 0))
+    }
+    row["first_display_replay"] = replay
+    row["nodes"] = [{"node": t["node"], "duration_s": t["duration_s"]} for t in traces[n_traces:]]
+    row["gemma_calls"] = list(sv.calls.get(q.id, []))
+    row["service_tier"] = sv.tier
+    return row
+
+
+def run_dev(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
+    from aiact.evaluation.gold import GOLD_V1_PATH, gold_hash, load_gold, select_split
 
     amend, amend2 = load_amendment(), load_amendment2()
     check_locks(proto, amend, amend2)
@@ -541,42 +583,10 @@ def run_dev(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
     agent = sv.agent(traces)
     rows = []
     for q in questions:
-        before = sv.ledger.total()
-        n_traces = len(traces)
-        sv.begin(q.id)
-        r = agent.run(q.question)
-        cost = sv.ledger.total() - before
-        gold = set(project_units(list(q.units), "article"))
-        row = {
-            "question_id": q.id,
-            "type": q.type,
-            "expected_risk": list(q.expected_risk),
-            **_result_row(r),
-            "metrics": _score(sv, q, r.answer, r.context),
-            "latency": r.complete_s,
-            "cost": cost,
-            "stop_reason": sv.answer_llm.last_stop_reason if r.model == "gemma" else None,
-            "recall": recall_row(gold, r.context, sv.run.cmap, tokens=10**6) if gold else None,
-            "context_tokens": sum(sv.run.cmap[i].n_tokens for i in r.context),
-        }
-        replay = {
-            name: replay_first_emit(
-                r.stream_times,
-                n_passages=len(r.context),
-                show_classification=r.show_classification,
-                hold_words=hold,
-                system=sv.system_a,
-                refusal=sv.p3["refusal_sentence"],
-                leak_words=int(amend["rule"]["leak_words"]),
-            )
-            for name, hold in (("hold", int(amend["rule"]["hold_words"])), ("no_hold", 0))
-        }
-        row["first_display_replay"] = replay
-        row["nodes"] = [
-            {"node": t["node"], "duration_s": t["duration_s"]} for t in traces[n_traces:]
-        ]
+        row = agent_row(sv, agent, traces, q, amend)
         rows.append(row)
-        print(f"{q.id} {r.route} {r.first_display_s or 0:.2f}s {r.complete_s:.2f}s", flush=True)
+        fd = row["first_display_s"] or 0
+        print(f"{q.id} {row['route']} {fd:.2f}s {row['complete_s']:.2f}s", flush=True)
     time.sleep(3.5)  # laisse finir une analyse abandonnée avant de relever les mesures
     for row in rows:
         row["gemma_calls"] = sv.calls.get(row["question_id"], [])
@@ -746,9 +756,12 @@ def _log(proto: Mapping[str, Any], out: Mapping[str, Any], prefix: str = "dev") 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["injection", "dev"])
+    parser.add_argument("step", choices=["injection", "dev", "rehearse", "confirm"])
     args = parser.parse_args(argv)
-    run = {"injection": run_injection, "dev": run_dev}[args.step]
+    from aiact.evaluation import t18_confirm
+
+    run = {"injection": run_injection, "dev": run_dev, "rehearse": t18_confirm.rehearse,
+           "confirm": t18_confirm.run_confirm}[args.step]  # fmt: skip
     start = time.perf_counter()
     result = run(load_config(), load_protocol())
     keys = (
@@ -760,6 +773,8 @@ def main(argv: list[str] | None = None) -> int:
         "counts",
         "cost_usd_total",
     )
+    if args.step in ("rehearse", "confirm"):
+        keys = ("agent", "reference", "decision", "latency_known_limit", "cost_usd_total_t18")
     print(json.dumps({k: result[k] for k in keys if k in result}, ensure_ascii=False, indent=1))
     print(f"durée {time.perf_counter() - start:.0f} s", file=sys.stderr)
     return 0

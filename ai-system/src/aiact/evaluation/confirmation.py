@@ -68,24 +68,36 @@ def freeze_confirmation(source: Path, target: Path) -> dict[str, Any]:
 
 
 def load_confirmation(
-    frozen: Path = CONFIRM_V1_PATH, *, purpose: str, usage_log: Path = CONFIRM_USAGE_LOG
+    frozen: Path = CONFIRM_V1_PATH,
+    *,
+    purpose: str,
+    usage_log: Path = CONFIRM_USAGE_LOG,
+    run_id: str | None = None,
 ) -> list[GoldQuestion]:
-    """Charge le jeu figé une seule fois (empreinte vérifiée, usage journalisé)."""
+    """Charge le jeu figé une seule fois (empreinte vérifiée, usage journalisé). Avec `run_id`,
+    la même exécution peut le rouvrir pour reprendre après une panne (T-18, avenant n° 4) ;
+    toute autre exécution est refusée."""
     if not purpose.strip():
         raise ValueError("purpose obligatoire pour utiliser le jeu de confirmation")
     manifest = json.loads(manifest_path(frozen).read_text(encoding="utf-8"))
     actual = _sha256(frozen)
     if actual != manifest["file_sha256"]:
         raise ValueError(f"empreinte de {frozen.name} modifiée : {actual}")
+    resume = False
     if usage_log.exists() and usage_log.read_text(encoding="utf-8").strip():
-        raise ConfirmationUsedError(f"le jeu de confirmation a déjà servi ({usage_log})")
+        past = [json.loads(x) for x in usage_log.read_text(encoding="utf-8").splitlines() if x]
+        if run_id is None or any(e.get("run_id") != run_id for e in past):
+            raise ConfirmationUsedError(f"le jeu de confirmation a déjà servi ({usage_log})")
+        resume = True
     questions = load_gold(frozen)
-    entry = {
+    entry: dict[str, Any] = {
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "purpose": purpose,
         "n_questions": len(questions),
         "gold_hash": gold_hash(questions),
     }
+    if run_id is not None:
+        entry |= {"run_id": run_id, "resume": resume}
     usage_log.parent.mkdir(parents=True, exist_ok=True)
     with usage_log.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
