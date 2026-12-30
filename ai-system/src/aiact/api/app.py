@@ -59,6 +59,15 @@ def user_hash(salt: str, user_ref: str) -> str:
     return hmac.new(salt.encode(), user_ref.encode(), hashlib.sha256).hexdigest()[:32]
 
 
+def _configure_logging() -> None:
+    """Traces JSON sur la sortie standard (uvicorn ne configure que ses propres journaux)."""
+    if not log.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(message)s"))
+        log.addHandler(handler)
+    log.setLevel(logging.INFO)
+
+
 def trace(event: dict[str, Any]) -> None:
     """Une ligne JSON par question ; aucun texte (question, réponse, passage, user_ref)."""
     log.info(json.dumps(event, ensure_ascii=False, default=str))
@@ -72,6 +81,7 @@ def create_app(
     parent_ledger: Any = None,
 ) -> FastAPI:
     config = config or load_config()
+    _configure_logging()
     settings = api_settings(config)
     if int(settings["question_max_chars"]) != QUESTION_MAX_CHARS:
         raise RuntimeError("api.question_max_chars doit rester égal au schéma (2000)")

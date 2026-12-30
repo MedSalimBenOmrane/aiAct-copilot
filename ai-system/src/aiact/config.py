@@ -7,7 +7,7 @@ from typing import Any
 
 import yaml
 
-AI_SYSTEM_ROOT = Path(__file__).resolve().parents[2]
+AI_SYSTEM_ROOT = Path(os.environ.get("AIACT_ROOT") or Path(__file__).resolve().parents[2])
 DEFAULT_CONFIG_PATH = AI_SYSTEM_ROOT / "config" / "default.yaml"
 DATABASE_URL_ENV_VAR = "AIACT_DATABASE_URL"
 

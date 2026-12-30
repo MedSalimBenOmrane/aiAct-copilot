@@ -1,0 +1,15 @@
+# Contexte minimal de l'image de l'API (T-21) : jamais de secrets, de caches ni de résultats.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!config/
+!data/processed/units.jsonl
+!data/processed/corpus_manifest.json
+!alembic.ini
+!migrations/
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*

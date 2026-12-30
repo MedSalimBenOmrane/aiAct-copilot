@@ -41,3 +41,26 @@ jobs:
       - name: Contrat OpenAPI à jour (contracts/ai-system.openapi.json)
         run: uv run python -m aiact.api.contract --check
       - run: uv run pytest --cov=aiact --cov-report=term-missing
+
+  image:
+    # Image de production de l'API : sans PyTorch, test de fumée en mode simulé (T-21)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image
+        run: docker build -f ai-system/docker/Dockerfile -t aiact-api:ci ai-system
+      - name: Aucun PyTorch ni sentence-transformers dans l'image
+        run: >-
+          docker run --rm --entrypoint python aiact-api:ci -c
+          "import importlib.util as u, sys;
+          sys.exit(any(u.find_spec(m) for m in ('torch', 'sentence_transformers')))"
+      - name: Test de fumée (mode simulé, sans identifiant AWS)
+        run: |
+          docker run -d --name api -e AIACT_MODE=simulated -p 8000:8000 aiact-api:ci
+          for i in $(seq 1 30); do curl -sf localhost:8000/health/live && break; sleep 1; done
+          curl -sfN -X POST localhost:8000/v1/questions \
+            -H "Content-Type: application/json" -H "X-Service-Key: simulated-dev-key" \
+            -d '{"question":"Quelles pratiques d IA sont interdites ?","user_ref":"ci","request_id":"ci-smoke-0001"}' \
+            | grep -q "^event: done"
+      - name: Taille de l'image
+        run: docker image inspect aiact-api:ci --format '{{.Size}}'
