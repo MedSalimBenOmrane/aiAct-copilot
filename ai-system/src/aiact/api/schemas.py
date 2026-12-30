@@ -6,6 +6,16 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+# Mêmes valeurs que aiact.domain.answer_checks.ALLOWED_CLASSIFICATIONS (vérifié par un test).
+Classification = Literal[
+    "interdit",
+    "haut risque",
+    "transparence",
+    "risque minimal",
+    "pas un système d'IA",
+    "pas un modèle d'IA à usage général",
+]
+
 QUESTION_MAX_CHARS = 2000  # = api.question_max_chars (vérifié au démarrage)
 
 
@@ -89,6 +99,10 @@ class DoneEvent(BaseModel):
     replaced: bool
     first_display_s: float | None
     complete_s: float
+    classification: Classification | None = Field(
+        description="Ligne « Classification » de la réponse affichée si sa valeur est l'une des "
+        "valeurs autorisées par le prompt, sinon null (absente, non demandée ou formulation libre)"
+    )
     corpus: Corpus
 
 

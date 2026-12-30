@@ -7,7 +7,9 @@ Scénarios déclenchés par un mot-clé dans la question (pour le site et les te
 - `[[remplace]]` : la 1re réponse cite un passage inexistant, la 2e tentative la remplace ;
 - `[[panne]]` : Gemma tombe en panne, le repli (Nova simulé) répond ;
 - `[[budget]]` : le registre de la question est dépassé (erreur de budget) ;
-- `[[lent]]` : flux lent (déconnexion, durée maximale).
+- `[[lent]]` : flux lent (déconnexion, durée maximale) ;
+- `[[classe]]` : la réponse se termine par « Classification : haut risque » (valeur autorisée) ;
+- `[[classe-libre]]` : elle se termine par une formulation libre, hors des valeurs autorisées.
 Une question hors sujet (recette, météo…) est refusée par le vrai filtre de l'agent ; un
 article inexistant (« article 120 de l'AI Act ») donne le vrai avis du code.
 """
@@ -193,4 +195,11 @@ class SimulatedServices:
         if len(passages) > 1:
             more = " ".join(_body(passages[1][1]).split()[:20]).rstrip(".;:,")
             out += f" Le texte précise aussi : {more} [{passages[1][0]}]."
+        if "[[classe]]" in user:
+            out += "\nClassification : haut risque"
+        elif "[[classe-libre]]" in user:
+            out += (
+                "\nClassification : pas un système d'IA à haut risque"
+                " (dans le domaine de la répression)"
+            )
         return out

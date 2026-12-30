@@ -141,6 +141,26 @@
             "title": "Attempts",
             "type": "integer"
           },
+          "classification": {
+            "anyOf": [
+              {
+                "enum": [
+                  "interdit",
+                  "haut risque",
+                  "transparence",
+                  "risque minimal",
+                  "pas un système d'IA",
+                  "pas un modèle d'IA à usage général"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ligne « Classification » de la réponse affichée si sa valeur est l'une des valeurs autorisées par le prompt, sinon null (absente, non demandée ou formulation libre)",
+            "title": "Classification"
+          },
           "complete_s": {
             "title": "Complete S",
             "type": "number"
@@ -197,6 +217,7 @@
           "replaced",
           "first_display_s",
           "complete_s",
+          "classification",
           "corpus"
         ],
         "title": "DoneEvent",

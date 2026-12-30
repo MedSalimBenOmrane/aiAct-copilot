@@ -267,3 +267,21 @@ async def test_sse_ping_comment_while_waiting() -> None:
         r = await c.post("/v1/questions", json=body("[[lent]] Pratiques d'IA interdites ?"),
                          headers=KEY)  # fmt: skip
     assert ": ping" in r.text and parse(r.text)[-1][0] == "done"
+
+
+async def test_done_carries_a_valid_classification_or_null() -> None:
+    async with client() as c:
+        _, ev = await ask(c, "[[classe]] Ce système est-il à haut risque ?")
+        assert dict(ev)["done"]["classification"] == "haut risque"
+        assert shown(ev).rstrip().endswith("Classification : haut risque")
+
+        # formulation libre (g004) : l'agent l'affiche telle quelle, l'API ne la valide pas
+        _, ev = await ask(c, "[[classe-libre]] Ce système est-il à haut risque ?")
+        assert dict(ev)["done"]["classification"] is None
+        assert "dans le domaine de la répression" in shown(ev)
+
+        _, ev = await ask(c, Q)  # classification non demandée
+        assert dict(ev)["done"]["classification"] is None
+
+        _, ev = await ask(c, "[[refus]] [[classe]] Ce système est-il à haut risque ?")
+        assert dict(ev)["done"]["classification"] is None

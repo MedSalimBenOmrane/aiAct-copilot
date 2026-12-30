@@ -24,7 +24,7 @@ from aiact.adapters.reranking.bedrock import BudgetExceededError
 from aiact.api import corpus
 from aiact.api.problems import problem
 from aiact.api.usage import CURRENT, RequestUsage
-from aiact.domain.answer_checks import parse_citations
+from aiact.domain.answer_checks import classification_value, parse_citations
 
 
 def sse(seq: int, kind: str, data: dict[str, Any]) -> str:
@@ -67,6 +67,8 @@ def done_payload(request_id: str, r: AgentResult, tier: str) -> dict[str, Any]:
         "replaced": r.replaced,
         "first_display_s": None if r.first_display_s is None else round(r.first_display_s, 3),
         "complete_s": round(r.complete_s, 3),
+        # valeur autorisée du texte affiché, sinon null (le site n'affiche un badge que si valide)
+        "classification": classification_value(r.display),
         "corpus": corpus.corpus_info(),
     }
 

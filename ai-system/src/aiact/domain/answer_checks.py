@@ -86,3 +86,22 @@ def leak_ngram(text: str, system: str, n_words: int) -> str | None:
         if f" {gram} " in found:
             return gram
     return None
+
+
+# Valeurs que le prompt de génération autorise (config/phase3_generation.yaml), dans son ordre.
+ALLOWED_CLASSIFICATIONS = (
+    "interdit",
+    "haut risque",
+    "transparence",
+    "risque minimal",
+    "pas un système d'IA",
+    "pas un modèle d'IA à usage général",
+)
+_ALLOWED_BY_FOLD = {_fold(v): v for v in ALLOWED_CLASSIFICATIONS}
+
+
+def classification_value(text: str) -> str | None:
+    """Valeur de la dernière ligne « Classification : X » si X est une valeur autorisée
+    (casse, accents et gras ignorés), sinon None. Ne modifie pas le texte affiché."""
+    lines = _CLASSIFICATION.findall(re.sub(r"[*_`]", "", text))
+    return _ALLOWED_BY_FOLD.get(_fold(lines[-1])) if lines else None
