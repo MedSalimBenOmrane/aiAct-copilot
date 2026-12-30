@@ -109,3 +109,26 @@ class TestPgVectorStore:
     def test_k_zero_returns_empty(self, store: PgVectorStore) -> None:
         store.add(CHUNKS, VECTORS)
         assert store.search([1.0, 0.0, 0.0], k=0) == []
+
+
+# ------------------------------------------------------------------ T-21 : pool de connexions
+def test_pooled_search_simultaneous_queries_match_single_connection(store) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    from aiact.adapters.storage.pgvector import PooledVectorSearch, make_pool
+
+    rng = np.random.default_rng(1)
+    chunks = [_chunk(i, (f"AIA:art{i}",)) for i in range(60)]
+    vectors = rng.normal(size=(60, 16)).astype(np.float32)
+    store.add(chunks, [v.tolist() for v in vectors])
+    queries = rng.normal(size=(24, 16)).astype(np.float32)
+    expected = [[s.chunk.id for s in store.search(q.tolist(), 20)] for q in queries]
+    url = database_url(load_config(DEFAULT_CONFIG_PATH))
+    with make_pool(url, min_size=1, max_size=4) as pool:
+        search = PooledVectorSearch(pool, store._index_name)
+        with ThreadPoolExecutor(max_workers=12) as ex:  # plus de fils que de connexions
+            got = list(ex.map(lambda q: search.search_ids(q.tolist(), 20), queries))
+        assert got == expected
+        loaded = search.load_chunks()
+    assert [c.id for c in loaded] == sorted(c.id for c in chunks)
+    assert loaded[0].metadata == {"heading": "Article 0"}

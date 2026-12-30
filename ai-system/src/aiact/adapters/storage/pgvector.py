@@ -161,6 +161,66 @@ def _as_dict(value: Any) -> dict[str, Any]:
     return json.loads(value) if value else {}
 
 
+def make_pool(database_url: str, *, min_size: int = 1, max_size: int = 8) -> Any:
+    """Pool de connexions (T-21) : chaque recherche emprunte une connexion, plusieurs
+    générations et recherches peuvent tourner en même temps."""
+    from psycopg_pool import ConnectionPool
+
+    return ConnectionPool(
+        database_url,
+        min_size=min_size,
+        max_size=max_size,
+        configure=register_vector,
+        kwargs={"autocommit": True},
+        open=True,
+    )
+
+
+class PooledVectorSearch:
+    """Recherche exacte dans un index, sur un pool de connexions (même requête et même ordre
+    que `PgVectorStore.search`)."""
+
+    def __init__(self, pool: Any, index_name: str) -> None:
+        self._pool = pool
+        self._index_name = index_name
+
+    def search_ids(self, query_vector: list[float], k: int) -> list[str]:
+        if k <= 0:
+            return []
+        q = np.asarray(query_vector, dtype=np.float32)
+        with self._pool.connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT chunk_id FROM chunks WHERE index_name = %s
+                ORDER BY embedding <=> %s, chunk_id LIMIT %s
+                """,
+                (self._index_name, q, k),
+            ).fetchall()
+        return [r[0] for r in rows]
+
+    def load_chunks(self) -> list[Chunk]:
+        """Tous les passages de l'index (texte, tokens, unités, métadonnées), triés par id."""
+        with self._pool.connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT chunk_id, text, source, n_tokens, units, metadata FROM chunks
+                WHERE index_name = %s ORDER BY chunk_id
+                """,
+                (self._index_name,),
+            ).fetchall()
+        return [
+            Chunk(id=i, text=t, source=s, n_tokens=n, units=tuple(u), metadata=_as_dict(m))
+            for i, t, s, n, u, m in rows
+        ]
+
+    def count(self) -> int:
+        with self._pool.connection() as conn:
+            row = conn.execute(
+                "SELECT count(*) FROM chunks WHERE index_name = %s", (self._index_name,)
+            ).fetchone()
+        return int(row[0])
+
+
 def connect(database_url: str) -> psycopg.Connection:
     """Ouvre une connexion psycopg vers `database_url`."""
     return psycopg.connect(database_url)
