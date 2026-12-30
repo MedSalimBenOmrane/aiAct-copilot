@@ -1,0 +1,74 @@
+"""Jeu de confirmation de la phase 4 : gel, empreinte, usage unique."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from aiact.evaluation.confirmation import (
+    ConfirmationUsedError,
+    freeze_confirmation,
+    load_confirmation,
+)
+from aiact.evaluation.gold import GoldQuestion, dump_gold
+
+
+def _q(i: int, status: str = "validated") -> GoldQuestion:
+    return GoldQuestion(
+        id=f"c{i:03d}", question=f"question {i}", lang="fr", type="multi_article",
+        units=("AIA:art26(2)", "AIA:art14(4)"), key_points=("k (AIA:art26(2)).",),
+        reference_answer="r (AIA:art26(2)).", status=status,
+    )  # fmt: skip
+
+
+def _drafts(tmp_path: Path, qs: list[GoldQuestion]) -> Path:
+    path = tmp_path / "drafts.yaml"
+    dump_gold(qs, path)
+    return path
+
+
+class TestFreeze:
+    def test_writes_file_and_manifest(self, tmp_path: Path) -> None:
+        target = tmp_path / "confirm.yaml"
+        manifest = freeze_confirmation(_drafts(tmp_path, [_q(1), _q(2)]), target)
+        assert target.exists()
+        assert manifest["n_questions"] == 2
+        assert manifest["by_type"] == {"multi_article": 2}
+        saved = json.loads((tmp_path / "confirm.manifest.json").read_text(encoding="utf-8"))
+        assert saved["file_sha256"] == manifest["file_sha256"]
+
+    def test_refuses_unaccepted_questions(self, tmp_path: Path) -> None:
+        with pytest.raises(ValueError, match="c002"):
+            freeze_confirmation(
+                _drafts(tmp_path, [_q(1), _q(2, status="disputed")]), tmp_path / "c.yaml"
+            )
+
+    def test_refuses_to_overwrite(self, tmp_path: Path) -> None:
+        target = tmp_path / "c.yaml"
+        freeze_confirmation(_drafts(tmp_path, [_q(1)]), target)
+        with pytest.raises(FileExistsError):
+            freeze_confirmation(_drafts(tmp_path, [_q(1)]), target)
+
+
+class TestLoad:
+    def test_refuses_without_purpose(self, tmp_path: Path) -> None:
+        target = tmp_path / "c.yaml"
+        freeze_confirmation(_drafts(tmp_path, [_q(1)]), target)
+        with pytest.raises(ValueError, match="purpose"):
+            load_confirmation(target, purpose=" ", usage_log=tmp_path / "use.jsonl")
+
+    def test_used_once_then_refused(self, tmp_path: Path) -> None:
+        target, log = tmp_path / "c.yaml", tmp_path / "use.jsonl"
+        freeze_confirmation(_drafts(tmp_path, [_q(1), _q(2)]), target)
+        qs = load_confirmation(target, purpose="étape D", usage_log=log)
+        assert [q.id for q in qs] == ["c001", "c002"]
+        assert json.loads(log.read_text(encoding="utf-8").splitlines()[0])["n_questions"] == 2
+        with pytest.raises(ConfirmationUsedError):
+            load_confirmation(target, purpose="encore", usage_log=log)
+
+    def test_detects_modified_file(self, tmp_path: Path) -> None:
+        target = tmp_path / "c.yaml"
+        freeze_confirmation(_drafts(tmp_path, [_q(1)]), target)
+        target.write_text(target.read_text(encoding="utf-8") + "\n# modifié\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="empreinte"):
+            load_confirmation(target, purpose="étape D", usage_log=tmp_path / "use.jsonl")

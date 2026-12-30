@@ -1,0 +1,2321 @@
+version: 1
+questions:
+- id: c001
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: medium
+  question: Un centre d'appels veut équiper ses conseillers d'un système d'IA qui analyse leur voix pendant
+    les appels pour repérer l'agacement ou la fatigue et transmettre un tableau d'humeur au superviseur.
+    Est-ce permis, et la voix ainsi analysée est-elle une donnée particulière au sens du RGPD ?
+  units:
+  - AIA:art5(1)(f)
+  - RGPD:art9(1)
+  - RGPD:art4(14)
+  key_points:
+  - Inférer les émotions d'une personne physique sur le lieu de travail au moyen d'un système d'IA est
+    interdit, sauf raisons médicales ou de sécurité (AIA:art5(1)(f)).
+  - Repérer l'agacement d'un salarié pour informer son superviseur ne relève ni de raisons médicales ni
+    de raisons de sécurité (AIA:art5(1)(f)).
+  - Les caractéristiques comportementales comme la voix sont des données biométriques lorsqu'elles permettent
+    ou confirment l'identification unique d'une personne (RGPD:art4(14)).
+  - Le traitement de données biométriques aux fins d'identifier une personne de manière unique fait partie
+    des catégories particulières en principe interdites (RGPD:art9(1)).
+  reference_answer: Non. Un système d'IA qui infère les émotions des salariés sur le lieu de travail est
+    interdit, hors raisons médicales ou de sécurité, ce qui n'est pas le cas d'un tableau d'humeur destiné
+    au superviseur (AIA:art5(1)(f)). Côté RGPD, la voix n'est une donnée biométrique que si son traitement
+    technique permet ou confirme l'identification unique de la personne (RGPD:art4(14)) ; elle relève
+    alors des catégories particulières de l'article 9 seulement si elle est traitée pour identifier la
+    personne de manière unique (RGPD:art9(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Non : déduire les émotions (agacement, fatigue) d''un salarié sur le lieu de travail
+      est une pratique interdite par l''AI Act, sauf si le système est mis en place pour des raisons médicales
+      ou de sécurité, ce qui n''est pas le cas d''un tableau d''humeur pour le superviseur (AIA:art5(1)(f)).
+      Au sens du RGPD, la voix ainsi traitée n''est une donnée biométrique de catégorie particulière que
+      si elle est traitée aux fins d''identifier la personne de manière unique (RGPD:art9(1), RGPD:art4(14))
+      ; une analyse destinée à inférer l''humeur, et non à identifier, ne relève donc pas en principe
+      de l''article 9 à ce titre.'
+    blind_units:
+    - AIA:art5(1)(f)
+    - RGPD:art9(1)
+    - RGPD:art4(14)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c002
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: hard
+  question: 'Une banque a dit non à un client qui voulait emprunter pour acheter son appartement : c''est
+    un outil d''IA qui a calculé sa note, et aucun conseiller n''a regardé le dossier. Le client veut
+    savoir pourquoi et faire changer cette réponse. Que peut-il exiger ?'
+  units:
+  - AIA:annIII(5)(b)
+  - AIA:art86(1)
+  - RGPD:art22(1)
+  - RGPD:art22(2)
+  - RGPD:art22(3)
+  key_points:
+  - Un système d'IA qui établit la note de crédit de personnes physiques est un système à haut risque
+    de l'annexe III (AIA:annIII(5)(b)).
+  - La personne visée par une décision fondée sur les sorties d'un tel système peut obtenir du déployeur
+    des explications claires sur le rôle du système et les principaux éléments de la décision (AIA:art86(1)).
+  - Le client a le droit de ne pas faire l'objet d'une décision fondée exclusivement sur un traitement
+    automatisé qui l'affecte de manière significative (RGPD:art22(1)).
+  - Ce droit ne joue pas si la décision est nécessaire à la conclusion ou à l'exécution d'un contrat,
+    ou fondée sur le consentement explicite (RGPD:art22(2)) ; le client peut alors au moins obtenir une
+    intervention humaine, exprimer son point de vue et contester la décision (RGPD:art22(3)).
+  reference_answer: L'évaluation de la solvabilité par un système d'IA est à haut risque (AIA:annIII(5)(b))
+    ; le client peut donc demander à la banque des explications claires sur le rôle du système et les
+    principaux éléments de la décision (AIA:art86(1)). Le RGPD lui donne aussi le droit de ne pas faire
+    l'objet d'une décision exclusivement automatisée qui l'affecte significativement (RGPD:art22(1)) ;
+    si la décision est nécessaire à la conclusion du contrat ou fondée sur son consentement explicite,
+    ce droit ne joue pas (RGPD:art22(2)), mais il garde le droit d'obtenir une intervention humaine, d'exprimer
+    son point de vue et de contester (RGPD:art22(3)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Le refus de crédit fondé exclusivement sur un traitement automatisé et produisant des
+      effets juridiques ou significatifs relève de l'article 22(1) du RGPD ; même si la banque invoque
+      l'exception contractuelle ou le consentement explicite (art. 22(2)(a) ou (c)), elle doit garantir
+      au client le droit d'obtenir une intervention humaine, d'exprimer son point de vue et de contester
+      la décision (art. 22(3)). Le système d'évaluation de la solvabilité et de note de crédit est à haut
+      risque (AI Act, annexe III, point 5(b)), de sorte que le client peut exiger du déployeur des explications
+      claires et pertinentes sur le rôle du système d'IA dans la décision et sur ses principaux éléments
+      (AIA art. 86(1)) ; le RGPD lui donne aussi accès à des informations utiles sur la logique sous-jacente
+      (art. 15(1)(h)).
+    blind_units:
+    - RGPD:art22(1)
+    - RGPD:art22(2)
+    - RGPD:art22(3)
+    - AIA:art86(1)
+    - AIA:annIII(5)(b)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'Le 4e key_point et la réponse reposent sur l''exception « contrat ou consentement »,
+      qui n''est écrite qu''à RGPD:art22(2) (points a et c ; art22(3) ne fait que renvoyer aux « cas visés
+      au paragraphe 2, points a) et c) ») : selon R4, cette exception, qui s''applique vraisemblablement
+      à un prêt immobilier (art22(2)(a)) et transforme le droit de l''art22(1) en simples garanties, devrait
+      figurer dans les unités (RGPD:art22(2) ou au moins RGPD:art22(2)(a)), faute de quoi ce key_point
+      n''est pas fondé sur une unité citée.'
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: Le refus de crédit est une décision fondée exclusivement sur un traitement automatisé
+      qui affecte significativement le client (RGPD:art22(1)) ; même si elle est admise parce que nécessaire
+      au contrat ou fondée sur le consentement, la banque doit lui garantir au moins le droit d'obtenir
+      une intervention humaine, d'exprimer son point de vue et de contester la décision (RGPD:art22(3)).
+      Par son droit d'accès, il peut obtenir des informations utiles sur la logique sous-jacente, l'importance
+      et les conséquences du traitement (RGPD:art15(1)(h)). L'outil évaluant la solvabilité ou la note
+      de crédit est un système d'IA à haut risque (AIA:annIII(5)(b)), de sorte que le client peut aussi
+      exiger du déployeur des explications claires et pertinentes sur le rôle du système et les principaux
+      éléments de la décision (AIA:art86(1)).
+    blind_units:
+    - RGPD:art22(1)
+    - RGPD:art22(3)
+    - RGPD:art15(1)(h)
+    - AIA:annIII(5)(b)
+    - AIA:art86(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c003
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: medium
+  question: Une clinique privée s'apprête à utiliser aux urgences un système d'IA à haut risque qui classe
+    les patients par ordre de passage. Pour son étude de risques sur la vie privée des patients, peut-elle
+    se servir de la documentation remise par le vendeur du système ?
+  units:
+  - AIA:art26(9)
+  - RGPD:art35(1)
+  key_points:
+  - Le responsable du traitement effectue une analyse d'impact avant un traitement susceptible d'engendrer
+    un risque élevé, en particulier avec de nouvelles technologies (RGPD:art35(1)).
+  - Les déployeurs de systèmes d'IA à haut risque utilisent les informations fournies au titre de l'article
+    13 de l'AI Act pour remplir leur obligation d'analyse d'impact du RGPD (AIA:art26(9)).
+  - La clinique peut donc s'appuyer sur la notice et les informations du fournisseur, sans être dispensée
+    de réaliser elle-même l'analyse (AIA:art26(9)).
+  reference_answer: Oui. Le RGPD impose une analyse d'impact avant un traitement à risque élevé, notamment
+    avec une nouvelle technologie (RGPD:art35(1)). L'AI Act prévoit que le déployeur d'un système à haut
+    risque utilise les informations fournies par le fournisseur au titre de l'article 13 pour remplir
+    cette obligation (AIA:art26(9)) ; l'analyse reste à la charge de la clinique.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Oui. En tant que déployeur d''un système d''IA à haut risque, la clinique utilise,
+      le cas échéant, les informations fournies par le fournisseur en application de l''article 13 (notice
+      d''utilisation) pour se conformer à son obligation de procéder à l''analyse d''impact relative à
+      la protection des données prévue à l''article 35 du RGPD (AIA art. 26(9)). Cette AIPD, qu''elle
+      doit effectuer avant le traitement en tant que responsable du traitement lorsque le traitement est
+      susceptible d''engendrer un risque élevé (RGPD art. 35(1)), reste à sa charge : la documentation
+      du fournisseur l''alimente sans la remplacer.'
+    blind_units:
+    - AIA:art26(9)
+    - RGPD:art35(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c004
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: hard
+  question: Le vendeur d'un système d'IA à haut risque qui trie des CV veut contrôler que son outil ne
+    défavorise pas les candidats issus de certaines communautés. Il aimerait se servir de l'appartenance
+    ethnique déclarée par chacun, une donnée sensible. Peut-il le faire, et à quelles conditions ?
+  units:
+  - AIA:art4a(1)
+  - RGPD:art9(1)
+  key_points:
+  - Le traitement de données révélant l'origine raciale ou ethnique est en principe interdit (RGPD:art9(1)).
+  - Le fournisseur d'un système à haut risque peut exceptionnellement traiter de telles données dans la
+    mesure strictement nécessaire à la détection et à la correction des biais (AIA:art4a(1)).
+  - Ce traitement n'est possible que si les biais ne peuvent pas être corrigés efficacement avec d'autres
+    données, y compris synthétiques ou anonymisées (AIA:art4a(1)).
+  - Les données doivent faire l'objet de limitations de réutilisation, de mesures de sécurité avancées
+    comme la pseudonymisation et de contrôles d'accès stricts (AIA:art4a(1)).
+  reference_answer: 'Oui, mais de façon exceptionnelle. Le RGPD interdit en principe les données révélant
+    l''origine ethnique (RGPD:art9(1)) ; l''AI Act permet au fournisseur d''un système à haut risque de
+    les traiter dans la mesure strictement nécessaire à la détection et à la correction des biais, si
+    d''autres données, synthétiques ou anonymisées, ne suffisent pas, et avec des garanties : limitation
+    de la réutilisation, pseudonymisation, sécurité et contrôle des accès (AIA:art4a(1)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Oui, mais exceptionnellement : le RGPD interdit en principe le traitement de données
+      révélant l''origine raciale ou ethnique (RGPD:art9(1)), sauf si une des conditions de l''article
+      9(2) est remplie (RGPD:art9(2)). L''AI Act permet au fournisseur d''un système d''IA à haut risque
+      de traiter ces catégories particulières dans la mesure strictement nécessaire à la détection et
+      à la correction des biais (art. 10(2) f) et g)), sous réserve de garanties appropriées et, outre
+      le RGPD, de toutes les conditions cumulatives : impossibilité d''y parvenir avec d''autres données
+      (synthétiques ou anonymisées), limitations techniques de réutilisation et pseudonymisation, sécurité
+      et contrôle strict des accès, pas de transmission à des tiers, suppression dès le biais corrigé
+      ou la conservation expirée, et justification consignée dans le registre des traitements (AIA:art4a(1)).'
+    blind_units:
+    - AIA:art4a(1)
+    - RGPD:art9(1)
+    - RGPD:art9(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c005
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: medium
+  question: Une agence d'intérim fait trier les candidatures par un système d'IA à haut risque avant tout
+    entretien. Que doit-elle dire aux candidats sur cet outil et sur le tri sans intervention humaine,
+    au regard des deux règlements ?
+  units:
+  - AIA:art26(11)
+  - RGPD:art13(2)(f)
+  key_points:
+  - Le déployeur d'un système à haut risque de l'annexe III qui prend ou facilite des décisions concernant
+    des personnes physiques les informe qu'elles sont soumises à son utilisation (AIA:art26(11)).
+  - Lorsque les données sont collectées auprès du candidat, celui-ci doit être informé de l'existence
+    d'une prise de décision automatisée visée à l'article 22 (RGPD:art13(2)(f)).
+  - Il reçoit alors des informations utiles sur la logique sous-jacente, l'importance et les conséquences
+    prévues du traitement (RGPD:art13(2)(f)).
+  reference_answer: L'agence doit informer les candidats qu'ils sont soumis à l'utilisation d'un système
+    d'IA à haut risque (AIA:art26(11)). Au titre du RGPD, si la présélection constitue une décision automatisée
+    visée à l'article 22, elle doit en signaler l'existence et donner des informations utiles sur la logique
+    sous-jacente ainsi que sur l'importance et les conséquences prévues pour le candidat (RGPD:art13(2)(f)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Comme déployeur d'un système d'IA à haut risque visé à l'annexe III qui facilite des
+      décisions concernant des personnes physiques, l'agence doit informer les candidats qu'ils sont soumis
+      à l'utilisation de ce système (AIA:art26(11)). Au titre du RGPD, lorsqu'elle collecte leurs données,
+      elle doit leur indiquer l'existence d'une prise de décision automatisée, y compris un profilage,
+      visée à l'article 22, ainsi que des informations utiles sur la logique sous-jacente, l'importance
+      et les conséquences prévues du traitement (RGPD:art13(2)(f)). Si le tri écarte des candidats sans
+      intervention humaine, il s'agit d'une décision fondée exclusivement sur un traitement automatisé
+      les affectant de manière significative, à laquelle ils ont en principe le droit de ne pas être soumis
+      (RGPD:art22(1)), sauf exceptions de l'art. 22(2) assorties du droit d'obtenir une intervention humaine,
+      d'exprimer son point de vue et de contester la décision (RGPD:art22(3)).
+    blind_units:
+    - AIA:art26(11)
+    - RGPD:art13(2)(f)
+    - RGPD:art22(1)
+    - RGPD:art22(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c006
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: medium
+  question: Un fournisseur d'électricité lance sur son site un agent conversationnel fondé sur un système
+    d'IA, qui demande le nom, l'adresse et le numéro de compteur des visiteurs. Quelles informations doit-il
+    leur donner au titre de l'AI Act et du RGPD ?
+  units:
+  - AIA:art50(1)
+  - RGPD:art13(1)
+  - RGPD:art13(2)
+  key_points:
+  - Le système d'IA destiné à interagir directement avec des personnes doit être conçu pour qu'elles sachent
+    qu'elles parlent à une IA, sauf si c'est évident (AIA:art50(1)).
+  - Lorsque des données sont collectées auprès de la personne, le responsable du traitement lui fournit,
+    au moment de la collecte, notamment son identité et ses coordonnées (RGPD:art13(1)).
+  - Il indique aussi les finalités et la base juridique du traitement ainsi que les destinataires des
+    données (RGPD:art13(1)).
+  - Il fournit en plus, au même moment, notamment la durée de conservation, les droits d'accès, de rectification
+    et d'effacement et le droit d'introduire une réclamation (RGPD:art13(2)).
+  reference_answer: Les visiteurs doivent être informés qu'ils échangent avec un système d'IA, sauf si
+    cela ressort clairement du contexte (AIA:art50(1)). Comme l'agent collecte des données personnelles
+    auprès d'eux, l'entreprise doit, au moment de la collecte, donner son identité et ses coordonnées,
+    les finalités et la base juridique du traitement et les destinataires des données (RGPD:art13(1))
+    ; il y ajoute, au même moment, la durée de conservation, les droits de la personne (accès, rectification,
+    effacement…) et le droit d'introduire une réclamation (RGPD:art13(2)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Au titre de l'AI Act, l'agent conversationnel destiné à interagir directement avec des
+      personnes physiques doit être conçu pour que les visiteurs soient informés qu'ils interagissent
+      avec un système d'IA, sauf si cela ressort clairement du contexte (AIA:art50(1)), de manière claire
+      et reconnaissable au plus tard lors de la première interaction (AIA:art50(5)). Au titre du RGPD,
+      les données (nom, adresse, numéro de compteur) étant collectées auprès des personnes, le fournisseur
+      d'électricité, responsable du traitement, doit leur fournir au moment de la collecte son identité
+      et ses coordonnées, celles du DPO le cas échéant, les finalités et la base juridique, les intérêts
+      légitimes le cas échéant, les destinataires et transferts éventuels (RGPD:art13(1)), ainsi que la
+      durée de conservation, leurs droits (accès, rectification, effacement, limitation, opposition, portabilité,
+      retrait du consentement), le droit de réclamation, le caractère obligatoire ou non de la fourniture
+      des données et l'existence d'une décision automatisée (RGPD:art13(2)).
+    blind_units:
+    - AIA:art50(1)
+    - AIA:art50(5)
+    - RGPD:art13(1)
+    - RGPD:art13(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La question demande quelles informations donner au titre du RGPD, or RGPD:art13(2)
+      impose « en plus des informations visées au paragraphe 1 », au même moment de la collecte, la durée
+      de conservation, les droits de la personne et le droit de réclamation : sans cette unité la fiche
+      ne suffit pas et la reference_answer présente comme complète une liste qui ne l''est pas (AIA:art50(5),
+      sur le moment de l''information, serait aussi utile mais moins décisif).'
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: Au titre de l'AI Act, les visiteurs doivent être informés qu'ils interagissent avec
+      un système d'IA, sauf si cela ressort clairement du contexte pour une personne normalement informée
+      (AIA:art50(1)), de manière claire et reconnaissable au plus tard lors de la première interaction
+      (AIA:art50(5)). Au titre du RGPD, le fournisseur d'électricité, responsable du traitement des données
+      collectées (nom, adresse, numéro de compteur), doit fournir au moment de la collecte son identité
+      et ses coordonnées, celles du DPO le cas échéant, les finalités et la base juridique, les intérêts
+      légitimes le cas échéant, les destinataires et les transferts éventuels (RGPD:art13(1)), ainsi que
+      la durée de conservation, les droits d'accès, rectification, effacement, limitation, opposition
+      et portabilité, le droit de retrait du consentement, le droit de réclamation, le caractère obligatoire
+      ou non de la fourniture des données et l'existence d'une décision automatisée (RGPD:art13(2)).
+    blind_units:
+    - AIA:art50(1)
+    - AIA:art50(5)
+    - RGPD:art13(1)
+    - RGPD:art13(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c007
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: medium
+  question: Une agence de publicité utilise un système d'IA pour fabriquer une vidéo dans laquelle un
+    chef cuisinier connu semble recommander une marque de couteaux, sans qu'il ait jamais tourné cette
+    scène. Quelles règles des deux textes s'appliquent ?
+  units:
+  - AIA:art3(60)
+  - AIA:art50(4)
+  - RGPD:art4(1)
+  - RGPD:art6(1)
+  key_points:
+  - Une vidéo générée par l'IA qui ressemble à une personne existante et peut être prise à tort pour authentique
+    est un hypertrucage (AIA:art3(60)).
+  - Le déployeur du système d'IA qui génère un hypertrucage indique que le contenu a été généré ou manipulé
+    par une IA (AIA:art50(4)).
+  - L'image et la voix d'une personne identifiable sont des données à caractère personnel (RGPD:art4(1)).
+  - Leur traitement n'est licite que sur l'une des bases prévues, par exemple le consentement de la personne
+    ; l'étiquetage ne remplace pas cette base (RGPD:art6(1)).
+  reference_answer: 'La vidéo, générée par l''IA, ressemble à une personne existante et peut être prise
+    pour authentique : c''est un hypertrucage (AIA:art3(60)), et l''agence doit indiquer qu''elle a été
+    générée ou manipulée par une IA (AIA:art50(4)). L''image et la voix du cuisinier sont des données
+    personnelles (RGPD:art4(1)) ; leur utilisation n''est licite que sur une base prévue par le RGPD,
+    comme son consentement (RGPD:art6(1)), et la mention « généré par IA » ne suffit pas.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: La vidéo est un hypertrucage au sens de l'AI Act (contenu vidéo généré par l'IA présentant
+      une ressemblance avec une personne existante et pouvant être perçu à tort comme authentique, AIA:art3(60))
+      ; l'agence, déployeuse, doit donc indiquer que le contenu a été généré ou manipulé par une IA (AIA:art50(4)),
+      l'allègement prévu pour les oeuvres manifestement artistiques ou satiriques ne visant pas une publicité
+      présentée comme réelle. Côté RGPD, l'image et la voix du chef sont des données personnelles et leur
+      traitement n'est licite que sur l'une des bases de l'article 6(1), en pratique son consentement
+      (RGPD:art6(1)(a)), et doit être loyal et transparent (RGPD:art5(1)(a)).
+    blind_units:
+    - AIA:art50(4)
+    - AIA:art3(60)
+    - RGPD:art6(1)
+    - RGPD:art5(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La question ne dit pas « hypertrucage » : la conclusion que la vidéo en est un repose
+      sur les critères écrits seulement dans la définition AIA:art3(60) (« ressemblance avec des personnes
+      […] existants » et « pouvant être perçu à tort […] comme authentiques »), que l''art. 50(4) ne reprend
+      pas, donc AIA:art3(60) est attendue selon R1 ; de même, le key_point 2 (l''image et la voix d''une
+      personne identifiable sont des données personnelles) n''est pas écrit dans RGPD:art6(1) mais dans
+      RGPD:art4(1).'
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: 'La vidéo est un hypertrucage au sens de l''AI Act (contenu vidéo généré par l''IA présentant
+      une ressemblance avec une personne existante et pouvant être perçu à tort comme authentique, AIA:art3(60))
+      ; l''agence, déployeur, doit indiquer que le contenu a été généré ou manipulé par une IA (AIA:art50(4)),
+      l''allègement pour les œuvres manifestement artistiques ou satiriques ne visant pas une publicité
+      présentée comme réelle. Côté RGPD, l''image et la voix du chef, personne identifiée, sont des données
+      à caractère personnel (RGPD:art4(1)) : leur traitement doit reposer sur une base de licéité de l''article
+      6(1), en pratique son consentement (RGPD:art6(1)(a)), un intérêt commercial de l''agence ne pouvant
+      guère prévaloir sur ses droits.'
+    blind_units:
+    - AIA:art3(60)
+    - AIA:art50(4)
+    - RGPD:art4(1)
+    - RGPD:art6(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c008
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: hard
+  question: Lors d'un grand festival, la police veut comparer en direct les visages filmés à l'entrée
+    avec un fichier de personnes recherchées, grâce à un système d'IA. L'AI Act l'autorise-t-il, et le
+    RGPD est-il le texte applicable aux données ainsi traitées ?
+  units:
+  - AIA:art5(1)(h)
+  - AIA:art5(2)
+  - RGPD:art2(2)(d)
+  key_points:
+  - L'identification biométrique à distance en temps réel dans des espaces accessibles au public à des
+    fins répressives est interdite (AIA:art5(1)(h)).
+  - Elle n'est permise que si elle est strictement nécessaire pour l'un des objectifs limitativement énumérés,
+    comme la recherche ciblée de victimes ou de certains suspects (AIA:art5(1)(h)).
+  - Même pour ces objectifs, elle ne sert qu'à confirmer l'identité de la personne spécifiquement ciblée
+    (AIA:art5(2)).
+  - Le RGPD ne s'applique pas aux traitements des autorités compétentes à des fins de prévention et de
+    détection des infractions pénales (RGPD:art2(2)(d)).
+  reference_answer: 'En principe non : l''identification biométrique à distance en temps réel dans un
+    espace accessible au public à des fins répressives est interdite, sauf si elle est strictement nécessaire
+    à l''un des objectifs énumérés, comme la recherche ciblée de victimes ou la localisation de certains
+    suspects (AIA:art5(1)(h)). Même alors, elle ne peut servir qu''à confirmer l''identité d''une personne
+    spécifiquement ciblée (AIA:art5(2)), ce qui exclut un contrôle de tous les visages contre un fichier
+    sans cible précise. Le RGPD ne s''applique pas aux traitements des autorités compétentes à des fins
+    de prévention et de détection des infractions pénales (RGPD:art2(2)(d)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: L'utilisation par la police d'un système d'identification biométrique à distance en
+      temps réel dans un espace accessible au public à des fins répressives est en principe interdite,
+      sauf si elle est strictement nécessaire à l'un des objectifs limitativement énumérés (recherche
+      ciblée de victimes ou de personnes disparues, prévention d'une menace spécifique et imminente ou
+      d'une attaque terroriste, localisation d'un suspect d'une infraction de l'annexe II punie d'au moins
+      quatre ans) (AIA:art5(1)(h)). Même dans ces cas, l'usage doit viser à confirmer l'identité d'une
+      personne ciblée, être prévu par le droit national, précédé d'une analyse d'impact et d'un enregistrement
+      (AIA:art5(2)) et d'une autorisation préalable d'une autorité judiciaire ou administrative indépendante,
+      sauf urgence avec demande sous 24 heures (AIA:art5(3)). Le RGPD ne s'applique pas à ce traitement,
+      effectué par des autorités compétentes à des fins de prévention et de détection des infractions
+      pénales ou de protection contre des menaces pour la sécurité publique (RGPD:art2(2)(d)) ; c'est
+      la directive (UE) 2016/680 qui régit ces données, le RGPD (art. 9) ne restant visé que pour les
+      usages à des fins autres que répressives.
+    blind_units:
+    - AIA:art5(1)(h)
+    - AIA:art5(2)
+    - AIA:art5(3)
+    - RGPD:art2(2)(d)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La reference_answer affirme qu''une comparaison systématique avec un fichier général
+      de personnes recherchées ne relève pas des exceptions, ce que AIA:art5(1)(h) ne dit pas (le point
+      iii couvre la localisation ou l''identification de suspects d''infractions de l''annexe II et le
+      point i les personnes disparues) : cette conclusion repose sur AIA:art5(2) (« que pour confirmer
+      l''identité de la personne spécifiquement ciblée ») et les conditions d''autorisation préalable
+      de AIA:art5(3), qui changent la réponse dans le cas d''une exception et devraient donc figurer dans
+      les unités et les key_points (R4).'
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: 'En principe non : l''utilisation d''un système d''identification biométrique à distance
+      en temps réel dans un espace accessible au public à des fins répressives est interdite, sauf si
+      elle est strictement nécessaire à l''un des objectifs limitativement énumérés (recherche ciblée
+      de victimes ou de personnes disparues, prévention d''une menace spécifique et imminente ou d''une
+      attaque terroriste, localisation d''un suspect d''une infraction de l''annexe II punie d''au moins
+      quatre ans) (AIA art. 5(1)(h)) ; même alors, il faut une autorisation préalable d''une autorité
+      judiciaire ou administrative indépendante, sauf urgence avec demande dans les 24 heures (AIA art.
+      5(3)), et que le droit national le prévoie (AIA art. 5(5)), avec analyse d''impact et enregistrement
+      (AIA art. 5(2)). Une comparaison générale avec un fichier de personnes recherchées n''entre donc
+      pas en soi dans ces exceptions. Le RGPD ne s''applique pas à ce traitement, effectué par des autorités
+      compétentes à des fins de prévention et de détection des infractions pénales ou de protection contre
+      des menaces pour la sécurité publique (RGPD art. 2(2)(d)).'
+    blind_units:
+    - AIA:art5(1)
+    - AIA:art5(2)
+    - AIA:art5(3)
+    - RGPD:art2(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c009
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: medium
+  question: Une mutuelle déploie un système d'IA à haut risque et se demande combien de temps garder les
+    journaux d'activité, qui contiennent des données d'adhérents. L'AI Act fixe-t-il un minimum, et le
+    RGPD fixe-t-il une limite ?
+  units:
+  - AIA:art26(6)
+  - RGPD:art5(1)(e)
+  key_points:
+  - Le déployeur conserve les journaux générés automatiquement sous son contrôle pendant une période adaptée
+    à la destination du système, d'au moins six mois (AIA:art26(6)).
+  - Les données personnelles ne sont pas conservées sous une forme identifiante plus longtemps que nécessaire
+    au regard des finalités (RGPD:art5(1)(e)).
+  - La durée retenue doit donc respecter le minimum de six mois et rester justifiée par la finalité (AIA:art26(6)).
+  reference_answer: 'Oui : le déployeur conserve les journaux sous son contrôle pendant une durée adaptée
+    à la destination du système, d''au moins six mois sauf disposition contraire (AIA:art26(6)). Le RGPD
+    limite la conservation sous forme identifiante à ce qui est nécessaire au regard des finalités (RGPD:art5(1)(e))
+    ; la mutuelle doit donc fixer une durée d''au moins six mois, justifiée par la finalité.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Oui pour l''AI Act : en tant que déployeur, la mutuelle assure la tenue des journaux
+      générés automatiquement sous son contrôle pendant une période adaptée à la destination du système,
+      d''au moins six mois, sauf disposition contraire du droit de l''Union ou national, en particulier
+      sur la protection des données (AIA:art26(6)) ; si elle est un établissement financier soumis à la
+      législation de l''Union sur les services financiers, les journaux sont tenus dans la documentation
+      prévue par cette législation. Le RGPD ne fixe pas de durée chiffrée mais impose la limitation de
+      la conservation : les données identifiantes ne sont pas conservées plus longtemps que nécessaire
+      au regard des finalités (RGPD:art5(1)(e)).'
+    blind_units:
+    - AIA:art26(6)
+    - RGPD:art5(1)(e)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c010
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: hard
+  question: Un éditeur de système d'IA à haut risque découvre qu'un bug de son produit a provoqué un accident
+    sérieux chez un hôpital client et laissé fuiter des dossiers médicaux. Qui doit-il prévenir, et en
+    combien de temps, selon les deux règlements ?
+  units:
+  - AIA:art73(1)
+  - AIA:art73(2)
+  - RGPD:art33(1)
+  - RGPD:art33(2)
+  key_points:
+  - Le fournisseur signale tout incident grave aux autorités de surveillance du marché de l'État membre
+    où il s'est produit (AIA:art73(1)).
+  - Ce signalement est fait dès qu'un lien de causalité est établi ou probable, et au plus tard 15 jours
+    après la prise de connaissance (AIA:art73(2)).
+  - Le responsable du traitement notifie la violation de données à l'autorité de contrôle si possible
+    dans les 72 heures (RGPD:art33(1)).
+  - Cette notification n'est pas due si la violation n'est pas susceptible d'engendrer un risque pour
+    les personnes (RGPD:art33(1)).
+  - Le sous-traitant notifie au responsable du traitement toute violation de données dans les meilleurs
+    délais après en avoir pris connaissance (RGPD:art33(2)).
+  reference_answer: Au titre de l'AI Act, le fournisseur signale l'incident grave aux autorités de surveillance
+    du marché de l'État où il s'est produit (AIA:art73(1)), dès qu'un lien de causalité est établi ou
+    raisonnablement probable et au plus tard 15 jours après en avoir eu connaissance (AIA:art73(2)). Au
+    titre du RGPD, l'éditeur, qui traite les données pour l'hôpital, prévient celui-ci dans les meilleurs
+    délais (RGPD:art33(2)) ; l'hôpital, responsable du traitement, la notifie à l'autorité de contrôle
+    si possible dans les 72 heures, sauf absence de risque pour les personnes (RGPD:art33(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Au titre de l'AI Act, le fournisseur d'un système d'IA à haut risque signale l'incident
+      grave (atteinte grave à la santé) aux autorités de surveillance du marché de l'État membre où il
+      s'est produit (AIA:art73(1)), immédiatement après avoir établi le lien de causalité ou sa probabilité
+      raisonnable et au plus tard 15 jours après en avoir eu connaissance ; 10 jours en cas de décès,
+      2 jours en cas d'infraction de grande ampleur (AIA:art73(2), AIA:art73(4), AIA:art73(3)). Au titre
+      du RGPD, s'il agit comme sous-traitant de l'hôpital, il notifie la violation au responsable du traitement
+      (l'hôpital) dans les meilleurs délais (RGPD:art33(2)) ; c'est le responsable du traitement qui notifie
+      l'autorité de contrôle dans les meilleurs délais et si possible en 72 heures (RGPD:art33(1)), et
+      les personnes concernées en cas de risque élevé (RGPD:art34(1)).
+    blind_units:
+    - AIA:art73(1)
+    - AIA:art73(2)
+    - RGPD:art33(1)
+    - RGPD:art33(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: La question demande qui l'éditeur doit prévenir selon le RGPD ; la fiche fait de l'hôpital
+      le responsable du traitement, donc l'éditeur est en principe sous-traitant, et son obligation propre
+      est écrite dans RGPD:art33(2) (« Le sous-traitant notifie au responsable du traitement toute violation
+      [...] dans les meilleurs délais »), unité et key_point absents de la fiche, qui ne décrit que l'obligation
+      de l'hôpital (art. 33(1)).
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: 'Selon l''AI Act, le fournisseur d''un système d''IA à haut risque signale l''incident
+      grave (atteinte grave à la santé) à l''autorité de surveillance du marché de l''État membre où il
+      s''est produit (AIA:art73(1)), immédiatement après avoir établi un lien de causalité ou sa probabilité
+      raisonnable, et au plus tard 15 jours après en avoir eu connaissance (AIA:art73(2)) ; 10 jours en
+      cas de décès (art. 73(4)), 2 jours en cas d''infraction de grande ampleur (art. 73(3)). Selon le
+      RGPD, la fuite des dossiers médicaux est une violation de données : l''éditeur, agissant comme sous-traitant
+      de l''hôpital, la notifie à l''hôpital (responsable du traitement) dans les meilleurs délais (RGPD:art33(2)),
+      et l''hôpital la notifie à l''autorité de contrôle dans les meilleurs délais et si possible dans
+      les 72 heures (RGPD:art33(1)) ; s''il était lui-même responsable du traitement, c''est lui qui devrait
+      notifier l''autorité sous 72 heures.'
+    blind_units:
+    - AIA:art73(1)
+    - AIA:art73(2)
+    - RGPD:art33(1)
+    - RGPD:art33(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c011
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: hard
+  question: Une start-up teste son système d'IA dans un bac à sable réglementaire. Elle voudrait l'entraîner
+    sur les dossiers de patients qu'un hôpital avait réunis pour les soigner. A-t-elle le droit de reprendre
+    ces dossiers, et sur quelle base ?
+  units:
+  - AIA:art59(1)
+  - RGPD:art6(4)
+  key_points:
+  - Le RGPD n'admet un traitement pour une autre finalité, hors consentement ou loi, que s'il est compatible
+    avec la finalité initiale, au vu de critères comme le lien entre les finalités et la nature des données
+    (RGPD:art6(4)).
+  - Dans le bac à sable, des données personnelles collectées légalement à d'autres fins peuvent être traitées
+    uniquement pour développer, entraîner et tester certains systèmes d'IA (AIA:art59(1)).
+  - Ce traitement n'est permis que si l'ensemble des conditions énumérées est rempli, notamment un intérêt
+    public important et des garanties sur les données (AIA:art59(1)).
+  reference_answer: 'Le RGPD n''admet la réutilisation pour une autre finalité, sans consentement ni loi,
+    que si elle est compatible avec la finalité initiale (RGPD:art6(4)). L''AI Act ouvre une voie dans
+    le bac à sable : des données collectées légalement à d''autres fins peuvent y être traitées uniquement
+    pour développer, entraîner et tester certains systèmes d''IA, et seulement si toutes les conditions
+    de l''article 59 sont réunies, dont l''intérêt public important et les garanties sur les données (AIA:art59(1)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Oui, mais seulement sous conditions : dans le bac à sable réglementaire, des données
+      personnelles collectées légalement à d''autres fins (ici les soins) peuvent être traitées uniquement
+      pour développer, entraîner et tester le système, si toutes les conditions cumulatives de l''article
+      59, paragraphe 1, de l''AI Act sont réunies (AIA:art59(1)). Il faut notamment que le système préserve
+      un intérêt public important, par exemple la santé publique (point a) i)), que ces données soient
+      nécessaires aux exigences du chapitre III, section 2, faute de pouvoir utiliser des données anonymisées
+      ou synthétiques (point b)), qu''elles soient dans un environnement isolé et protégé (point d)),
+      qu''aucune décision ne soit prise à l''égard des patients (point f)) et qu''elles soient supprimées
+      à la fin (point g)). La base est donc l''article 59(1) de l''AI Act ; sinon, il faudrait une autre
+      base juridique du droit de l''Union ou national (AIA:art59(3)).'
+    blind_units:
+    - AIA:art59(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c012
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: medium
+  question: Une chaîne de magasins installe un système d'IA qui déduit l'humeur des clients à partir des
+    images de leur visage pour adapter la musique des rayons. Est-ce interdit ? Sinon, que doit faire
+    l'enseigne envers les clients filmés ?
+  units:
+  - AIA:art5(1)(f)
+  - AIA:art50(3)
+  - RGPD:art13(1)
+  key_points:
+  - L'interdiction de la reconnaissance des émotions ne vise que le lieu de travail et les établissements
+    d'enseignement (AIA:art5(1)(f)).
+  - Dans un magasin, à l'égard des clients, le système n'est donc pas interdit à ce titre (AIA:art5(1)(f)).
+  - Le déployeur d'un système de reconnaissance des émotions informe les personnes exposées de son fonctionnement
+    (AIA:art50(3)).
+  - Il traite les données personnelles conformément au RGPD (AIA:art50(3)).
+  - Les images étant collectées auprès des clients, le responsable du traitement leur fournit au moment
+    de la collecte notamment son identité et les finalités du traitement (RGPD:art13(1)).
+  reference_answer: 'Non, ce n''est pas interdit : l''interdiction de la reconnaissance des émotions ne
+    vise que le lieu de travail et les établissements d''enseignement (AIA:art5(1)(f)). L''enseigne, déployeur
+    d''un système de reconnaissance des émotions, doit informer les clients exposés du fonctionnement
+    du système et traiter leurs données conformément au RGPD (AIA:art50(3)) ; au titre du RGPD, elle leur
+    indique dès la collecte des images notamment son identité et les finalités du traitement (RGPD:art13(1)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Ce n''est pas interdit : l''interdiction de l''article 5, paragraphe 1, point f), ne
+      vise l''inférence des émotions que sur le lieu de travail et dans les établissements d''enseignement,
+      pas les clients d''un magasin (AIA:art5(1)(f)). Un système qui déduit les émotions à partir d''images
+      du visage (données biométriques) est un système de reconnaissance des émotions (AIA:art3(39)), classé
+      à haut risque par l''annexe III, point 1 c) (AIA:annIII(1)). En tant que déployeur, l''enseigne
+      doit informer les clients exposés du fonctionnement du système et traiter leurs données personnelles
+      conformément au RGPD (AIA:art50(3)).'
+    blind_units:
+    - AIA:art5(1)(f)
+    - AIA:art3(39)
+    - AIA:annIII(1)
+    - AIA:art50(3)
+    blind_expected_risk:
+    - high_risk
+    - transparency
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c013
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: hard
+  question: Une caisse d'allocations familiales va utiliser un système d'IA à haut risque pour l'aider
+    à accorder les aides. Elle a déjà fait l'étude prévue par le RGPD sur les risques pour la vie privée.
+    Lui reste-t-il une autre étude à faire au titre de l'AI Act ?
+  units:
+  - AIA:art27(1)
+  - AIA:art27(4)
+  - RGPD:art35(1)
+  key_points:
+  - Les organismes de droit public qui déploient un système à haut risque de l'article 6, paragraphe 2,
+    effectuent une analyse d'impact sur les droits fondamentaux avant le déploiement (AIA:art27(1)).
+  - L'analyse d'impact relative à la protection des données est due avant un traitement susceptible d'engendrer
+    un risque élevé (RGPD:art35(1)).
+  - Si une obligation de cette analyse est déjà remplie par l'analyse d'impact du RGPD, le déployeur peut
+    y renvoyer ou en intégrer les parties pertinentes dans l'analyse sur les droits fondamentaux (AIA:art27(4)).
+  reference_answer: Oui. Un organisme public qui déploie un système à haut risque de l'article 6, paragraphe
+    2, doit mener une analyse d'impact sur les droits fondamentaux avant le déploiement (AIA:art27(1)).
+    L'analyse d'impact du RGPD (RGPD:art35(1)) ne l'en dispense pas, mais pour les obligations qu'elle
+    remplit déjà, la caisse peut renvoyer aux sections pertinentes de cette analyse ou en intégrer les
+    parties utiles (AIA:art27(4)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Oui. En tant qu''organisme de droit public (ou entité privée fournissant un service
+      public) qui déploie un système d''IA à haut risque visé à l''article 6, paragraphe 2, la caisse
+      doit, avant le déploiement, effectuer une analyse d''impact sur les droits fondamentaux comprenant
+      les éléments a) à f) de l''article 27, paragraphe 1, de l''AI Act. L''analyse d''impact relative
+      à la protection des données (article 35 du RGPD) ne la remplace pas : selon l''article 27, paragraphe
+      4, si certaines obligations sont déjà remplies par cette AIPD, la caisse peut seulement y renvoyer
+      ou en intégrer les parties pertinentes dans l''analyse d''impact sur les droits fondamentaux.'
+    blind_units:
+    - AIA:art27(1)
+    - AIA:art27(4)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: Le troisième key_point (et la reference_answer) dit que l'une des analyses « complète
+      » l'autre, formule de la version initiale de l'article 27(4) ; le texte consolidé cité (AIA:art27(4),
+      modifié par 32026R1744) dit seulement que le déployeur « peut [...] inclure des renvois aux sections
+      pertinentes de cette analyse d'impact relative à la protection des données ou en intégrer les parties
+      pertinentes » dans l'analyse sur les droits fondamentaux, et le key_point inverse en outre le sens
+      (« celle-ci [l'analyse RGPD] complète la première »).
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: 'Oui. Un organisme de droit public (ou une entité privée fournissant un service public)
+      qui déploie un système d''IA à haut risque visé à l''article 6, paragraphe 2, ici l''octroi de prestations
+      d''aide sociale (annexe III, point 5 a)), doit effectuer avant le déploiement une analyse d''impact
+      sur les droits fondamentaux (AIA art. 27(1)). L''analyse d''impact relative à la protection des
+      données faite au titre de l''article 35 du RGPD (RGPD art. 35(1)) ne l''en dispense pas : le déployeur
+      peut seulement y renvoyer ou en intégrer les parties pertinentes lorsque certaines obligations y
+      sont déjà remplies (AIA art. 27(4)).'
+    blind_units:
+    - AIA:art27(1)
+    - AIA:art27(4)
+    - AIA:annIII(5)(a)
+    - RGPD:art35(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c014
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: medium
+  question: Dans un pays de l'Union, quel service vérifie que les systèmes d'IA à haut risque des services
+    d'immigration, qui servent à trier les dossiers de visa, respectent l'AI Act ? Ce rôle peut-il être
+    confié à la CNIL ou à son équivalent ?
+  units:
+  - AIA:annIII(7)(c)
+  - AIA:art74(8)
+  - RGPD:art51(1)
+  key_points:
+  - Les systèmes d'IA utilisés par les autorités pour examiner les demandes de visa relèvent du point
+    7 de l'annexe III (AIA:annIII(7)(c)).
+  - Pour les systèmes à haut risque des points 6, 7 et 8 de l'annexe III, les États membres désignent
+    comme autorité de surveillance du marché soit l'autorité de protection des données, soit une autorité
+    répondant aux mêmes conditions (AIA:art74(8)).
+  - L'autorité de contrôle du RGPD est une autorité publique indépendante chargée de surveiller l'application
+    du règlement (RGPD:art51(1)).
+  reference_answer: Oui. L'examen des demandes de visa par un système d'IA relève du point 7 de l'annexe
+    III (AIA:annIII(7)(c)). Pour ces systèmes, l'État membre désigne comme autorité de surveillance du
+    marché soit l'autorité compétente en protection des données, soit une autre autorité répondant aux
+    mêmes conditions (AIA:art74(8)). L'autorité de contrôle du RGPD est l'autorité publique indépendante
+    chargée de surveiller l'application de ce règlement (RGPD:art51(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Le contrôle relève de l'autorité de surveillance du marché désignée par l'État membre
+      (AIA:art70(1)). Les systèmes d'aide à l'examen des demandes de visas relèvent de l'annexe III, point
+      7 c) (AIA:annIII(7)(c)) ; pour ces systèmes, l'article 74(8) impose aux États membres de désigner
+      comme autorité de surveillance du marché soit l'autorité de contrôle de la protection des données
+      au titre du RGPD ou de la directive 2016/680, soit une autre autorité désignée selon les conditions
+      des articles 41 à 44 de la directive 2016/680 (AIA:art74(8)). Oui, la CNIL ou son équivalent peut
+      donc se voir confier ce rôle ; c'est l'une des deux options prévues.
+    blind_units:
+    - AIA:art74(8)
+    - AIA:annIII(7)(c)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: false
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'AIA:art74(8) ne vise que « l''annexe III, points 6, 7 et 8 » sans nommer la migration
+      : le rattachement du tri des dossiers de visa au point 7 (et le mot « migration » du premier key_point)
+      n''est écrit que dans AIA:annIII(7)(c) (« examen des demandes d''asile, de visas et de titres de
+      séjour »), qui manque dans les unités alors que la conclusion en dépend.'
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: Un système d'IA qui aide les autorités publiques compétentes à examiner les demandes
+      de visas relève de l'annexe III, point 7 c) (AIA:annIII(7)(c)). Pour les systèmes de l'annexe III,
+      point 7, l'article 74, paragraphe 8, impose aux États membres de désigner comme autorité de surveillance
+      du marché soit l'autorité de contrôle de la protection des données au titre du RGPD ou de la directive
+      (UE) 2016/680, soit une autre autorité désignée selon les conditions des articles 41 à 44 de cette
+      directive (AIA:art74(8)). Le rôle peut donc être confié à la CNIL ou à son équivalent, sans que
+      ce soit obligatoire.
+    blind_units:
+    - AIA:art74(8)
+    - AIA:annIII(7)(c)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c015
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: hard
+  question: Un éditeur affirme que son système d'IA qui classe les dossiers de logement social n'est pas
+    à haut risque, car il se contente d'une opération simple et mécanique. Or l'outil attribue à chaque
+    demandeur un score de sérieux à partir de ses retards de loyer passés. Ce score change-t-il l'analyse
+    ?
+  units:
+  - AIA:art6(3)
+  - RGPD:art4(4)
+  key_points:
+  - Un système de l'annexe III n'est pas à haut risque s'il ne présente pas de risque important, notamment
+    s'il accomplit une tâche procédurale étroite (AIA:art6(3)).
+  - Un système de l'annexe III est toujours à haut risque lorsqu'il effectue un profilage de personnes
+    physiques (AIA:art6(3)).
+  - Le profilage est un traitement automatisé qui évalue des aspects personnels, notamment la situation
+    économique ou la fiabilité d'une personne (RGPD:art4(4)).
+  - 'Le score de fiabilité tiré de l''historique de paiement est un profilage : la dérogation ne joue
+    pas (AIA:art6(3)).'
+  reference_answer: Le score fait tomber la dérogation. Un système de l'annexe III peut échapper au haut
+    risque s'il accomplit une tâche procédurale étroite, mais il est toujours à haut risque lorsqu'il
+    effectue un profilage (AIA:art6(3)). Évaluer la fiabilité ou la situation économique d'un demandeur
+    à partir de son historique de paiement est un profilage au sens du RGPD (RGPD:art4(4)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Oui. Un système qui sert, pour une autorité publique ou en son nom, à évaluer l'éligibilité
+      à un logement social relève de l'annexe III, point 5 a) (AIA:annIII(5)(a)). La dérogation de l'article
+      6, paragraphe 3, pour une tâche procédurale étroite ne joue pas, car le même paragraphe dispose
+      qu'un système de l'annexe III est toujours à haut risque lorsqu'il effectue un profilage (AIA:art6(3)).
+      Or attribuer un score de sérieux à partir des retards de loyer, c'est évaluer la situation économique
+      ou la fiabilité d'une personne, donc un profilage au sens de l'article 4, point 4), du RGPD, auquel
+      renvoie l'article 3, point 52), de l'AI Act (RGPD:art4(4)). Le système reste donc à haut risque.
+    blind_units:
+    - AIA:art6(3)
+    - AIA:annIII(5)(a)
+    - RGPD:art4(4)
+    - AIA:art3(52)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c016
+  status: cross_checked
+  type: cross_act
+  lang: fr
+  difficulty: medium
+  question: Une entreprise de logistique veut un système d'IA qui attribue les tournées aux chauffeurs
+    selon leur comportement de conduite enregistré et leurs traits de personnalité. Comment l'AI Act classe-t-il
+    ce système, et le RGPD laisse-t-il une place au droit national pour ces données de salariés ?
+  units:
+  - AIA:annIII(4)(b)
+  - RGPD:art88(1)
+  key_points:
+  - Un système d'IA destiné à attribuer des tâches sur la base du comportement individuel ou de traits
+    de personnalité est à haut risque (AIA:annIII(4)(b)).
+  - Les États membres peuvent prévoir, par la loi ou par conventions collectives, des règles plus spécifiques
+    pour le traitement des données des employés (RGPD:art88(1)).
+  reference_answer: 'Le système est à haut risque : il attribue des tâches sur la base du comportement
+    individuel et de traits de personnalité dans une relation de travail (AIA:annIII(4)(b)). Le RGPD permet
+    aux États membres d''adopter, par la loi ou par conventions collectives, des règles plus spécifiques
+    sur le traitement des données des salariés (RGPD:art88(1)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Le système est à haut risque : l''annexe III, point 4 b), vise les systèmes d''IA destinés
+      à attribuer des tâches sur la base du comportement individuel, de traits de personnalité ou de caractéristiques
+      personnelles dans les relations professionnelles, et l''article 6, paragraphe 2, rend ces systèmes
+      à haut risque. La dérogation de l''article 6, paragraphe 3, ne joue pas, car un système de l''annexe
+      III qui effectue un profilage de personnes physiques est toujours à haut risque. Côté RGPD, l''article
+      88, paragraphe 1, permet aux États membres de prévoir, par la loi ou par conventions collectives,
+      des règles plus spécifiques pour le traitement des données des employés, notamment pour la gestion,
+      la planification et l''organisation du travail.'
+    blind_units:
+    - AIA:annIII(4)(b)
+    - AIA:art6(2)
+    - AIA:art6(3)
+    - RGPD:art88(1)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c017
+  status: cross_checked
+  type: cross_act
+  lang: en
+  difficulty: medium
+  question: A dating app wants an AI system that sorts users by their likely sexual orientation, inferred
+    from their profile photos, to improve match suggestions. Is this allowed under the AI Act, and how
+    does the GDPR treat the data involved?
+  units:
+  - AIA:art5(1)(g)
+  - RGPD:art9(1)
+  key_points:
+  - Biometric categorisation systems that categorise individuals based on biometric data to deduce or
+    infer their sexual orientation are prohibited (AIA:art5(1)(g)).
+  - Processing data concerning a person's sex life or sexual orientation is a special category of data
+    whose processing is prohibited in principle (RGPD:art9(1)).
+  reference_answer: No. An AI system that categorises individuals on the basis of their biometric data,
+    here facial images, to infer their sexual orientation is a prohibited practice (AIA:art5(1)(g)). Under
+    the GDPR, data concerning sexual orientation is a special category whose processing is prohibited
+    in principle (RGPD:art9(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Non. Un système de catégorisation biométrique qui catégorise individuellement des personnes
+      à partir de leurs données biométriques (photos du visage traitées techniquement) pour en déduire
+      leur orientation sexuelle est une pratique interdite par l'AI Act (AIA:art5(1)(g)), quelle que soit
+      la finalité commerciale de mise en relation. Côté RGPD, des données qui révèlent l'orientation sexuelle
+      sont une catégorie particulière dont le traitement est interdit (RGPD:art9(1)), sauf exception de
+      l'article 9(2), en pratique le consentement explicite (RGPD:art9(2)(a)) ; ce consentement RGPD ne
+      lève pas l'interdiction de l'AI Act.
+    blind_units:
+    - AIA:art5(1)(g)
+    - RGPD:art9(1)
+    - RGPD:art9(2)(a)
+    blind_expected_risk:
+    - prohibited
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c018
+  status: cross_checked
+  type: cross_act
+  lang: en
+  difficulty: medium
+  question: A start-up plans to collect millions of face photos from public social media pages and CCTV
+    footage, without picking specific people, to build a face recognition database for its AI system.
+    Is this allowed, and must it inform the people whose photos it collects?
+  units:
+  - AIA:art5(1)(e)
+  - RGPD:art14(1)
+  - RGPD:art14(5)(b)
+  key_points:
+  - AI systems that create or expand facial recognition databases through untargeted scraping of facial
+    images from the internet or CCTV footage are prohibited (AIA:art5(1)(e)).
+  - When personal data is not obtained from the data subject, the controller must provide information
+    such as its identity and the purposes of the processing (RGPD:art14(1)).
+  - This duty does not apply where providing the information proves impossible or would involve a disproportionate
+    effort; the controller must then take appropriate measures, including making the information publicly
+    available (RGPD:art14(5)(b)).
+  reference_answer: No. Building or expanding a facial recognition database through untargeted scraping
+    of facial images from the internet or CCTV is a prohibited practice (AIA:art5(1)(e)). Independently,
+    a controller that obtains personal data from other sources than the data subject must inform them,
+    including of its identity and the purposes of processing (RGPD:art14(1)), unless this proves impossible
+    or would involve a disproportionate effort, in which case it must take appropriate measures such as
+    making the information publicly available (RGPD:art14(5)(b)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Non : la création ou le développement de bases de données de reconnaissance faciale
+      par le moissonnage non ciblé d''images faciales provenant de l''internet ou de la vidéosurveillance
+      est une pratique interdite (AIA:art5(1)(e)). Côté RGPD, les photos n''étant pas collectées auprès
+      des personnes, le responsable doit en principe leur fournir les informations de l''article 14 (RGPD:art14(1)),
+      sauf si cela se révèle impossible ou exige des efforts disproportionnés, auquel cas il doit prendre
+      des mesures appropriées, y compris rendre les informations publiquement disponibles (RGPD:art14(5)(b)).
+      Cette obligation d''information ne rend pas la pratique licite.'
+    blind_units:
+    - AIA:art5(1)(e)
+    - RGPD:art14(1)
+    - RGPD:art14(5)(b)
+    blind_expected_risk:
+    - prohibited
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: Selon R4, l'exception de RGPD:art14(5)(b) (« la fourniture de telles informations se
+      révèle impossible ou exigerait des efforts disproportionnés », avec alors obligation de rendre les
+      informations publiquement disponibles) peut s'appliquer à la collecte non ciblée de millions de
+      photos et change la réponse à « must it inform », or elle manque dans les units et les key_points,
+      la fiche affirmant une obligation d'informer sans réserve.
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: Non. L'AI Act interdit la mise sur le marché, la mise en service à cette fin ou l'utilisation
+      de systèmes d'IA qui créent ou développent des bases de données de reconnaissance faciale par le
+      moissonnage non ciblé d'images faciales provenant de l'internet ou de la vidéosurveillance (AIA:art5(1)(e)).
+      Côté RGPD, les photos n'étant pas collectées auprès des personnes, le responsable devrait en principe
+      leur fournir les informations de l'article 14 (RGPD:art14(1)), sauf exceptions comme l'impossibilité
+      ou l'effort disproportionné, avec alors des mesures appropriées dont la publication des informations
+      (RGPD:art14(5)(b)) ; informer ne rendrait de toute façon pas licite la pratique interdite.
+    blind_units:
+    - AIA:art5(1)
+    - RGPD:art14(1)
+    - RGPD:art14(5)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c019
+  status: cross_checked
+  type: cross_act
+  lang: en
+  difficulty: medium
+  question: The data team of a high-risk AI system provider wants to keep every customer attribute it
+    can find in the training set, saying more data always makes the data set more representative. How
+    do the AI Act data requirements and the GDPR minimisation principle fit together?
+  units:
+  - AIA:art10(3)
+  - RGPD:art5(1)(c)
+  key_points:
+  - Training, validation and testing data sets must be relevant, sufficiently representative and, as far
+    as possible, free of errors and complete for the intended purpose (AIA:art10(3)).
+  - Personal data must be adequate, relevant and limited to what is necessary for the purposes (RGPD:art5(1)(c)).
+  - Representativeness is assessed against the intended purpose, so it does not justify collecting attributes
+    that are not needed for it (RGPD:art5(1)(c)).
+  reference_answer: Both rules are tied to the purpose. The AI Act requires data sets that are relevant,
+    sufficiently representative and as complete and error-free as possible in view of the intended purpose
+    (AIA:art10(3)). The GDPR requires personal data to be adequate, relevant and limited to what is necessary
+    for the purposes (RGPD:art5(1)(c)). Keeping every attribute regardless of the purpose is therefore
+    not justified by representativeness.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Plus de données n''est pas exigé par l''AI Act : les jeux de données d''un système
+      à haut risque doivent être pertinents, suffisamment représentatifs, exempts d''erreurs et complets
+      « au regard de la destination » (AIA art. 10(3)), et la gouvernance des données porte sur l''évaluation
+      de la quantité et de l''adéquation des jeux nécessaires et, pour les données personnelles, sur la
+      finalité initiale de la collecte (AIA art. 10(2)(b) et (e)). Le RGPD impose en parallèle que les
+      données soient adéquates, pertinentes et limitées à ce qui est nécessaire au regard des finalités
+      (RGPD art. 5(1)(c)). Les deux règles se rejoignent : seuls les attributs pertinents et nécessaires
+      à la destination peuvent être conservés ; garder tous les attributs disponibles « par principe »
+      viole la minimisation et n''est pas justifié par l''art. 10.'
+    blind_units:
+    - AIA:art10(3)
+    - AIA:art10(2)
+    - RGPD:art5(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c020
+  status: cross_checked
+  type: cross_act
+  lang: en
+  difficulty: medium
+  question: A factory plans to start using a high-risk AI system that assigns shifts to its workers. Before
+    it goes live, whom must the employer inform under the AI Act, and must it give workers GDPR information
+    about automated decision-making?
+  units:
+  - AIA:art26(7)
+  - RGPD:art13(2)(f)
+  key_points:
+  - Before putting a high-risk AI system into use at the workplace, employers inform workers' representatives
+    and the affected workers that they will be subject to it (AIA:art26(7)).
+  - Where a decision falls under automated decision-making in the sense of Article 22, the data subject
+    is informed of its existence and given meaningful information about the logic involved and its consequences
+    (RGPD:art13(2)(f)).
+  reference_answer: The employer must inform the workers' representatives and the affected workers, before
+    putting it into use, that they will be subject to the high-risk AI system (AIA:art26(7)). If shift
+    assignment amounts to automated decision-making under Article 22 GDPR, the workers must also be told
+    of its existence and given meaningful information about the logic involved and its expected consequences
+    (RGPD:art13(2)(f)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Avant la mise en service ou l'utilisation du système d'IA à haut risque sur le lieu
+      de travail, l'employeur déployeur doit informer les représentants des travailleurs et les travailleurs
+      concernés qu'ils seront soumis à ce système (AIA:art26(7)). Côté RGPD, il doit indiquer l'existence
+      d'une prise de décision automatisée visée à l'article 22, paragraphes 1 et 4, avec des informations
+      utiles sur la logique sous-jacente, l'importance et les conséquences prévues (RGPD:art13(2)(f)),
+      mais seulement si l'affectation des horaires est une décision fondée exclusivement sur un traitement
+      automatisé produisant des effets juridiques ou significatifs similaires (RGPD:art22(1)) ; si un
+      humain décide réellement, cette information spécifique n'est pas obligatoire.
+    blind_units:
+    - AIA:art26(7)
+    - RGPD:art13(2)(f)
+    - RGPD:art22(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c021
+  status: cross_checked
+  type: classification
+  regime_tested: prohibited
+  expected_risk:
+  - prohibited
+  lang: fr
+  difficulty: medium
+  question: Un courtier en placements veut un système d'IA qui repère, chez les clients de plus de 80
+    ans, les signes de déclin cognitif dans leurs messages, puis leur envoie au bon moment des offres
+    pressantes de produits financiers risqués qu'ils n'auraient pas choisis autrement, au risque de lourdes
+    pertes. Ce système est-il autorisé ?
+  units:
+  - AIA:art5(1)(b)
+  key_points:
+  - Est interdit un système d'IA qui exploite les vulnérabilités liées à l'âge d'une personne pour altérer
+    substantiellement son comportement (AIA:art5(1)(b)).
+  - L'interdiction suppose que cette altération cause ou soit susceptible de causer un préjudice important
+    (AIA:art5(1)(b)).
+  - Pousser des clients âgés en déclin vers des placements risqués qu'ils n'auraient pas choisis, avec
+    un risque de lourdes pertes, remplit ces conditions (AIA:art5(1)(b)).
+  reference_answer: Non, c'est une pratique interdite. Le système exploite les vulnérabilités dues à l'âge
+    de clients âgés pour altérer substantiellement leur comportement d'une manière qui leur cause ou peut
+    leur causer un préjudice important, ici de lourdes pertes financières (AIA:art5(1)(b)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Non. Le système exploite les vulnérabilités dues à l''âge (clients de plus de 80 ans
+      en déclin cognitif) avec pour objectif ou effet d''altérer substantiellement leur comportement (achat
+      de produits risqués qu''ils n''auraient pas choisis) d''une manière qui cause ou est raisonnablement
+      susceptible de causer un préjudice important (lourdes pertes) : c''est une pratique interdite par
+      l''article 5, paragraphe 1, point b), de l''AI Act (AIA:art5(1)(b)). Les offres pressantes au moment
+      opportun peuvent aussi relever des techniques manipulatrices de l''article 5(1)(a).'
+    blind_units:
+    - AIA:art5(1)(b)
+    blind_expected_risk:
+    - prohibited
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c022
+  status: cross_checked
+  type: classification
+  regime_tested: prohibited
+  expected_risk:
+  - high_risk
+  - transparency
+  lang: fr
+  difficulty: hard
+  question: Une compagnie aérienne veut équiper ses pilotes d'un système d'IA qui analyse leur visage
+    dans le cockpit pour détecter la somnolence et le stress et alerter l'équipage en cas de danger pour
+    la sécurité du vol. Ce système est-il interdit ? Sinon, comment est-il classé ?
+  units:
+  - AIA:art5(1)(f)
+  - AIA:annIII(1)(c)
+  - AIA:art50(3)
+  key_points:
+  - L'inférence des émotions sur le lieu de travail est interdite, sauf lorsque le système est mis en
+    place pour des raisons médicales ou de sécurité (AIA:art5(1)(f)).
+  - 'Détecter la somnolence et le stress des pilotes pour la sécurité du vol relève de l''exception de
+    sécurité : le système n''est pas interdit (AIA:art5(1)(f)).'
+  - Un système d'IA destiné à la reconnaissance des émotions figure parmi les systèmes à haut risque de
+    l'annexe III (AIA:annIII(1)(c)).
+  - Le déployeur d'un système de reconnaissance des émotions informe en outre les personnes exposées de
+    son fonctionnement (AIA:art50(3)).
+  reference_answer: 'Il n''est pas interdit : l''inférence des émotions au travail est permise lorsqu''elle
+    sert des raisons de sécurité, ce qui est le cas de la détection du stress des pilotes (AIA:art5(1)(f)).
+    Comme système de reconnaissance des émotions, il est à haut risque (AIA:annIII(1)(c)), et la compagnie
+    doit informer les pilotes de son fonctionnement (AIA:art50(3)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Le système infère un état émotionnel (stress) de travailleurs à partir de leur visage,
+      donc de données biométriques : c''est un système de reconnaissance des émotions (AIA:art3(39)).
+      L''inférence des émotions sur le lieu de travail est interdite, sauf lorsque le système est mis
+      en place pour des raisons médicales ou de sécurité (AIA:art5(1)(f)) ; ici la finalité est la sécurité
+      du vol, donc il n''est pas interdit. Il reste à haut risque au titre de l''annexe III, point 1 c)
+      (AIA:annIII(1)(c)), et le déployeur doit informer les pilotes exposés du fonctionnement du système
+      (AIA:art50(3)). La seule détection de la somnolence, état physique, ne relèverait pas de la reconnaissance
+      des émotions (considérant 18).'
+    blind_units:
+    - AIA:art5(1)(f)
+    - AIA:annIII(1)(c)
+    - AIA:art50(3)
+    - AIA:art3(39)
+    blind_expected_risk:
+    - high_risk
+    - transparency
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c023
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_iii
+  expected_risk:
+  - high_risk
+  lang: fr
+  difficulty: easy
+  question: Une métropole veut un système d'IA qui décide dans quel lycée public chaque élève de troisième
+    sera inscrit, en fonction de son adresse, de ses vœux et de ses notes. Ce système est-il à haut risque
+    ?
+  units:
+  - AIA:annIII(3)(a)
+  key_points:
+  - Un système d'IA destiné à déterminer l'admission ou l'affectation de personnes physiques à des établissements
+    d'enseignement est à haut risque (AIA:annIII(3)(a)).
+  - Répartir les élèves entre les lycées est une affectation à un établissement d'enseignement (AIA:annIII(3)(a)).
+  reference_answer: Oui. Un système d'IA qui détermine l'affectation des élèves aux lycées entre dans
+    le point 3 a) de l'annexe III, qui vise l'accès, l'admission ou l'affectation à des établissements
+    d'enseignement à tous les niveaux (AIA:annIII(3)(a)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Oui. Un système d''IA destiné à déterminer l''affectation de personnes physiques à
+      des établissements d''enseignement, à tous les niveaux, figure à l''annexe III, point 3 a) (AIA:annIII(3)(a))
+      et est donc à haut risque selon l''article 6, paragraphe 2 (AIA:art6(2)). La dérogation de l''article
+      6, paragraphe 3, ne joue pas : le système décide lui-même de l''affectation (incidence significative
+      sur la décision, ce n''est ni une tâche procédurale étroite ni une tâche préparatoire), et l''évaluation
+      de chaque élève à partir de ses notes et de son adresse constitue en outre un profilage, cas où
+      le système reste toujours à haut risque (AIA:art6(3)).'
+    blind_units:
+    - AIA:annIII(3)(a)
+    - AIA:art6(2)
+    - AIA:art6(3)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c024
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_iii
+  expected_risk:
+  - high_risk
+  lang: fr
+  difficulty: easy
+  question: Un service départemental d'incendie et de secours veut un système d'IA qui écoute les appels
+    au 18, estime la gravité de chaque situation et propose l'ordre dans lequel envoyer les équipes. Comment
+    est-il classé par l'AI Act ?
+  units:
+  - AIA:annIII(5)(d)
+  key_points:
+  - Un système d'IA destiné à évaluer et hiérarchiser les appels d'urgence est à haut risque (AIA:annIII(5)(d)).
+  - Établir des priorités dans l'envoi des pompiers relève du même point (AIA:annIII(5)(d)).
+  reference_answer: 'Il est à haut risque : l''annexe III vise les systèmes d''IA destinés à évaluer et
+    hiérarchiser les appels d''urgence et à établir des priorités dans l''envoi des services d''intervention,
+    pompiers compris (AIA:annIII(5)(d)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Le système évalue et hiérarchise les appels d''urgence et établit des priorités dans
+      l''envoi des services d''intervention d''urgence, y compris les pompiers : c''est le cas d''usage
+      de l''annexe III, point 5 d) (AIA:annIII(5)(d)), donc un système à haut risque selon l''article
+      6, paragraphe 2 (AIA:art6(2)). La dérogation de l''article 6, paragraphe 3 (AIA:art6(3)) ne paraît
+      pas applicable : estimer la gravité et proposer l''ordre d''envoi n''est pas une tâche procédurale
+      étroite ni purement préparatoire et influence significativement la décision ayant une incidence
+      sur la santé et la sécurité. Le système écoute les appels sans interagir directement avec les appelants,
+      donc l''article 50 ne s''applique pas a priori.'
+    blind_units:
+    - AIA:annIII(5)(d)
+    - AIA:art6(2)
+    - AIA:art6(3)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c025
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_iii
+  expected_risk:
+  - minimal
+  lang: en
+  difficulty: medium
+  question: A payment company uses an AI system that flags card transactions likely to be fraudulent so
+    that they can be blocked; it does not assess customers' creditworthiness. Is this a high-risk AI system?
+  units:
+  - AIA:annIII(5)(b)
+  key_points:
+  - AI systems used to evaluate the creditworthiness of natural persons or establish their credit score
+    are high-risk (AIA:annIII(5)(b)).
+  - AI systems used for the purpose of detecting financial fraud are expressly excluded from that point
+    (AIA:annIII(5)(b)).
+  - A fraud-flagging system that does not assess creditworthiness is therefore not high-risk under this
+    point (AIA:annIII(5)(b)).
+  reference_answer: No. Annex III covers AI systems that evaluate creditworthiness or establish credit
+    scores, but expressly excludes AI systems used to detect financial fraud (AIA:annIII(5)(b)). A system
+    that only flags fraudulent transactions is therefore not high-risk on this ground.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Non. L'annexe III, point 5 b), ne classe à haut risque que les systèmes destinés à évaluer
+      la solvabilité des personnes physiques ou à établir leur note de crédit, « à l'exception des systèmes
+      d'IA utilisés à des fins de détection de fraudes financières » (AIA:annIII(5)(b)). Un système qui
+      signale les transactions frauduleuses sans évaluer la solvabilité relève de cette exception et n'est
+      donc pas un système à haut risque au sens de l'article 6, paragraphe 2 (AIA:art6(2)) ; faute d'autre
+      catégorie applicable, il relève du risque minimal.
+    blind_units:
+    - AIA:annIII(5)(b)
+    - AIA:art6(2)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c026
+  status: cross_checked
+  type: classification
+  regime_tested: high_risk_annex_i
+  expected_risk:
+  - high_risk
+  lang: fr
+  difficulty: medium
+  question: Un fabricant met dans une poupée qui parle un système d'IA chargé de couper le son quand le
+    volume menace l'audition de l'enfant. Avant la vente, la poupée doit être examinée par un organisme
+    extérieur, comme l'exige la directive sur la sécurité des jouets. Ce système d'IA est-il à haut risque
+    ?
+  units:
+  - AIA:art3(14)
+  - AIA:art6(1)
+  - AIA:annI(2)
+  key_points:
+  - Un composant remplit une fonction de sécurité lorsque sa destination est de prévenir ou d'atténuer
+    les risques pour la santé et la sécurité des personnes (AIA:art3(14)).
+  - Un système d'IA est à haut risque s'il est un composant de sécurité d'un produit couvert par la législation
+    d'harmonisation listée à l'annexe I (AIA:art6(1)).
+  - Il faut aussi que ce produit soit soumis à une évaluation de conformité par un tiers au titre de cette
+    législation (AIA:art6(1)).
+  - La directive 2009/48/CE relative à la sécurité des jouets figure à l'annexe I (AIA:annI(2)).
+  reference_answer: 'Oui. Couper le son pour protéger l''audition de l''enfant prévient un risque pour
+    sa santé : le système d''IA est un composant de sécurité (AIA:art3(14)). Le jouet relève de la directive
+    2009/48/CE listée à l''annexe I (AIA:annI(2)) et doit passer une évaluation de conformité par un tiers
+    : les deux conditions de l''article 6, paragraphe 1, sont remplies (AIA:art6(1)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Oui. Le système d'IA remplit une fonction de sécurité (prévenir un risque pour la santé
+      auditive de l'enfant), c'est donc un composant de sécurité au sens de l'AIA:art3(14), d'un jouet
+      couvert par la directive 2009/48/CE listée à l'AIA:annI(2). Comme la poupée doit faire l'objet d'une
+      évaluation de conformité par un tiers au titre de cette directive, les deux conditions de l'AIA:art6(1)
+      sont remplies et le système est à haut risque.
+    blind_units:
+    - AIA:art6(1)
+    - AIA:annI(2)
+    - AIA:art3(14)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: La conclusion repose sur la qualification de « composant de sécurité », dont le critère
+      (« sa destination est de prévenir ou d'atténuer les risques pour la santé et la sécurité des personnes
+      ») n'est écrit que dans la définition AIA:art3(14), qui devrait donc figurer dans les unités et
+      un key_point selon R1 ; de plus la fiche cite l'annexe entière AIA:annI au lieu du point AIA:annI(2)
+      (directive 2009/48/CE), seul utile.
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: 'Oui. Le système d''IA qui coupe le son pour prévenir un risque pour l''audition de
+      l''enfant remplit une fonction de sécurité, car sa destination est de prévenir ou d''atténuer un
+      risque pour la santé des personnes : c''est un composant de sécurité au sens de l''AIA art. 3(14).
+      La poupée est un jouet couvert par la directive 2009/48/CE, qui figure à l''annexe I, section A,
+      point 2, et elle doit passer une évaluation de conformité par un tiers avant sa mise sur le marché
+      ; les deux conditions cumulatives de l''AIA art. 6(1)(a) et (b) sont donc remplies, et le système
+      est à haut risque.'
+    blind_units:
+    - AIA:art6(1)
+    - AIA:annI(2)
+    - AIA:art3(14)
+    blind_expected_risk:
+    - high_risk
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c027
+  status: cross_checked
+  type: classification
+  regime_tested: art6_3_exception
+  expected_risk:
+  - minimal
+  lang: fr
+  difficulty: hard
+  question: Une université utilise un système d'IA qui compare, après coup, la répartition des notes déjà
+    attribuées à chaque paquet de copies anonymes avec la répartition habituelle des notes de la même
+    matière, sans identifier ni les correcteurs ni les étudiants, et signale les écarts inhabituels au
+    responsable pédagogique, qui décide s'il faut une seconde lecture. Le système ne note pas les copies.
+    Est-il à haut risque ?
+  units:
+  - AIA:annIII(3)(b)
+  - AIA:art6(3)
+  key_points:
+  - Un système d'IA destiné à évaluer les acquis d'apprentissage relève de l'annexe III (AIA:annIII(3)(b)).
+  - Par dérogation, un système de l'annexe III n'est pas à haut risque s'il ne présente pas de risque
+    important et n'a pas d'incidence significative sur la décision (AIA:art6(3)).
+  - C'est notamment le cas d'un système destiné à détecter les écarts par rapport aux constantes de décision
+    antérieures, sans se substituer à l'évaluation humaine ni l'influencer sans examen humain approprié
+    (AIA:art6(3)).
+  - La dérogation ne joue pas en cas de profilage de personnes physiques ; ici le système compare des
+    répartitions de notes anonymes, sans évaluer ni correcteur ni étudiant (AIA:art6(3)).
+  reference_answer: 'En principe non. Le domaine de l''évaluation des acquis relève de l''annexe III (AIA:annIII(3)(b)),
+    mais un système destiné à détecter des écarts par rapport aux constantes de notation antérieures,
+    sans remplacer l''évaluation humaine déjà faite ni l''influencer sans examen humain, bénéficie de
+    la dérogation, puisqu''il ne profile aucune personne : il compare des répartitions de notes anonymes
+    (AIA:art6(3)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Le système intervient dans le domaine de l''annexe III, point 3 b) (évaluation des
+      acquis d''apprentissage), donc il relève en principe de l''article 6(2). Mais il se borne à détecter,
+      après coup, des écarts par rapport aux constantes de notation antérieures, sans se substituer à
+      l''évaluation humaine ni l''influencer sans examen humain (le responsable décide de la seconde lecture)
+      : la dérogation de l''article 6(3), premier alinéa, point c), s''applique et il n''est pas à haut
+      risque, sauf s''il effectue un profilage de personnes physiques (dernier alinéa de l''article 6(3)).
+      Le fournisseur doit documenter cette évaluation et enregistrer le système (article 6(4)).'
+    blind_units:
+    - AIA:annIII(3)(b)
+    - AIA:art6(3)
+    - AIA:art6(4)
+    blind_expected_risk:
+    - minimal
+    answer_correct: false
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'La fiche écarte le profilage (« faute de profilage des personnes ») en ne regardant
+      que les étudiants, alors que le système analyse les habitudes de notation d''un correcteur identifié
+      et signale ses écarts, ce qui correspond à la définition du profilage (RGPD art. 4(4), repris par
+      AIA art. 3(52) : évaluer le « rendement au travail » ou le « comportement » d''une personne physique)
+      ; or l''art. 6(3) dernier alinéa rend alors le système toujours à haut risque : la conclusion «
+      minimal » et l''absence de AIA:art3(52)/RGPD:art4(4) dans les unités (R1, R4) sont donc contestables,
+      et la question devrait soit préciser que les données sont pseudonymisées/agrégées, soit trancher
+      le profilage du correcteur.'
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: 'Le système se rattache au domaine de l''éducation de l''annexe III, point 3 b) (évaluation
+      des acquis d''apprentissage), mais il ne note pas les copies : il détecte des écarts par rapport
+      aux répartitions habituelles de notes déjà attribuées, sans se substituer à l''évaluation humaine
+      ni l''influencer sans examen humain, puisque le responsable pédagogique décide de la seconde lecture.
+      Il relève donc de la dérogation de l''article 6, paragraphe 3, deuxième alinéa, point c), et, faute
+      d''identifier les étudiants ou les correcteurs, il n''effectue pas de profilage qui le rendrait
+      toujours à haut risque (art. 6(3), dernier alinéa). Il n''est donc pas à haut risque ; le fournisseur
+      doit documenter cette évaluation et enregistrer le système (art. 6(4)).'
+    blind_units:
+    - AIA:annIII(3)
+    - AIA:art6(3)
+    - AIA:art6(4)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c028
+  status: cross_checked
+  type: classification
+  regime_tested: art6_3_exception
+  expected_risk:
+  - minimal
+  lang: fr
+  difficulty: hard
+  question: Un office d'immigration utilise un système d'IA qui traduit en français les pièces jointes
+    des demandes de visa rédigées en langue étrangère, avant qu'un agent ne les examine. Le système ne
+    donne aucun avis sur la demande. Faut-il le traiter comme un système à haut risque ?
+  units:
+  - AIA:annIII(7)(c)
+  - AIA:art6(3)
+  key_points:
+  - Les systèmes d'IA utilisés par les autorités pour aider à examiner les demandes de visa relèvent de
+    l'annexe III (AIA:annIII(7)(c)).
+  - Un système de l'annexe III n'est pas à haut risque s'il est destiné à exécuter une tâche préparatoire
+    à une évaluation pertinente pour les cas de l'annexe III, sans risque important (AIA:art6(3)).
+  - Traduire des pièces avant leur examen par un agent, sans avis ni profilage, est une tâche préparatoire
+    (AIA:art6(3)).
+  reference_answer: 'En principe non. Le système intervient dans l''examen des demandes de visa, domaine
+    de l''annexe III (AIA:annIII(7)(c)), mais il ne fait qu''une tâche préparatoire, la traduction des
+    pièces, sans avis sur la demande ni profilage : la dérogation de l''article 6, paragraphe 3, s''applique
+    (AIA:art6(3)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Le système est utilisé par une autorité publique dans le cadre de l''examen des demandes
+      de visa, cas visé à l''annexe III, point 7 c) (AIA:annIII(7)(c)), donc en principe à haut risque
+      au titre de l''article 6(2). Mais la traduction des pièces, sans avis sur la demande et avant l''examen
+      par un agent, est une tâche procédurale étroite ou préparatoire (AIA:art6(3)(a) et (d)) qui n''a
+      pas d''incidence significative sur la décision : par dérogation, il n''est pas considéré à haut
+      risque, sauf s''il effectuait un profilage (AIA:art6(3), dernier alinéa). Le fournisseur doit alors
+      documenter son évaluation et enregistrer le système (AIA:art6(4), AIA:art49(2)).'
+    blind_units:
+    - AIA:annIII(7)(c)
+    - AIA:art6(3)
+    - AIA:art6(4)
+    blind_expected_risk:
+    - minimal
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c029
+  status: cross_checked
+  type: classification
+  regime_tested: transparency
+  expected_risk:
+  - transparency
+  lang: fr
+  difficulty: medium
+  question: Un site d'information locale publie chaque matin, sans aucune relecture humaine, des articles
+    sur les décisions du conseil municipal entièrement rédigés par un système d'IA. Quelle obligation
+    pèse sur l'éditeur du site au titre de l'AI Act ?
+  units:
+  - AIA:art50(4)
+  key_points:
+  - Le déployeur d'un système d'IA qui génère des textes publiés pour informer le public sur des questions
+    d'intérêt public indique que le texte a été généré par une IA (AIA:art50(4)).
+  - L'obligation tombe si le contenu a fait l'objet d'un examen humain ou d'un contrôle éditorial, avec
+    une personne assumant la responsabilité éditoriale (AIA:art50(4)).
+  - Faute de relecture humaine, l'éditeur doit signaler que les articles sont générés par une IA (AIA:art50(4)).
+  reference_answer: Il doit indiquer que les articles ont été générés par une IA, puisqu'il publie des
+    textes destinés à informer le public sur des questions d'intérêt public. Il en serait dispensé seulement
+    si les textes passaient par un examen humain ou un contrôle éditorial sous la responsabilité éditoriale
+    d'une personne, ce qui n'est pas le cas (AIA:art50(4)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: L'éditeur, déployeur d'un système d'IA qui génère des textes publiés dans le but d'informer
+      le public sur des questions d'intérêt public, doit indiquer que ces textes ont été générés par une
+      IA (AIA:art50(4), second alinéa). L'exception liée à un examen humain ou à un contrôle éditorial
+      avec responsabilité éditoriale assumée ne joue pas, puisqu'il n'y a aucune relecture humaine (AIA:art50(4)).
+      L'information doit être fournie de manière claire et reconnaissable au plus tard lors de la première
+      exposition, dans le respect des exigences d'accessibilité (AIA:art50(5)).
+    blind_units:
+    - AIA:art50(4)
+    - AIA:art50(5)
+    blind_expected_risk:
+    - transparency
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c030
+  status: cross_checked
+  type: classification
+  regime_tested: gpai
+  expected_risk:
+  - gpai
+  lang: en
+  difficulty: medium
+  question: A European lab is about to place on the market a general-purpose AI model trained with about
+    10^24 floating-point operations; the Commission has taken no decision about it. Is the model presumed
+    to present systemic risk, and what core obligations apply to its provider?
+  units:
+  - AIA:art51(1)
+  - AIA:art51(2)
+  - AIA:art53(1)
+  key_points:
+  - A general-purpose AI model is presumed to have high-impact capabilities when its cumulative training
+    compute exceeds 10^25 floating-point operations (AIA:art51(2)).
+  - A model can also be classified as presenting systemic risk by a Commission decision (AIA:art51(1)).
+  - At 10^24 operations and without such a decision, the model is not presumed to present systemic risk
+    (AIA:art51(2)).
+  - Its provider must still draw up technical documentation, give information to downstream providers,
+    put in place a copyright policy and publish a training content summary (AIA:art53(1)).
+  reference_answer: No. The presumption of high-impact capabilities applies above 10^25 floating-point
+    operations (AIA:art51(2)), and no Commission decision classifies the model as presenting systemic
+    risk (AIA:art51(1)). It remains a general-purpose AI model, so its provider must keep technical documentation,
+    inform downstream providers, adopt a copyright policy and publish a summary of training content (AIA:art53(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Non : la présomption de capacités à fort impact ne joue que si le calcul cumulé d''entraînement
+      est supérieur à 10^25 FLOPs (AIA:art51(2)) ; à 10^24 et sans décision de la Commission au titre
+      de l''art. 51(1)(b), le modèle n''est pas présumé présenter un risque systémique (AIA:art51(1)).
+      Son fournisseur est soumis aux obligations de base de l''art. 53(1) : documentation technique (annexe
+      XI) pour le Bureau de l''IA et les autorités, informations et documentation pour les fournisseurs
+      en aval (annexe XII), politique de respect du droit d''auteur, et résumé public suffisamment détaillé
+      du contenu d''entraînement (AIA:art53(1)(a)-(d)).'
+    blind_units:
+    - AIA:art51(1)
+    - AIA:art51(2)
+    - AIA:art53(1)
+    blind_expected_risk:
+    - gpai
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c031
+  status: cross_checked
+  type: multi_article
+  lang: fr
+  difficulty: medium
+  question: Un éditeur termine le développement d'un système d'IA à haut risque qui aide les agences de
+    travail temporaire à recruter. Avant la mise sur le marché, il doit l'inscrire dans un registre européen
+    et mandater un représentant, car il est établi au Canada. Que prévoit l'AI Act sur ces deux points
+    ?
+  units:
+  - AIA:art22(1)
+  - AIA:art49(1)
+  key_points:
+  - Les fournisseurs établis dans des pays tiers désignent, par mandat écrit, un mandataire établi dans
+    l'Union avant de mettre leur système à haut risque à disposition (AIA:art22(1)).
+  - Avant la mise sur le marché d'un système à haut risque de l'annexe III, le fournisseur ou son mandataire
+    s'enregistre, avec le système, dans la base de données de l'UE (AIA:art49(1)).
+  reference_answer: L'éditeur canadien doit désigner par mandat écrit un mandataire établi dans l'Union
+    avant de rendre son système disponible sur le marché de l'Union (AIA:art22(1)). Avant la mise sur
+    le marché, lui ou son mandataire doit s'enregistrer et enregistrer le système dans la base de données
+    de l'UE prévue à l'article 71 (AIA:art49(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Avant de mettre sur le marché ou en service un système d'IA à haut risque énuméré à
+      l'annexe III (hors point 2, ce qui est le cas du recrutement), le fournisseur ou, selon le cas,
+      le mandataire s'enregistre dans la base de données de l'UE visée à l'article 71 et y enregistre
+      son système (AIA:art49(1)). Établi dans un pays tiers, le fournisseur doit, avant de mettre son
+      système à disposition sur le marché de l'Union, désigner par mandat écrit un mandataire établi dans
+      l'Union (AIA:art22(1)), qui exécute les tâches du mandat, notamment vérifier la déclaration UE de
+      conformité et la documentation technique et tenir les documents à la disposition des autorités pendant
+      dix ans (AIA:art22(3)).
+    blind_units:
+    - AIA:art49(1)
+    - AIA:art22(1)
+    - AIA:art22(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c032
+  status: cross_checked
+  type: multi_article
+  lang: fr
+  difficulty: medium
+  question: Un hôpital se sert d'un système d'IA à haut risque pour aider ses médecins à poser un diagnostic.
+    Qui doit garder un œil sur l'outil au quotidien, avec quel profil, et que faire si l'hôpital craint
+    que l'outil ne mette les patients en danger ?
+  units:
+  - AIA:art26(2)
+  - AIA:art26(5)
+  - AIA:art79(1)
+  key_points:
+  - Les déployeurs confient le contrôle humain à des personnes qui ont les compétences, la formation,
+    l'autorité et le soutien nécessaires (AIA:art26(2)).
+  - Ils surveillent le fonctionnement du système sur la base de la notice d'utilisation (AIA:art26(5)).
+  - S'ils ont des raisons de penser que l'utilisation conforme peut présenter un risque au sens de l'article
+    79, paragraphe 1, ils informent le fournisseur ou le distributeur et l'autorité de surveillance, et
+    suspendent l'utilisation (AIA:art26(5)).
+  - Un tel risque vise un produit présentant un risque pour la santé, la sécurité ou les droits fondamentaux
+    des personnes (AIA:art79(1)).
+  reference_answer: L'hôpital confie le contrôle humain à des personnes ayant les compétences, la formation,
+    l'autorité et le soutien nécessaires (AIA:art26(2)). Il surveille le fonctionnement sur la base de
+    la notice et, s'il pense que le système présente un risque pour la santé, la sécurité ou les droits
+    fondamentaux (AIA:art79(1)), il informe sans délai le fournisseur ou le distributeur et l'autorité
+    de surveillance du marché, puis suspend l'utilisation (AIA:art26(5)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: L'hôpital, en tant que déployeur, doit confier le contrôle humain à des personnes physiques
+      (ici, par exemple, des médecins désignés) qui disposent des compétences, de la formation et de l'autorité
+      nécessaires ainsi que du soutien nécessaire (AIA:art26(2)). Il surveille le fonctionnement du système
+      sur la base de la notice d'utilisation (AIA:art26(5)). S'il a des raisons de considérer que l'utilisation
+      conforme à la notice pourrait conduire à un risque au sens de l'article 79, paragraphe 1 (risque
+      pour la santé ou la sécurité des personnes), il en informe sans retard injustifié le fournisseur
+      ou le distributeur et l'autorité de surveillance du marché concernée, et suspend l'utilisation du
+      système (AIA:art26(5), AIA:art79(1)).
+    blind_units:
+    - AIA:art26(2)
+    - AIA:art26(5)
+    - AIA:art79(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c033
+  status: cross_checked
+  type: multi_article
+  lang: fr
+  difficulty: hard
+  question: Une société française fait venir de Corée un système d'IA à haut risque pour le vendre dans
+    l'Union. Que doit-elle contrôler avant la première vente, et que change le fait de le vendre ensuite
+    sous son propre logo ?
+  units:
+  - AIA:art23(1)
+  - AIA:art25(1)
+  key_points:
+  - Avant la mise sur le marché, l'importateur vérifie notamment que le fournisseur a suivi la procédure
+    d'évaluation de la conformité et établi la documentation technique (AIA:art23(1)).
+  - Il vérifie aussi le marquage CE, la déclaration UE de conformité et la notice, ainsi que la désignation
+    d'un mandataire (AIA:art23(1)).
+  - Un importateur qui commercialise sous son propre nom ou sa propre marque un système à haut risque
+    déjà mis sur le marché est considéré comme son fournisseur et soumis aux obligations de l'article
+    16 (AIA:art25(1)).
+  reference_answer: Avant la mise sur le marché, l'importateur vérifie que le fournisseur coréen a suivi
+    l'évaluation de la conformité et établi la documentation technique, que le système porte le marquage
+    CE et est accompagné de la déclaration de conformité et de la notice, et qu'un mandataire a été désigné
+    (AIA:art23(1)). S'il le commercialise ensuite sous sa propre marque, il devient fournisseur et assume
+    les obligations de l'article 16 (AIA:art25(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: En tant qu'importateur, la société doit, avant la mise sur le marché, vérifier que le
+      fournisseur coréen a suivi la procédure d'évaluation de la conformité de l'article 43, a établi
+      la documentation technique (article 11 et annexe IV), que le système porte le marquage CE et est
+      accompagné de la déclaration UE de conformité et de la notice d'utilisation, et que le fournisseur
+      a désigné un mandataire (AIA art. 23(1)). En le commercialisant ensuite sous son propre nom ou sa
+      propre marque, elle est considérée comme fournisseur et soumise à toutes les obligations de l'article
+      16, sauf répartition contractuelle différente (AIA art. 25(1)(a)) ; le fournisseur initial n'est
+      plus considéré comme fournisseur de ce système mais doit coopérer avec elle (art. 25(2)).
+    blind_units:
+    - AIA:art23(1)
+    - AIA:art25(1)(a)
+    - AIA:art16
+    - AIA:art25(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c034
+  status: cross_checked
+  type: multi_article
+  lang: fr
+  difficulty: hard
+  question: 'Une fondation suisse met en ligne gratuitement un modèle d''IA à usage général : chacun peut
+    télécharger les paramètres entraînés, voir comment il est construit et l''adapter à sa guise. De quels
+    devoirs est-elle dispensée, lesquels garde-t-elle, et faut-il un représentant sur le territoire européen
+    ?'
+  units:
+  - AIA:art53(1)
+  - AIA:art53(2)
+  - AIA:art54(6)
+  key_points:
+  - Le fournisseur d'un modèle d'IA à usage général tient une documentation technique, informe les fournisseurs
+    en aval, adopte une politique sur le droit d'auteur et publie un résumé du contenu d'entraînement
+    (AIA:art53(1)).
+  - Les obligations de documentation technique et d'information des fournisseurs en aval ne s'appliquent
+    pas aux modèles publiés sous licence libre et ouverte dont les paramètres sont publics (AIA:art53(2)).
+  - Cette exemption ne s'applique pas aux modèles présentant un risque systémique (AIA:art53(2)).
+  - La politique sur le droit d'auteur et le résumé du contenu d'entraînement restent dus (AIA:art53(1)).
+  - L'obligation de désigner un mandataire dans l'Union ne s'applique pas non plus à ces modèles sous
+    licence libre, sauf risque systémique (AIA:art54(6)).
+  reference_answer: La fondation est dispensée de la documentation technique et des informations destinées
+    aux fournisseurs en aval, puisque le modèle est publié sous licence libre avec des paramètres publics,
+    sauf s'il présente un risque systémique (AIA:art53(2)). Elle doit en revanche adopter une politique
+    de respect du droit d'auteur et publier un résumé suffisamment détaillé du contenu d'entraînement
+    (AIA:art53(1)). Établie hors de l'Union, elle n'a pas à désigner de mandataire, pour la même raison
+    et sous la même réserve (AIA:art54(6)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Si le modèle est publié sous licence libre et ouverte (consultation, utilisation, modification,
+      distribution) avec paramètres, poids, architecture et informations d'utilisation publics, la fondation
+      est dispensée de la documentation technique (art. 53(1)(a)) et de la documentation destinée aux
+      fournisseurs en aval (art. 53(1)(b)) (AIA:art53(2)). Elle garde la politique de respect du droit
+      d'auteur (art. 53(1)(c)) et le résumé public du contenu d'entraînement (art. 53(1)(d)). Bien qu'établie
+      dans un pays tiers, elle n'a pas à désigner de mandataire dans l'Union (AIA:art54(1), art54(6)).
+      Ces exemptions tombent si le modèle présente un risque systémique.
+    blind_units:
+    - AIA:art53(1)
+    - AIA:art53(2)
+    - AIA:art54(1)
+    - AIA:art54(6)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c035
+  status: cross_checked
+  type: multi_article
+  lang: fr
+  difficulty: medium
+  question: Une PME qui utilise des systèmes d'IA pour son service client se demande ce qu'elle doit faire
+    pour former ses salariés à l'IA, et depuis quelle date cette obligation s'applique.
+  units:
+  - AIA:art4(1)
+  - AIA:art113
+  key_points:
+  - Les fournisseurs et les déployeurs prennent des mesures pour favoriser la maîtrise de l'IA de leur
+    personnel, compte tenu de leurs connaissances, de leur formation et du contexte d'utilisation (AIA:art4(1)).
+  - Cette obligation n'impose pas de garantir un niveau précis de maîtrise de l'IA pour chaque personne
+    (AIA:art4(1)).
+  - Les chapitres I et II, dont l'article 4 fait partie, s'appliquent depuis le 2 février 2025 (AIA:art113).
+  reference_answer: En tant que déployeur, la PME prend des mesures pour favoriser la maîtrise de l'IA
+    par son personnel, en tenant compte de ses connaissances, de sa formation et du contexte d'utilisation,
+    sans devoir garantir un niveau précis pour chacun (AIA:art4(1)). L'article 4 fait partie du chapitre
+    I, applicable depuis le 2 février 2025 (AIA:art113).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: En tant que déployeur de systèmes d'IA, la PME doit prendre des mesures pour favoriser
+      la maîtrise de l'IA de son personnel et des personnes qui utilisent les systèmes pour son compte,
+      en tenant compte de leurs connaissances, expérience, formation et du contexte d'utilisation, sans
+      être tenue de garantir un niveau précis par individu (AIA:art4(1)). La Commission et les États membres
+      soutiennent les PME dans cet effort, notamment par des exemples pratiques (AIA:art4(2)). L'article
+      4 relevant du chapitre I, l'obligation s'applique depuis le 2 février 2025 (AIA:art113(a)).
+    blind_units:
+    - AIA:art4(1)
+    - AIA:art113(a)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c036
+  status: cross_checked
+  type: multi_article
+  lang: fr
+  difficulty: medium
+  question: Un site de vente en ligne découvre qu'un pirate a dérobé les mots de passe et les numéros
+    de carte bancaire de 40 000 clients, stockés en clair, sans chiffrement. Que doit-il faire vis-à-vis
+    de la CNIL et des clients ?
+  units:
+  - RGPD:art33(1)
+  - RGPD:art34(1)
+  key_points:
+  - Le responsable du traitement notifie la violation à l'autorité de contrôle dans les meilleurs délais
+    et si possible dans les 72 heures (RGPD:art33(1)).
+  - La notification n'est pas due si la violation n'est pas susceptible d'engendrer un risque pour les
+    personnes (RGPD:art33(1)).
+  - Lorsque la violation est susceptible d'engendrer un risque élevé, il la communique aussi aux personnes
+    concernées dans les meilleurs délais (RGPD:art34(1)).
+  reference_answer: Le site doit notifier la violation à la CNIL dans les meilleurs délais, si possible
+    dans les 72 heures après en avoir eu connaissance (RGPD:art33(1)). Le vol de mots de passe et de numéros
+    de carte étant susceptible d'engendrer un risque élevé, il doit aussi prévenir les clients concernés
+    dans les meilleurs délais (RGPD:art34(1)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Le site, responsable du traitement, doit notifier la violation à la CNIL dans les meilleurs
+      délais et si possible dans les 72 heures après en avoir pris connaissance, en motivant tout retard
+      (RGPD:art33(1)), avec au minimum la nature de la violation, le nombre approximatif de personnes,
+      le point de contact, les conséquences probables et les mesures prises (RGPD:art33(3)). Le vol de
+      mots de passe et de numéros de carte étant susceptible d'engendrer un risque élevé, il doit aussi
+      informer les 40 000 clients dans les meilleurs délais, en termes clairs (RGPD:art34(1)), sauf si
+      une condition de l'article 34(3) est remplie, par exemple des données rendues incompréhensibles
+      par chiffrement, ou une communication publique si l'information individuelle exige des efforts disproportionnés
+      (RGPD:art34(3)). Il documente aussi la violation (RGPD:art33(5)).
+    blind_units:
+    - RGPD:art33(1)
+    - RGPD:art33(3)
+    - RGPD:art34(1)
+    - RGPD:art34(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'Règle R4 : RGPD:art34(3)(a) dispense de prévenir les clients si les données volées
+      ont été rendues incompréhensibles, « telles que le chiffrement », cas plausible pour des mots de
+      passe et numéros de carte que la question ne dit pas en clair ; cette exception change la réponse
+      sur les clients et devrait figurer dans les units et les key_points, alors que la fiche affirme
+      sans réserve l''obligation de les prévenir.'
+  - checked_at: '2026-12-30T10:10:28Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), second passage après la passe de correction unique,
+      à l'aveugle puis sur la fiche avec R1-R5
+    blind_answer: En tant que responsable du traitement, le site doit notifier la violation à la CNIL
+      dans les meilleurs délais et si possible dans les 72 heures après en avoir pris connaissance, en
+      motivant tout retard (RGPD:art33(1)), avec au minimum la nature de la violation, le nombre approximatif
+      de personnes et d'enregistrements, le point de contact, les conséquences probables et les mesures
+      prises (RGPD:art33(3)). Mots de passe et numéros de carte en clair créent un risque élevé, donc
+      il doit aussi informer les 40 000 clients dans les meilleurs délais, en termes clairs et simples
+      (RGPD:art34(1), RGPD:art34(2)). L'exemption liée au chiffrement ne joue pas puisque les données
+      étaient en clair ; seules des mesures ultérieures écartant le risque élevé ou des efforts disproportionnés
+      (alors communication publique) pourraient dispenser de la communication individuelle (RGPD:art34(3)).
+    blind_units:
+    - RGPD:art33(1)
+    - RGPD:art33(3)
+    - RGPD:art34(1)
+    - RGPD:art34(2)
+    - RGPD:art34(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c037
+  status: cross_checked
+  type: multi_article
+  lang: fr
+  difficulty: medium
+  question: Une ville de 30 000 habitants se demande si elle est tenue de nommer un « DPO » et, dans ce
+    cas, à quoi cette personne servira au quotidien.
+  units:
+  - RGPD:art37(1)
+  - RGPD:art39(1)
+  key_points:
+  - Un délégué à la protection des données est obligatoire lorsque le traitement est effectué par une
+    autorité publique ou un organisme public (RGPD:art37(1)).
+  - Le délégué informe et conseille le responsable du traitement et les employés sur leurs obligations
+    (RGPD:art39(1)).
+  - Il contrôle le respect du règlement et coopère avec l'autorité de contrôle, dont il est le point de
+    contact (RGPD:art39(1)).
+  reference_answer: 'Oui : une commune est une autorité publique, qui doit désigner un délégué à la protection
+    des données (RGPD:art37(1)). Celui-ci informe et conseille la mairie et ses agents sur leurs obligations,
+    contrôle le respect du RGPD, conseille sur les analyses d''impact, coopère avec l''autorité de contrôle
+    et sert de point de contact avec elle (RGPD:art39(1)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'Oui : une commune est une autorité publique, et le RGPD impose de désigner un délégué
+      à la protection des données lorsque le traitement est effectué par une autorité publique ou un organisme
+      public, sans seuil de population (RGPD:art37(1)(a)) ; un DPO peut être mutualisé entre plusieurs
+      autorités (RGPD:art37(3)). Au quotidien, il informe et conseille la commune et ses agents, contrôle
+      le respect du RGPD (y compris sensibilisation, formation et audits), conseille sur les analyses
+      d''impact, coopère avec l''autorité de contrôle et lui sert de point de contact (RGPD:art39(1))
+      ; les personnes concernées peuvent aussi le contacter pour leurs droits (RGPD:art38(4)).'
+    blind_units:
+    - RGPD:art37(1)
+    - RGPD:art39(1)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c038
+  status: cross_checked
+  type: multi_article
+  lang: fr
+  difficulty: medium
+  question: Une cliente écrit à une enseigne de cosmétiques pour ne plus recevoir de courriels promotionnels
+    ciblés selon ses achats. L'enseigne peut-elle refuser, et dans quel délai doit-elle lui répondre ?
+  units:
+  - RGPD:art21(2)
+  - RGPD:art21(3)
+  - RGPD:art12(3)
+  key_points:
+  - La personne peut s'opposer à tout moment au traitement de ses données à des fins de prospection, y
+    compris au profilage lié (RGPD:art21(2)).
+  - Après cette opposition, les données ne sont plus traitées à ces fins (RGPD:art21(3)).
+  - Le responsable informe la personne des mesures prises dans un délai d'un mois, prolongeable de deux
+    mois si nécessaire (RGPD:art12(3)).
+  reference_answer: 'Non, elle ne peut pas refuser : l''opposition à la prospection, profilage lié compris,
+    peut être exercée à tout moment (RGPD:art21(2)) et les données ne sont plus traitées à ces fins (RGPD:art21(3)).
+    L''enseigne doit l''informer des mesures prises dans les meilleurs délais et au plus tard dans un
+    mois, prolongeable de deux mois si la demande est complexe (RGPD:art12(3)).'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Non. Quand les données sont traitées à des fins de prospection, la personne peut s'y
+      opposer à tout moment, y compris au profilage lié à cette prospection (RGPD art. 21(2)), et les
+      données ne sont alors plus traitées à ces fins (art. 21(3)), sans mise en balance possible. L'enseigne
+      doit l'informer des mesures prises dans les meilleurs délais et au plus tard dans un délai d'un
+      mois à compter de la réception de la demande, prolongeable de deux mois au besoin compte tenu de
+      la complexité et du nombre de demandes, en l'informant de la prolongation dans le mois (art. 12(3)).
+    blind_units:
+    - RGPD:art21(2)
+    - RGPD:art21(3)
+    - RGPD:art12(3)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c039
+  status: cross_checked
+  type: multi_article
+  lang: en
+  difficulty: medium
+  question: A cloud hosting provider processes payroll data on behalf of a client company and wants to
+    hand part of the work to another hosting company. What does it need from its client first, and what
+    records must it keep about its processing?
+  units:
+  - RGPD:art28(2)
+  - RGPD:art30(2)
+  key_points:
+  - A processor shall not engage another processor without the controller's prior specific or general
+    written authorisation (RGPD:art28(2)).
+  - Under a general authorisation, it informs the controller of intended changes so that the controller
+    can object (RGPD:art28(2)).
+  - Each processor keeps a record of all categories of processing activities carried out on behalf of
+    a controller (RGPD:art30(2)).
+  reference_answer: It needs the client's prior written authorisation, specific or general; under a general
+    authorisation it must inform the client of any intended addition or replacement so the client can
+    object (RGPD:art28(2)). It must also keep a record of all categories of processing activities carried
+    out on behalf of the client, including the controller's name and contact details (RGPD:art30(2)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: 'L''hébergeur est sous-traitant : il ne peut recruter un autre sous-traitant qu''avec
+      l''autorisation écrite préalable, spécifique ou générale, du responsable du traitement ; en cas
+      d''autorisation générale, il doit l''informer de tout ajout ou remplacement prévu pour lui permettre
+      de s''y opposer (RGPD:art28(2)). Il doit tenir un registre de toutes les catégories d''activités
+      de traitement effectuées pour le compte du responsable : nom et coordonnées des sous-traitants,
+      de chaque responsable et du DPO, catégories de traitements, transferts vers des pays tiers et description
+      générale des mesures de sécurité (RGPD:art30(2)). Le traitement régulier de la paie n''est pas occasionnel,
+      donc l''exemption des entreprises de moins de 250 employés ne joue pas (RGPD:art30(5)).'
+    blind_units:
+    - RGPD:art28(2)
+    - RGPD:art30(2)
+    - RGPD:art30(5)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c040
+  status: cross_checked
+  type: multi_article
+  lang: en
+  difficulty: medium
+  question: A US company is about to make its general-purpose AI model available to customers in the EU.
+    Who must it appoint in the EU, and which documents must it make public about the model's training?
+  units:
+  - AIA:art54(1)
+  - AIA:art53(1)(d)
+  key_points:
+  - Providers established in third countries appoint, by written mandate, an authorised representative
+    established in the Union before placing a general-purpose AI model on the Union market (AIA:art54(1)).
+  - Providers of general-purpose AI models draw up and make publicly available a sufficiently detailed
+    summary of the content used for training, following the AI Office template (AIA:art53(1)(d)).
+  reference_answer: Before placing the model on the EU market, the US provider must appoint, by written
+    mandate, an authorised representative established in the Union (AIA:art54(1)). It must also make publicly
+    available a sufficiently detailed summary of the content used to train the model, using the AI Office
+    template (AIA:art53(1)(d)).
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T10:06:39Z'
+    checker: sous-agent IA neuf (claude-opus-5-5), premier passage du jeu de confirmation, à l'aveugle
+      puis sur la fiche avec R1-R5
+    blind_answer: Avant de mettre son modèle d'IA à usage général sur le marché de l'Union, le fournisseur
+      établi dans un pays tiers doit désigner, par mandat écrit, un mandataire établi dans l'Union (AIA:art54(1)).
+      Il doit aussi élaborer et mettre à la disposition du public un résumé suffisamment détaillé du contenu
+      utilisé pour entraîner le modèle, selon le modèle fourni par le Bureau de l'IA (AIA:art53(1)(d)).
+      Seul ce résumé est à rendre public ; la documentation technique (annexe XI) est fournie sur demande
+      aux autorités. L'obligation de mandataire ne s'applique pas à un modèle publié sous licence libre
+      et ouverte sans risque systémique (AIA:art54(6)), mais le résumé reste dû dans ce cas.
+    blind_units:
+    - AIA:art54(1)
+    - AIA:art53(1)(d)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
