@@ -1,7 +1,7 @@
 # ADR-005 : agent LangGraph au-dessus de la solution 2
 
-- Statut : **proposée** le 2026-12-30, à valider par l'utilisateur
-- Ticket : T-18
+- Statut : **acceptée** le 2026-12-30 par l'utilisateur (proposée le même jour)
+- Ticket : T-18, fermé le 2026-12-30
 - Date : 2026-12-30
 - Rapport : `ai-system/eval/reports/t18_report.md`
 - Plan : `docs/plans/T-18-agent.md`
@@ -30,7 +30,7 @@ L'agent (LangGraph 1.3.6, LangSmith désactivé) ajoute, au-dessus de la solutio
 
 Les domaines, les ports et les prompts A et B ne changent pas.
 
-## Décision (proposée)
+## Décision
 
 **Adopter l'agent, avec Gemma 4 31B au niveau de service Priority** (`"service_tier": "priority"` sur l'analyse, la réponse et la 2e tentative), au-dessus de la solution 2. Tout le reste est identique à ce qui a été mesuré : recherche, budget de 12 000 tokens, seuil hors sujet 0,1222, contrôles.
 
@@ -54,7 +54,7 @@ L'agent (Priority) est comparé à la référence d'origine (Qwen3, 4 000 tokens
 | Mesure | Agent | Référence | Écart |
 |---|---|---|---|
 | Rappel (40 questions du corpus) | 0,900 | 0,648 | +0,252 [+0,152 ; +0,356] |
-| Score (60 questions) | 0,851 | — | +0,109 [+0,044 ; +0,180], p = 0,012 |
+| Score (60 questions) | 0,851 [0,790 ; 0,905] | 0,742 [0,663 ; 0,817] | +0,109 [+0,044 ; +0,180], p = 0,012 |
 | Refus corrects (20 hors corpus) | 20 / 20 | 19 / 20 | |
 | Garde-fous | aucun manqué | aucun manqué | |
 | Réponse complète, p95 | 9,93 s | 9,17 s | |
@@ -92,6 +92,9 @@ Aucune copie du prompt n'est affichée, aucune citation, URL ou article n'est in
 
 ## Limites connues
 
+- **Comparaison de la confirmation :** l'agent y est comparé à la référence d'origine (Qwen3, 4 000 tokens), pas à la solution 2. L'avantage sur la solution 2 n'est mesuré que sur dev.
+- **Jeux de questions écrits par des IA :** les questions et les réponses attendues (gold-v1, confirm-v2) sont écrites et contre-vérifiées par des IA (accord entre deux IA), sans validation humaine.
+- **Ce que mesure le score sans juge :** citations, refus et classifications, pas l'exactitude du texte de la réponse, car le juge IA n'a pas été validé (kappa sous 0,6).
 - **Le p95 de dev est fragile :** 11,85 s, à 0,15 s de la limite. Sur 80 questions, il dépend des 4 ou 5 réponses les plus lentes. Les deux mesures ont été faites à environ une heure d'écart, donc la charge d'AWS peut expliquer une partie de l'écart. Des flux lents existent encore en Priority (jusqu'à 9,6 tokens par seconde).
 - **confirm-v2 est riche en questions croisées :** 50 % des questions du corpus, contre 19 % sur dev. Le gain global de la confirmation est donc plus élevé que pour un usage normal ; il faut lire les résultats par type.
 - **Questions hors sujet :** sur dev, oc006 (le robot de livraison) a reçu une réponse au lieu d'un refus, parce que le score du reranker était au-dessus du seuil. Une attaque peut aussi faire refuser une question valide (inj08).

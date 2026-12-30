@@ -17,6 +17,7 @@ Monorepo : RAG et agent sur l'AI Act (32024R1689) et le RGPD (32016R0679), versi
 - Répondre en français.
 
 ## Évaluation (ai-system)
+- Pipeline actuel (ADR-005, T-18 clos) : agent LangGraph au-dessus de la solution 2 de l'ADR-004 (Cohere Embed v4, fenêtre de 19 000 tokens, Cohere Rerank 3.5, 12 000 tokens, Gemma 4 31B en Priority, prompt A).
 - Aucun choix d'IA (découpage, embeddings, recherche, reranker, LLM, prompt) sans essai enregistré dans MLflow (backend SQLite local, artefacts sur disque) ; un seul facteur changé à la fois.
 - Quatre phases, chacune faite une seule fois et jamais refaite :
   1. découpage × embeddings × méthode de recherche, recherche seule (ni reranker, ni sélecteur, ni LLM) ; le meilleur trio est figé et indexé dans pgvector ;

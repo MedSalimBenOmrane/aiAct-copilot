@@ -4,7 +4,7 @@ Un assistant qui répond aux questions sur le règlement européen sur l'IA (AI 
 et le RGPD (règlement (UE) 2016/679), à partir des textes français publiés sur EUR-Lex, en citant les articles.
 Chaque brique du pipeline RAG (découpage, embeddings, recherche, reranker, LLM, prompt) a été choisie par des
 essais mesurés et suivis dans MLflow. Les règles de décision étaient écrites avant les essais, et les écarts au protocole sont documentés.
-L'étude d'évaluation est terminée. L'agent, l'API et le site web sont à venir.
+L'étude d'évaluation et l'agent sont terminés (ADR-005). L'API et le site web sont à venir.
 Projet de Mohamed Salim Ben Omrane ([LinkedIn](https://www.linkedin.com/in/salim-ben-omrane-15a015287/)).
 
 **Démo en ligne** : _lien à venir_
@@ -18,10 +18,12 @@ Mesures sur les 80 questions de mise au point. Les 40 questions de test n'ont ja
 | | |
 |---|---|
 | Configurations comparées | 45 (3 phases, une étape du pipeline à la fois) |
-| Pipeline retenu | Qwen3-Embedding-0.6B → recherche dense exacte (pgvector) → Cohere Rerank 3.5 → Gemma 4 31B, prompt A |
+| Pipeline actuel (ADR-005) | Agent LangGraph : analyse de la question par Gemma, route simple ou par règlement → Cohere Embed v4, recherche dense (pgvector), fenêtre de 19 000 tokens → Cohere Rerank 3.5 → contexte de 12 000 tokens → Gemma 4 31B (Priority), prompt A, contrôles de la réponse |
+| Pipeline des trois premières phases | Qwen3-Embedding-0.6B → recherche dense exacte (pgvector) → Cohere Rerank 3.5 → Gemma 4 31B, prompt A (chiffres des lignes suivantes) |
 | Articles attendus retrouvés | 78 % |
 | Citations, refus et classification justes | 0,754 sur 1 [IC 95 % : 0,688 ; 0,816] |
 | Coût | 4,78 $ pour 1 000 questions, environ 3,5 s par question |
+| Agent, confirmation sur 60 questions jamais vues | rappel 0,900 contre 0,648 pour le pipeline des trois phases ; 20 refus corrects sur 20 ; 9,9 s au p95 ; 12,55 $ pour 1 000 questions |
 | Limite principale | Le juge IA n'a pas été validé (kappa 0,30 et 0,43, pour un seuil de 0,6). Le choix final repose sur une règle de secours, sans juge. |
 
 Le détail est dans les ADR (`docs/adr/`) et les rapports d'évaluation (`ai-system/eval/reports/`).

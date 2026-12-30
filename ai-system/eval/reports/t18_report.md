@@ -1,6 +1,6 @@
 # T-18 : agent LangGraph contre la solution 2 (dev)
 
-- Date : 2026-12-30. Confirmation faite une seule fois sur confirm-v2 (avenant n° 4) : **l'agent est confirmé**. ADR-005 au statut « proposée ».
+- Date : 2026-12-30. Confirmation faite une seule fois sur confirm-v2 (avenant n° 4) : **l'agent est confirmé**. ADR-005 acceptée par l'utilisateur ; T-18 clos le 2026-12-30.
 - Plan : `docs/plans/T-18-agent.md`.
 - Protocole : `ai-system/config/t18_agent.yaml`, verrouillé avant tout essai.
 - Avenants, chacun daté et verrouillé avant de relancer :
@@ -316,5 +316,5 @@ La comparaison porte sur la référence d'origine (Qwen3, 4 000 tokens), comme l
 
 ## Suite
 
-- ADR-005 (`docs/adr/ADR-005-agent.md`) est rédigée au statut « proposée » ; l'utilisateur la valide.
+- ADR-005 (`docs/adr/ADR-005-agent.md`) : acceptée le 2026-12-30. T-18 est clos.
 - Noté pour T-21 (`docs/BACKLOG.md`) : une erreur de budget ne doit jamais déclencher un repli silencieux dans l'agent.

@@ -1,6 +1,6 @@
 # T-18 — Agent LangGraph (plan, 2026-12-30)
 
-**Statut : plan validé le 2026-12-30, avec les réponses et corrections de l'utilisateur (section 6).** Routeur autorisé par l'utilisateur le 2026-12-30.
+**Statut : T-18 clos le 2026-12-30. L'agent est adopté (ADR-005, acceptée) ; rapport : `ai-system/eval/reports/t18_report.md`.** Plan validé le 2026-12-30, avec les réponses et corrections de l'utilisateur (section 6). Routeur autorisé par l'utilisateur le 2026-12-30.
 
 - Base : solution 2 de l'ADR-004, acceptée :
   - Cohere Embed v4, une recherche dense, fenêtre de 19 000 tokens ;
