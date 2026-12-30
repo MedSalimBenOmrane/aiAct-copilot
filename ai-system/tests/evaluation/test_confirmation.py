@@ -72,3 +72,11 @@ class TestLoad:
         target.write_text(target.read_text(encoding="utf-8") + "\n# modifié\n", encoding="utf-8")
         with pytest.raises(ValueError, match="empreinte"):
             load_confirmation(target, purpose="étape D", usage_log=tmp_path / "use.jsonl")
+
+
+def test_confirm_v2_shares_the_usage_log_of_v1() -> None:
+    from aiact.evaluation import confirmation as c
+
+    # confirm-v2 contient les 40 questions de confirm-v1 : un seul usage pour les deux
+    assert c.CONFIRM_V2_PATH.name == "confirm_v2.yaml"
+    assert c.load_confirmation.__kwdefaults__["usage_log"] == c.CONFIRM_USAGE_LOG

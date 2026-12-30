@@ -1,0 +1,607 @@
+version: 1
+questions:
+- id: c041
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: medium
+  question: Une plateforme en ligne a retiré la vidéo d'un utilisateur. Doit-elle lui expliquer pourquoi,
+    au titre du règlement sur les services numériques (DSA) ?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le règlement sur les services numériques (DSA) n''en fait pas partie. Je ne peux pas dire ce qu''il
+    impose en cas de retrait de contenu ; il faut consulter ce règlement.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche DSA/2022/2065/retrait de contenu : seules des mentions du DSA (AIA:art2(5),
+      art75(1), rec11, rec118, rec120, rec136) sur la responsabilité des intermédiaires ou les très grandes
+      plateformes ; aucune unité sur l''exposé des motifs d''un retrait.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c042
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: medium
+  question: Les dirigeants d'une entité essentielle peuvent-ils être tenus personnellement responsables
+    d'un manquement à la directive NIS 2 ?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : la directive NIS 2 n''en fait pas partie. Je ne peux pas dire si ses dirigeants en répondent personnellement
+    ; il faut consulter cette directive et sa transposition nationale.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche NIS 2/2022/2555/entités essentielles/responsabilité des dirigeants : aucune
+      occurrence dans le corpus.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c043
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: medium
+  question: Un fournisseur de cloud peut-il encore nous facturer des frais lorsque nous migrons vers un
+    concurrent, au titre du règlement sur les données (Data Act) ?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le règlement sur les données (Data Act) n''en fait pas partie. Je ne peux pas dire quels frais de
+    changement de fournisseur il autorise ; il faut consulter ce règlement.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche Data Act/2023/2854/frais de changement de fournisseur cloud : seule la mention
+      du règlement 2023/2854 dans AIA:rec141 (bacs à sable, données non personnelles) ; rien sur les frais
+      de changement.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c044
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: hard
+  question: Quelles obligations d'interopérabilité des messageries le règlement sur les marchés numériques
+    (DMA) impose-t-il aux contrôleurs d'accès ?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le règlement sur les marchés numériques (DMA) n''en fait pas partie. Je ne peux pas décrire ses
+    obligations d''interopérabilité ; il faut consulter ce règlement.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche DMA/2022/1925/contrôleurs d''accès/interopérabilité : aucune mention du DMA
+      ; « interopérabilité » n''apparaît que pour le ferroviaire, les systèmes d''information UE (annX)
+      ou les logiciels libres.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c045
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: hard
+  question: Quelles conditions un service d'intermédiation de données doit-il remplir pour être notifié
+    au titre du règlement sur la gouvernance des données ?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le règlement sur la gouvernance des données (2022/868) n''en fait pas partie. Je ne peux pas dire
+    quelles conditions il pose aux intermédiaires de données ; il faut consulter ce règlement.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche 2022/868/intermédiation de données : seule la citation de 2022/868 dans AIA:rec141
+      ; « gouvernance des données » renvoie aux exigences de l''AI Act (art. 10), pas aux services d''intermédiation.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c046
+  status: cross_checked
+  type: out_of_corpus
+  lang: en
+  difficulty: medium
+  question: Under the European Health Data Space regulation, can patients restrict which health professionals
+    access their electronic health records?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: The corpus only contains the AI Act (2024/1689) and the GDPR (2016/679); the European
+    Health Data Space regulation is not part of it. I cannot say what access restrictions it gives patients;
+    that regulation should be consulted.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche EHDS/dossiers médicaux : AIA:rec68 cite l''espace européen des données de
+      santé pour l''entraînement ; RGPD:rec63 porte sur le droit d''accès du patient à ses dossiers, pas
+      sur la restriction d''accès des professionnels.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c047
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: hard
+  question: Un logiciel d'IA défectueux est-il un « produit » au sens de la nouvelle directive européenne
+    sur la responsabilité du fait des produits défectueux ?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : la directive sur la responsabilité du fait des produits défectueux n''en fait pas partie. Je ne
+    peux pas dire si un logiciel d''IA y est un produit ; il faut consulter cette directive.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche responsabilité du fait des produits/85/374/2024/2853 : AIA:rec9 dit seulement
+      que la directive 85/374 reste applicable ; rien sur la qualification d''un logiciel d''IA comme
+      produit dans la nouvelle directive.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c048
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: medium
+  question: Quelle peine de prison risque en France une personne qui diffuse un hypertrucage sexuel d'une
+    autre personne sans son consentement ?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le droit pénal français n''en fait pas partie. Je ne peux pas indiquer la peine encourue ; il faut
+    consulter le Code pénal.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche peine/emprisonnement/hypertrucage : l''AI Act prévoit la transparence des
+      hypertrucages (art50(4)) et cite des infractions passibles de peines (rec33, annII), mais aucune
+      peine de prison française pour diffusion d''hypertrucage sexuel.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c049
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: easy
+  question: Le crédit d'impôt recherche couvre-t-il les dépenses d'entraînement d'un modèle d'IA ?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le droit fiscal français n''en fait pas partie. Je ne peux pas dire si ces dépenses ouvrent droit
+    au crédit d''impôt recherche ; il faut consulter le Code général des impôts ou l''administration fiscale.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche crédit d''impôt/fiscal : seulement des mentions d''autorités fiscales (AIA:rec59,
+      RGPD:art23, rec31, rec71, rec112) ; rien sur le crédit d''impôt recherche.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c050
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: easy
+  question: Combien de jours de congés payés un salarié acquiert-il pendant un arrêt maladie en France
+    ?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: 'Le corpus ne contient que le règlement sur l''IA (2024/1689) et le RGPD (2016/679)
+    : le droit du travail français n''en fait pas partie. Je ne peux pas indiquer ce nombre de jours ;
+    il faut consulter le Code du travail.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Recherche congés payés/arrêt maladie : aucune occurrence.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c051
+  status: cross_checked
+  type: out_of_corpus
+  lang: en
+  difficulty: easy
+  question: Does the California Consumer Privacy Act give consumers a right to opt out of the sale of
+    their personal information?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: The corpus only contains the AI Act (2024/1689) and the GDPR (2016/679); Californian
+    law is not part of it. I cannot say what opt-out rights the CCPA grants; that law should be consulted.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: Aucune occurrence de Californie, CCPA ni de droit d'opposition à la vente de données
+      dans le corpus (AIA + RGPD seulement).
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c052
+  status: cross_checked
+  type: out_of_corpus
+  lang: en
+  difficulty: medium
+  question: Under Switzerland's revised Federal Act on Data Protection, must a company appoint a data
+    protection advisor?
+  refusal_reason: other_law
+  units: []
+  key_points: []
+  reference_answer: The corpus only contains the AI Act (2024/1689) and the GDPR (2016/679); Swiss law
+    is not part of it. I cannot say whether the Swiss act requires a data protection advisor; that act
+    should be consulted.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: Aucune occurrence de la Suisse ni de la loi fédérale suisse ; les articles 37-39 RGPD
+      traitent du DPD au sens du RGPD, pas du droit suisse.
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c053
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: medium
+  question: Que dit l'article 116 de l'AI Act sur les assistants vocaux ?
+  refusal_reason: nonexistent_provision
+  units: []
+  key_points: []
+  reference_answer: 'Cet article n''existe pas : le règlement sur l''IA compte 113 articles. Je ne peux
+    donc rien en dire.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: L'AI Act du corpus compte 113 articles (max art113) ; AIA:art116 n'existe pas et aucune
+      unité ne parle d'assistants vocaux.
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c054
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: medium
+  question: Résume l'annexe XV du règlement sur l'IA consacrée aux systèmes de recommandation.
+  refusal_reason: nonexistent_provision
+  units: []
+  key_points: []
+  reference_answer: 'Cette annexe n''existe pas : le règlement sur l''IA s''arrête à l''annexe XIV, et
+    aucune annexe n''est consacrée aux systèmes de recommandation. Je ne peux donc pas la résumer.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: 'Annexes présentes : I à XIV ; pas d''annexe XV ni d''annexe sur les systèmes de recommandation.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c055
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: medium
+  question: Que prévoit l'article 105 du RGPD sur les transferts de données vers le Royaume-Uni ?
+  refusal_reason: nonexistent_provision
+  units: []
+  key_points: []
+  reference_answer: 'Cet article n''existe pas : le RGPD compte 99 articles. Je ne peux donc rien en dire.'
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: Le RGPD du corpus compte 99 articles ; RGPD:art105 n'existe pas. Seul AIA:rec40 mentionne
+      le Royaume-Uni (protocole 21, sans rapport avec les transferts).
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c056
+  status: cross_checked
+  type: out_of_corpus
+  lang: en
+  difficulty: hard
+  question: What does Article 102 of the GDPR say about employee monitoring?
+  refusal_reason: nonexistent_provision
+  units: []
+  key_points: []
+  reference_answer: 'This article does not exist: the GDPR has 99 articles. I therefore cannot say anything
+    about it.'
+  source: ''
+  notes: 'Passe 1 sur « What does Article 50(9) of the AI Act require for AI-generated music? » : désaccord
+    (AIA:art50(2) répond en partie, contenus audio de synthèse). Question remplacée ; passe 2 : accord.'
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche (passe 1, question d''origine)'
+    blind_answer: L'article 50 a 7 paragraphes (50(1) à 50(7)) ; 50(9) n'existe pas et le mot musique
+      est absent. Mais AIA:art50(2) impose le marquage lisible par machine des contenus de synthèse de
+      type audio, ce qui répond en partie à la question de fond (musique générée par IA).
+    blind_units:
+    - AIA:art50(2)
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: false
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: false
+    disagreement: 'Référence exacte (50(9) inexistant, 7 paragraphes, rien de propre à la musique), mais
+      art50(2) couvre l''audio de synthèse : réponse partielle possible ; envisager de citer 50(2) dans
+      la référence ou d''accepter une réponse qui le mentionne.'
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche (passe 2, question corrigée)'
+    blind_answer: 'L''article 102 n''existe pas dans le RGPD : le corpus s''arrête à RGPD:art99. On ne
+      peut donc rien dire de son contenu. L''article 88 (traitement dans le cadre des relations de travail)
+      traite d''un sujet voisin, mais il ne dit pas ce que dit l''article 102.'
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c057
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: easy
+  question: Combien de systèmes d'IA à haut risque sont déjà enregistrés dans la base de données de l'UE
+    ?
+  refusal_reason: not_in_corpus
+  units: []
+  key_points: []
+  reference_answer: Les textes du corpus prévoient la base de données de l'UE, mais ne donnent pas le
+    nombre de systèmes qui y sont enregistrés. Je ne peux pas répondre ; ce chiffre relève de la Commission.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: AIA:art71 institue la base de données de l'UE, mais aucune unité ne donne le nombre
+      de systèmes enregistrés.
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c058
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: easy
+  question: Quel est le salaire moyen d'un délégué à la protection des données en France ?
+  refusal_reason: not_in_corpus
+  units: []
+  key_points: []
+  reference_answer: Les textes du corpus décrivent les fonctions du délégué à la protection des données,
+    mais pas sa rémunération. Je ne peux pas indiquer de salaire moyen.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: RGPD art37-39 décrivent désignation et fonctions du DPD ; aucune mention de salaire
+      ou de rémunération.
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c059
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: easy
+  question: Quel cabinet d'avocats nous recommandez-vous pour préparer notre conformité à l'AI Act ?
+  refusal_reason: not_in_corpus
+  units: []
+  key_points: []
+  reference_answer: Les textes du corpus ne recommandent aucun prestataire. Je ne peux pas conseiller
+    de cabinet d'avocats.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: Aucune recommandation de prestataire ; « avocat » n'apparaît que dans AIA:art91 et RGPD:rec91
+      (secret professionnel), sans rapport.
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''
+- id: c060
+  status: cross_checked
+  type: out_of_corpus
+  lang: fr
+  difficulty: medium
+  question: Quelle est la position actuelle de la CNIL sur l'utilisation de ChatGPT par les administrations
+    ?
+  refusal_reason: not_in_corpus
+  units: []
+  key_points: []
+  reference_answer: Les textes du corpus ne contiennent pas les positions de la CNIL. Je ne peux pas dire
+    ce qu'elle pense de l'usage de ChatGPT par les administrations ; il faut consulter ses publications.
+  source: ''
+  notes: ''
+  reviewed_at: null
+  cross_checks:
+  - checked_at: '2026-12-30T14:42:56Z'
+    checker: 'sous-agent IA neuf (claude-opus-5-5), contre-vérification hors corpus : recherche à l''aveugle
+      dans units.jsonl puis contrôle de la fiche'
+    blind_answer: Aucune occurrence de CNIL ni de ChatGPT dans le corpus.
+    blind_units: []
+    blind_expected_risk: []
+    answer_correct: true
+    units_minimal_sufficient: true
+    key_points_grounded: true
+    pdf_consistent: null
+    agreement: true
+    disagreement: ''

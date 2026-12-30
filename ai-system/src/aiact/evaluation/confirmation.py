@@ -25,6 +25,8 @@ from aiact.evaluation.gold import (
 )
 
 CONFIRM_V1_PATH = GOLD_DIR / "confirm_v1.yaml"
+# T-18 : les 40 questions de confirm-v1 + 20 hors corpus ; même journal d usage (un seul usage)
+CONFIRM_V2_PATH = GOLD_DIR / "confirm_v2.yaml"
 CONFIRM_USAGE_LOG = GOLD_DIR / "confirm_usage.jsonl"
 
 

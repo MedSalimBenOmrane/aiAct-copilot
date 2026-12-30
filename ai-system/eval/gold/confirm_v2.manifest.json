@@ -1,0 +1,17 @@
+{
+  "frozen_at": "2026-12-30T14:43:25+00:00",
+  "source": "confirm_v2.yaml",
+  "n_questions": 60,
+  "by_type": {
+    "cross_act": 20,
+    "classification": 10,
+    "multi_article": 10,
+    "out_of_corpus": 20
+  },
+  "by_lang": {
+    "fr": 48,
+    "en": 12
+  },
+  "gold_hash": "dcb9e3f243350ae93677fab77ae2d17cff49909230976865d3592929ac14830a",
+  "file_sha256": "9754cecac3b6295da2b3f36682d46dc0de3ec3e7150f51270f07aefd4a7a6c32"
+}
