@@ -1,0 +1,58 @@
+# Phase 4 (T-28), amendement n° 1 : écart au protocole verrouillé phase4_retrieval.yaml.
+#
+# STATUT : décidé par l'utilisateur le 2026-12-30, après les étapes A à C et AVANT l'étape D ;
+# écrit et commité avant le moindre appel de l'étape D. Le protocole verrouillé n'est pas
+# modifié (son empreinte reste vérifiée) ; cet amendement le complète pour l'étape D.
+amends: config/phase4_retrieval.yaml
+amends_protocol_hash: 62484c4c608eb034132cb1e89fec124adf96b25e1769b514e1bd0270beda1d4d
+
+finalists:
+  - {id: 1, name: reference, embedding: qwen3-0.6b, query: question, budget: 4000}
+  - {id: 2, name: cohere-12000, embedding: cohere-embed-v4, query: question, budget: 12000}
+  - {id: 3, name: cohere-routing-reformulation-4000, embedding: cohere-embed-v4,
+     query: gemma-routing+reformulation, budget: 4000}
+  - {id: 4, name: cohere-routing-reformulation-12000, embedding: cohere-embed-v4,
+     query: gemma-routing+reformulation, budget: 12000, deviation: true}
+deviation_reason: >-
+  le n° 4 n'est pas un candidat du protocole : il combine le deuxième finaliste de l'étape B
+  et le budget retenu à l'étape C ; ajouté parce que les n° 2 et 3 retrouvent des articles
+  perdus différents (2 croisés sur 13 contre 12 sur 13)
+
+before_D:   # sans coût, depuis les caches
+  - rappel de Qwen3 à 12 000 tokens (indicatif), pour séparer l'effet de l'embedding de celui du budget
+  - écart de rappel Cohere contre Qwen3 après le reranker (budget 4 000), IC 95 % apparié
+  - routage + reformulation exécutés en parallèle (embeddings, recherches, rerankings) ;
+    les passages remis au LLM doivent rester identiques ; latence mesurée à nouveau
+
+step_D:
+  split: dev                 # 80 questions (13 hors corpus) ; le test n'est pas utilisé
+  answers: gemma-4-31b, prompt A_libre de phase3_generation.yaml, température 0, max_tokens 800
+  judge: none
+  score: score sans juge de phase3_fallback.yaml
+  recall: rappel des articles dans le contexte remis au LLM (67 questions du corpus)
+  guardrails: ceux de phase4_retrieval.yaml (step_D), inchangés
+  latency_total: >-
+    par question : temps avant le LLM + durée de l'appel de réponse de Gemma (appel réussi) ;
+    limites 5 s en médiane et 12 s au p95
+  rule:
+    - >-
+      1. éliminer une solution si son score baisse significativement face à la référence
+      (Wilcoxon apparié, Holm sur les trois solutions, alpha 0,05), si un garde-fou est manqué,
+      ou si la latence totale dépasse 5 s en médiane ou 12 s au p95
+    - 2. parmi celles qui restent, prendre le meilleur rappel
+    - >-
+      3. si l'écart de rappel avec le meilleur est inférieur à 0,03, prendre la plus simple :
+      le moins d'appels au LLM ; à nombre égal, le plus petit budget de contexte
+  latency_only_elimination_of_4: >-
+    si le n° 4 n'est éliminé que par la latence, la règle ne change pas : ses chiffres sont
+    donnés et une limite de temps sur la reformulation, avec repli sur la question d'origine,
+    est proposée à l'utilisateur
+
+confirmation:
+  set: eval/gold/confirm_v1.yaml   # 40 questions, chargées une seule fois
+  compare: gagnant de D contre la référence (n° 1), une seule fois
+  rule: confirmation_rule de phase4_retrieval.yaml (step_D), inchangée
+  report: résultats par type (20 croisées, 10 classifications, 10 multi-articles)
+  if_winner_is_reference: rien à confirmer ; on le dit et le jeu n'est pas consommé
+
+budget_usd: 5.0              # inchangé, toute la phase
