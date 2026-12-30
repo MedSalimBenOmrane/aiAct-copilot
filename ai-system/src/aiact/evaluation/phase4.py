@@ -1402,13 +1402,34 @@ def measure_first_token(
     return result
 
 
+def index_cohere(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
+    """ADR-004 : charge les passages et les vecteurs Cohere Embed v4 (cache) dans pgvector,
+    index `paragraph_header__cohere-embed-v4` ; les autres index (Qwen3) ne sont pas touchés."""
+    import psycopg
+
+    from aiact.adapters.storage.pgvector import PgVectorStore
+
+    run = _StepA(config, proto)
+    vectors = run.matrix("cohere-embed-v4")
+    ref = proto["reference"]
+    name = f"{ref['chunking']}__cohere-embed-v4"
+    with psycopg.connect(config["database"]["url"], autocommit=True) as conn:
+        store = PgVectorStore(conn, name)
+        if store.count() != len(run.chunks):
+            store.add(run.chunks, [v for v in vectors])
+        with conn.cursor() as cur:
+            cur.execute("SELECT index_name, count(*) FROM chunks GROUP BY index_name ORDER BY 1")
+            counts = {n: c for n, c in cur.fetchall()}
+    return {"index": name, "dim": int(vectors.shape[1]), "counts": counts}
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
     from aiact.config import load_config
 
     parser = argparse.ArgumentParser(description="Phase 4 (T-28) : améliorer la recherche")
-    parser.add_argument("step", choices=["A", "B", "C", "D", "confirm", "ttft"])
+    parser.add_argument("step", choices=["A", "B", "C", "D", "confirm", "ttft", "index"])
     args = parser.parse_args(argv)
     run = {
         "A": run_step_a,
@@ -1417,6 +1438,7 @@ def main(argv: list[str] | None = None) -> int:
         "D": run_step_d,
         "confirm": run_step_confirm,
         "ttft": measure_first_token,
+        "index": index_cohere,
     }[args.step]
     result = run(load_config(), load_protocol())
     print(json.dumps(result.get("decision", result), ensure_ascii=False))

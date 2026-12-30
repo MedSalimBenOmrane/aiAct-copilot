@@ -154,3 +154,17 @@ def test_stream_retries_dropped_connection_before_first_token(tmp_path: Path) ->
     llm.stream_transport = flaky
     assert llm.generate_stream("s", "p").text == "Oui."
     assert llm.last_stream_retries == 1
+
+
+def test_empty_stream_is_retried_not_counted_as_answer(tmp_path: Path) -> None:
+    lines = _sse({"choices": [{"delta": {"content": "Oui."}, "finish_reason": "stop"}]})
+    calls = {"n": 0}
+
+    def empty_then_ok(url: str, body: bytes):
+        calls["n"] += 1
+        return iter([b"data: [DONE]\n"]) if calls["n"] == 1 else iter(lines)
+
+    llm = _llm(None, CostLedger(tmp_path / "l.jsonl", limit_usd=1.0))
+    llm.stream_transport = empty_then_ok
+    assert llm.generate_stream("s", "p").text == "Oui."
+    assert llm.last_stream_retries == 1

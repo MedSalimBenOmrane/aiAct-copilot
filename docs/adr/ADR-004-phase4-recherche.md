@@ -1,8 +1,8 @@
 # ADR-004 : amélioration de la recherche (phase 4)
 
-- Statut : **brouillon** ; décision produit de l'utilisateur le 2026-12-30 (solution 2), en attente
-  de la mesure du temps jusqu'au premier mot (condition d'acceptation)
-- Ticket : T-28
+- Statut : **acceptée** le 2026-12-30 (décision produit de l'utilisateur : solution 2), après la
+  mesure du temps jusqu'au premier mot (condition d'acceptation remplie)
+- Ticket : T-28, fermé le 2026-12-30
 - Date : 2026-12-30
 - Rapport : `ai-system/eval/reports/phase4_report.md`
 - Protocoles :
@@ -56,17 +56,34 @@ Résultats de la solution 2 sur dev, face à la référence :
 - réponse complète : 5,53 s en médiane, 10,08 s au p95.
 
 **Conditions.**
-- Acceptation : temps jusqu'au premier mot mesuré en streaming sur 20 questions de dev, 3 s au plus en médiane. **Mesure pas encore faite** (voir plus bas).
+- Acceptation : temps jusqu'au premier mot mesuré en streaming sur 20 questions de dev, 3 s au plus en médiane. **Remplie** (voir plus bas).
 - Le gain reste **à confirmer** sur les 40 questions de confirmation, jamais utilisées.
 - La **référence reste le repli**. L'index Qwen3 n'est pas supprimé.
 
-**Mesure du premier mot : interrompue.** Le 2026-12-30, les appels vers Bedrock ont échoué
-(certificat TLS présenté par un pare-feu Fortinet FortiGate, à la place de celui d'AWS). La
-vérification SSL n'a pas été désactivée. Les mesures déjà faites n'ont pas été gardées.
+**Mesure du premier mot (2026-12-30).** Solution 2 sans cache :
+- chaîne mesurée : embedding Cohere de la question, recherche, Cohere Rerank 3.5, contexte de 12 000 tokens, puis Gemma prompt A en streaming ;
+- 20 questions de dev tirées au sort (graine 2026) ; `ai-system/eval/runs/phase4/first_token.json`.
+
+| Mesure | Médiane | p95 | Limite |
+|---|---|---|---|
+| Premier mot affiché | **1,57 s** | 2,42 s | 3 s en médiane |
+| Réponse complète | 4,74 s | **8,41 s** | 12 s au p95 |
+| Avant le LLM | 0,63 s | 1,16 s | — |
+| Premier mot de Gemma seul | 0,92 s | 1,77 s | — |
+
+- Les 20 réponses se terminent normalement ; aucun nouvel essai.
+- Une première série avait été interrompue par le réseau : un pare-feu Fortinet remplaçait le certificat TLS d'AWS. La vérification SSL n'a pas été désactivée.
+- Une deuxième série contenait un flux vide, compté à tort comme une réponse. Le code le traite maintenant comme un échec à réessayer, et la série a été refaite entièrement. Seule la troisième série est gardée.
+
+**Index.** Le corpus est indexé avec Cohere Embed v4 dans pgvector :
+- index `paragraph_header__cohere-embed-v4` : 1 753 passages, 1 536 dimensions ;
+- l'index Qwen3 (`paragraph_header__qwen3-0.6b`) est conservé pour le repli ;
+- contrôle : sur 5 questions de dev, mêmes 20 premiers passages que la recherche en mémoire.
 
 ## Conséquences
 
-- Si l'ADR est acceptée, la production passe à Cohere Embed v4 : la recherche n'a plus besoin de PyTorch ni du GPU. Qwen3 reste utile pour le repli.
+- La production passe à Cohere Embed v4 : la recherche n'a plus besoin de PyTorch ni du GPU. Qwen3 reste le repli.
+- Le gain reste à confirmer sur le jeu de confirmation, une seule fois (prévu dans T-18).
 - Résultats utiles pour la suite, qui ne sont pas des décisions :
   - le budget de contexte (12 000) et le routage par règlement avec reformulation améliorent nettement le rappel, en particulier sur les questions croisées (0,47 → 0,87) ;
   - leur coût est en latence : contexte trois fois plus long, ou un appel de plus à Gemma ;

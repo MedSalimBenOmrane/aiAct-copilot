@@ -1,5 +1,7 @@
 # T-28 — Phase 4 de l'étude : améliorer la recherche (plan validé le 2026-12-30)
 
+**Statut : fermé le 2026-12-30.** Décision : ADR-004 (acceptée). Rapport : `ai-system/eval/reports/phase4_report.md`.
+
 L'agent (T-18) est reporté. Les phases 1 à 3 ne sont pas refaites. Pas de publication Streamlit.
 
 ## 0. Constat vérifié sur les caches (dev, 67 questions du corpus, comptage par article)

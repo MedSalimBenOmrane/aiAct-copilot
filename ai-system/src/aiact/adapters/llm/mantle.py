@@ -149,6 +149,8 @@ class MantleLLM(BedrockLLM):
                         parts.append(event["content"])
                     finish = event.get("finish", finish)
                     usage = event.get("usage", usage)
+                if first is None and finish is None:
+                    raise ConnectionError("flux vide : ni texte ni fin")
                 break
             except (http.client.HTTPException, urllib.error.URLError, ConnectionError):
                 # connexion coupée avant le premier texte : nouvel essai (temps compté depuis

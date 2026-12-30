@@ -8,6 +8,13 @@
 - Résultats : `eval/runs/phase4/step_A.json` à `step_D.json`, `confirmation.json` ; MLflow, expérience `phase4_retrieval`
 - Jeu : dev, 80 questions (67 du corpus, 13 hors corpus). Le split test n'a pas été utilisé.
 
+## Suite : décision produit (ADR-004, acceptée)
+
+- Après la règle verrouillée (qui désignait la référence), l'utilisateur a retenu la solution 2 : Cohere Embed v4, Rerank 3.5, 12 000 tokens, Gemma prompt A.
+- Nouvelles limites, posées après avoir vu les résultats de dev : premier mot ≤ 3 s en médiane, réponse complète ≤ 12 s au p95.
+- Mesuré en streaming sur 20 questions de dev : premier mot à 1,57 s en médiane, réponse complète à 8,41 s au p95.
+- Gain à confirmer sur le jeu de confirmation ; la référence reste le repli.
+
 ## Conclusion
 
 **On garde la référence actuelle** : Qwen3-Embedding-0.6B en recherche dense, fenêtre de
