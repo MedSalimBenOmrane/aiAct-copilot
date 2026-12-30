@@ -210,3 +210,44 @@ def test_trim_for_additions() -> None:
     cmap = {i: _c(i, "AIA", 10) for i in ("a", "b", "c", "x")}
     assert with_additions(["a", "b", "c"], ["x"], cmap, budget=30) == ["a", "b", "x"]
     assert with_additions(["a"], ["x"], cmap, budget=30) == ["a", "x"]
+
+
+def test_parallel_map_keeps_order_and_wall_time() -> None:
+    import time
+
+    from aiact.evaluation.phase4 import parallel_map
+
+    def slow(x: int) -> int:
+        time.sleep(0.2)
+        return x * 2
+
+    start = time.perf_counter()
+    assert parallel_map(slow, [1, 2, 3]) == [2, 4, 6]
+    assert time.perf_counter() - start < 0.5
+
+
+def test_locked_ledger_is_thread_safe(tmp_path) -> None:
+    from aiact.evaluation.phase4 import LockedLedger, parallel_map
+
+    ledger = LockedLedger(tmp_path / "l.jsonl", limit_usd=1.0)
+    parallel_map(lambda i: ledger.record("m", 0.01, 1), range(20))
+    assert len(ledger.rows()) == 20
+
+
+def test_decide_d_simplest_within_003() -> None:
+    from aiact.evaluation.phase4 import decide_d
+
+    fin = [
+        {"name": "ref", "budget": 4000},
+        {"name": "big", "budget": 12000},
+        {"name": "route", "budget": 4000},
+        {"name": "slow", "budget": 12000},
+    ]
+    s = {
+        "ref": {"recall": 0.78, "llm_calls": 1, "eliminated_by": []},
+        "big": {"recall": 0.85, "llm_calls": 1, "eliminated_by": []},
+        "route": {"recall": 0.87, "llm_calls": 2, "eliminated_by": []},
+        "slow": {"recall": 0.95, "llm_calls": 2, "eliminated_by": ["latency"]},
+    }
+    d = decide_d(fin, s)
+    assert d["winner"] == "big" and d["eliminated"] == {"slow": ["latency"]}

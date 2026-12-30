@@ -371,7 +371,6 @@ class _StepA:
     """Classements des candidats de l'étape A, en cache (JSON) ; latence au premier calcul."""
 
     def __init__(self, config: dict[str, Any], proto: dict[str, Any]) -> None:
-        from aiact.adapters.reranking.bedrock import CostLedger
         from aiact.adapters.tokens.tiktoken_counter import create_token_counter
         from aiact.cache import JsonCache, VectorCache, resolve_cache_root
         from aiact.evaluation import phase2c
@@ -383,7 +382,7 @@ class _StepA:
         self.vectors = VectorCache(root, "embeddings")
         self.retrieval_cache = JsonCache(root, "retrieval")  # reranking de la phase 2c
         self.count = create_token_counter(config["token_counter"])
-        self.ledger = CostLedger(
+        self.ledger = LockedLedger(
             RUN_DIR / "cost_ledger.jsonl", limit_usd=float(proto["budget_usd"])
         )
         p2c = phase2c.load_protocol()
@@ -874,6 +873,98 @@ def _log(
         )  # fmt: skip
 
 
+# ------------------------------------------------------------------ exécution parallèle
+def parallel_map(fn: Callable[[Any], Any], items: Sequence[Any] | Any) -> list[Any]:
+    """Appels réseau en parallèle (threads) ; résultats dans l'ordre des entrées."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    items = list(items)
+    if len(items) <= 1:
+        return [fn(x) for x in items]
+    with ThreadPoolExecutor(max_workers=min(8, len(items))) as pool:
+        return list(pool.map(fn, items))
+
+
+class LockedLedger:
+    """`CostLedger` protégé par un verrou (vérification + inscription depuis plusieurs threads)."""
+
+    def __init__(self, path: Path, *, limit_usd: float) -> None:
+        import threading
+
+        from aiact.adapters.reranking.bedrock import CostLedger
+
+        self._inner = CostLedger(path, limit_usd=limit_usd)
+        self._lock = threading.RLock()
+
+    def rows(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return self._inner.rows()
+
+    def total(self) -> float:
+        with self._lock:
+            return self._inner.total()
+
+    def check(self, usd: float) -> None:
+        with self._lock:
+            self._inner.check(usd)
+
+    def record(self, model: str, usd: float, queries: int) -> None:
+        with self._lock:
+            self._inner.record(model, usd, queries)
+
+
+def routed_reformulation_parallel(sb: _StepB, question: str) -> dict[str, Any]:
+    """Routage + reformulation sans cache, en parallèle : appel de Gemma et recherche de la
+    question d'origine en même temps, puis embeddings et recherches des requêtes, puis un
+    reranking par règlement. Renvoie les passages classés et la durée réelle (horloge)."""
+    from aiact.adapters.reranking.bedrock import BEDROCK_RERANKERS, BedrockReranker, make_client
+    from aiact.domain.models import ScoredChunk
+
+    run, emb_name = sb.run, sb.winner
+    emb, matrix = run._embedder(emb_name), run.matrix(emb_name)
+    qp = sb.proto["step_B"]["query_prompt"]
+    raw_llm = sb.llm._llm  # sans cache
+    cloud = run.config.get("cloud", {})
+    region = sb.proto["region"]
+    client = make_client(region)
+
+    def rank(text: str) -> list[str]:
+        return dense_rank(matrix, emb._encode([text], "query")[0], run.ids, DEPTH)
+
+    def plan() -> dict[str, Any]:
+        return parse_query_plan(
+            raw_llm.generate(qp["system"], qp["user"].replace("{question}", question)).text
+        )
+
+    def rerank(win_ids: list[str]) -> list[tuple[str, float]]:
+        name = "cohere-rerank-3.5"
+        rr = BedrockReranker(
+            BEDROCK_RERANKERS[name], client, region=region, count=run.count, ledger=run.ledger,
+            calibration=float(cloud.get("cost_calibration", {}).get(name, 1.0)),
+            margin=float(cloud.get("cost_safety_margin", 1.0)),
+        )  # fmt: skip
+        out = rr.rerank(question, [ScoredChunk(run.cmap[i], 0.0) for i in win_ids], len(win_ids))
+        return [(s.chunk.id, s.score) for s in out]
+
+    start = time.perf_counter()
+    first = parallel_map(lambda f: f(), [plan, lambda: rank(question)])
+    p, base = first[0], first[1]
+    extra = parallel_map(rank, p["queries"])
+    fused = rrf_fuse([base, *extra], rrf_k=60, depth=DEPTH)
+    wins = [sb._window([i for i in fused if run.cmap[i].source == act]) for act in p["acts"]]
+    ranked = dict(zip(p["acts"], parallel_map(rerank, wins), strict=True))
+    wall = time.perf_counter() - start
+    return {"plan": p, "ranked": ranked, "wall": wall}
+
+
+def compose_ranked(
+    ranked: Mapping[str, Sequence[tuple[str, float]]], cmap: Mapping[str, Chunk], budget: int
+) -> list[str]:
+    if len(ranked) == 1:
+        return _fill([i for i, _ in next(iter(ranked.values()))], cmap, budget, 10**6)
+    return split_budget(ranked, cmap, budget=budget)
+
+
 # ------------------------------------------------------------------ étape C : exécution
 class _Additions:
     def __init__(self, run: _StepA) -> None:
@@ -978,15 +1069,198 @@ def run_step_c(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+# ------------------------------------------------------------------ étape D (amendement n° 1)
+AMENDMENT_PATH = AI_SYSTEM_ROOT / "config" / "phase4_amendment_1.yaml"
+
+
+class _Answerer:
+    """Gemma 4 31B, prompt A_libre de la phase 3, même cache que la phase 3 (namespace llm)."""
+
+    def __init__(self, config: dict[str, Any], ledger: Any) -> None:
+        from aiact.adapters.tokens.tiktoken_counter import create_token_counter
+        from aiact.cache import JsonCache, resolve_cache_root
+        from aiact.evaluation import phase3
+
+        self.p3 = phase3.load_protocol()
+        entry = next(e for e in self.p3["catalog"] if e["name"] == "gemma-4-31b")
+        cand = next(c for c in self.p3["candidates"] if c["name"] == "gemma-4-31b")
+        gen = self.p3["generation"]
+        settings = {
+            "temperature": gen["temperature"],
+            "max_tokens": int(gen["max_tokens"]),
+            "additional_fields": cand.get("additional_fields") or None,
+        }
+        count = create_token_counter(config["token_counter"])
+        llm = phase3.build_llm(entry, ledger=ledger, count=count, **settings)
+        self.llm = phase3._cached(
+            llm, JsonCache(resolve_cache_root(config), "llm"), entry, settings
+        )
+        self.system = self.p3["prompts"]["A_libre"]["system"]
+
+    def answer(self, q: Any, chunks: Sequence[Chunk]) -> dict[str, Any]:
+        from aiact.evaluation.phase3 import build_user_prompt, score_answer
+        from aiact.evaluation.phase3_decision import fallback_score
+
+        passages = [{"id": c.id, "text": c.text, "source": c.source, "n_tokens": c.n_tokens,
+                     "units": list(c.units)} for c in chunks]  # fmt: skip
+        user = build_user_prompt(self.p3["user_template"], q.question, list(chunks))
+        gen = self.llm.generate(self.system, user)
+        meta = dict(self.llm.last_meta)
+        weights = {k: float(v) for k, v in self.p3["composite"].items()}
+        m = score_answer(
+            gen.text, passages, units=q.units, qtype=q.type, expected_risk=q.expected_risk,
+            judge=None, refusal_sentence=self.p3["refusal_sentence"], weights=weights,
+        )  # fmt: skip
+        m["fallback"] = fallback_score(m, in_corpus=bool(q.units), qtype=q.type)
+        return {
+            "question_id": q.id, "type": q.type, "answer": gen.text,
+            "expected_risk": list(q.expected_risk), "metrics": m,
+            "latency": float(meta.get("latency") or 0.0), "cost": float(meta.get("cost") or 0.0),
+            "stop_reason": meta.get("stop_reason"), "cache_hit": self.llm.last_hit,
+            "input_tokens": gen.input_tokens, "output_tokens": gen.output_tokens,
+        }  # fmt: skip
+
+
+def _finalist_contexts(sb: _StepB, q: Any) -> dict[str, tuple[list[str], float]]:
+    """Passages remis au LLM et temps avant le LLM des quatre finalistes (caches de B)."""
+    ref = sb._single(
+        q.question, sb._window(ranking(sb.run, "qwen3-0.6b", q.question, sb.best2)["ids"]), 0.0
+    )
+    ref_rank = ranking(sb.run, "qwen3-0.6b", q.question, sb.best2)["latency"]
+    pipes, _ = sb.pipelines(q.question)
+    co, rr = pipes["reference"], pipes["gemma-routing+reformulation"]
+    return {
+        "reference": (ref.compose(4000), ref_rank + ref.latency),
+        "cohere-12000": (co.compose(12000), co.latency),
+        "cohere-routing-reformulation-4000": (rr.compose(4000), rr.latency),
+        "cohere-routing-reformulation-12000": (rr.compose(12000), rr.latency),
+    }
+
+
+def decide_d(
+    finalists: Sequence[Mapping[str, Any]], summary: Mapping[str, Mapping[str, Any]]
+) -> dict[str, Any]:
+    """Règle de l'amendement n° 1 : éliminations, meilleur rappel, puis le plus simple
+    (moins d'appels au LLM, puis plus petit budget) à moins de 0,03 du meilleur."""
+    eliminated = {n: s["eliminated_by"] for n, s in summary.items() if s["eliminated_by"]}
+    left = [f for f in finalists if f["name"] not in eliminated]
+    if not left:
+        return {"winner": None, "eliminated": eliminated}
+    best = max(summary[f["name"]]["recall"] for f in left)
+    near = [f for f in left if summary[f["name"]]["recall"] >= best - 0.03 + 1e-9]
+    winner = min(near, key=lambda f: (summary[f["name"]]["llm_calls"], int(f["budget"])))["name"]
+    return {"winner": winner, "eliminated": eliminated, "best_recall": best,
+            "within_0_03": [f["name"] for f in near]}  # fmt: skip
+
+
+def run_step_d(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
+    from aiact.evaluation.gold import GOLD_V1_PATH, load_gold, select_split
+    from aiact.evaluation.phase3_decision import check_guardrails, pair_metrics
+
+    amend = load_protocol(AMENDMENT_PATH)
+    sb = _StepB(config, proto)
+    ans = _Answerer(config, sb.run.ledger)
+    questions = select_split(load_gold(GOLD_V1_PATH), "dev")
+    finalists = amend["finalists"]
+    names = [f["name"] for f in finalists]
+    par_cache = sb.run.cache
+    rows: dict[str, list[dict[str, Any]]] = {n: [] for n in names}
+    identical = {4000: 0, 12000: 0}
+    for q in questions:
+        ctxs = _finalist_contexts(sb, q)
+        par = par_cache.get_or_compute(
+            {"stage": "phase4_parallel_routing", "question": q.question},
+            lambda q=q: routed_reformulation_parallel(sb, q.question),
+        )
+        par_ranked = {a: [tuple(x) for x in v] for a, v in par["ranked"].items()}
+        for b in identical:
+            same = (
+                compose_ranked(par_ranked, sb.run.cmap, b)
+                == ctxs[f"cohere-routing-reformulation-{b}"][0]
+            )
+            identical[b] += same
+        gold = set(project_units(list(q.units), "article"))
+        for f in finalists:
+            ids, pre = ctxs[f["name"]]
+            if f["query"] != "question":
+                pre = float(par["wall"])  # exécution parallèle, mesurée sans cache
+            r = ans.answer(q, [sb.run.cmap[i] for i in ids])
+            r["pre_llm"] = pre
+            r["total_latency"] = pre + r["latency"]
+            r["recall"] = recall_row(gold, ids, sb.run.cmap, tokens=10**6) if gold else None
+            r["context_tokens"] = sum(sb.run.cmap[i].n_tokens for i in ids)
+            rows[f["name"]].append(r)
+
+    stats_cfg = proto["stats"]["bootstrap"]
+    cmp = compare_to_reference(
+        {n: [r["metrics"]["fallback"] for r in rows[n]] for n in names}, "reference",
+        alpha=float(proto["stats"]["alpha"]), n_resamples=int(stats_cfg["n_resamples"]),
+        seed=int(stats_cfg["seed"]),
+    )  # fmt: skip
+    rec_rows = {
+        n: [{"type": r["type"], "lost_ref": [], "llm": r["recall"]} for r in rows[n] if r["recall"]]
+        for n in names
+    }
+    rec_cmp = compare_to_reference(
+        {n: [x["llm"]["recall"] for x in rec_rows[n]] for n in names}, "reference",
+        alpha=float(proto["stats"]["alpha"]), n_resamples=int(stats_cfg["n_resamples"]),
+        seed=int(stats_cfg["seed"]),
+    )  # fmt: skip
+    lim = proto["step_D"]["latency_max_s"]
+    summary = {}
+    for f in finalists:
+        n = f["name"]
+        pm = pair_metrics(
+            rows[n], n_resamples=int(stats_cfg["n_resamples"]), seed=int(stats_cfg["seed"])
+        )
+        viol, flags = check_guardrails(pm, proto["step_D"]["guardrails"])
+        total = [r["total_latency"] for r in rows[n]]
+        pre = [r["pre_llm"] for r in rows[n]]
+        lat = {
+            "total": _latency(total),
+            "pre_llm": _latency(pre),
+            "answer": _latency([r["latency"] for r in rows[n]]),
+        }
+        why = []
+        if cmp[n]["significant"] and cmp[n]["diff"] < 0:
+            why.append("score_drop")
+        why += viol
+        if lat["total"]["median_s"] > lim["median"] or lat["total"]["p95_s"] > lim["p95"]:
+            why.append("latency")
+        rec = summarize(rec_rows[n], "llm")
+        summary[n] = {
+            "recall": rec["recall"], "complete": rec["complete"], "recall_by_type": rec["by_type"],
+            "recall_stats": rec_cmp[n], "score": cmp[n], "guardrails": pm, "violations": viol,
+            "flags": flags, "latency": lat, "eliminated_by": why,
+            "llm_calls": 1 if f["query"] == "question" else 2,
+            "context_tokens_median": float(np.median([r["context_tokens"] for r in rows[n]])),
+            "answer_cost_per_1000": pm["cost_per_1000"],
+        }  # fmt: skip
+    decision = decide_d(finalists, summary)
+    result = {
+        "summary": summary,
+        "decision": decision,
+        "parallel_identical": identical,
+        "n_questions": len(questions),
+        "cost_usd_phase_total": sb.run.ledger.total(),
+    }
+    _write("step_D.json", result)
+    _write("step_D_answers.json", rows)
+    _log(config, proto, "D", summary, lambda t: {
+        "score": t["score"]["mean"], "article_recall_llm": t["recall"],
+        "latency_total_p95_s": t["latency"]["total"]["p95_s"]})  # fmt: skip
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
     from aiact.config import load_config
 
     parser = argparse.ArgumentParser(description="Phase 4 (T-28) : améliorer la recherche")
-    parser.add_argument("step", choices=["A", "B", "C"])
+    parser.add_argument("step", choices=["A", "B", "C", "D"])
     args = parser.parse_args(argv)
-    run = {"A": run_step_a, "B": run_step_b, "C": run_step_c}[args.step]
+    run = {"A": run_step_a, "B": run_step_b, "C": run_step_c, "D": run_step_d}[args.step]
     result = run(load_config(), load_protocol())
     print(json.dumps(result["decision"], ensure_ascii=False))
     return 0
