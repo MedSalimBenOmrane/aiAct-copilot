@@ -20,6 +20,25 @@ uv run pytest -m "not integration"   # sans base de données
 uv run ruff check . && uv run ruff format --check .
 ```
 
+## API (`src/aiact/api/`, T-21)
+
+- `app.py` (routes), `sse.py` (flux, ping, durée maximale, annulation), `quota.py` (plafonds et
+  quotas), `usage.py` (registre de coût de la question), `services.py` (modes `simulated` / `aws`),
+  `schemas.py`, `problems.py` (RFC 9457), `corpus.py`, `contract.py` (contrat OpenAPI).
+- L'agent est construit depuis les protocoles figés de T-18 (`adapters/agent/setup.py`), partagés
+  avec l'évaluation. En mode aws : pgvector (pool), Cohere, Gemma en Priority, repli Nova.
+
+```bash
+uv run uvicorn aiact.api.app:create_app --factory --port 8000   # mode simulé (défaut)
+AIACT_MODE=aws AIACT_SERVICE_KEY=… AIACT_USER_SALT=… uv run alembic upgrade head   # puis uvicorn
+docker build -f docker/Dockerfile -t aiact-api .                 # image sans PyTorch
+uv run python -m aiact.api.contract --check                      # contrat à jour
+uv run python -m aiact.evaluation.t21_check --g2                 # à chaque changement de corpus
+```
+
+Groupes de dépendances : `local-models` (torch, sentence-transformers) et `ingest` (lxml, BM25)
+sont installés par `uv sync`, mais pas dans l'image (`--no-default-groups`).
+
 ## Corpus (`src/aiact/ingestion/`, `data/`)
 
 Sources et comptes attendus dans `config/corpus.yaml` ; détails et avis EUR-Lex dans

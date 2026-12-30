@@ -4,7 +4,7 @@ Un assistant qui répond aux questions sur le règlement européen sur l'IA (AI 
 et le RGPD (règlement (UE) 2016/679), à partir des textes français publiés sur EUR-Lex, en citant les articles.
 Chaque brique du pipeline RAG (découpage, embeddings, recherche, reranker, LLM, prompt) a été choisie par des
 essais mesurés et suivis dans MLflow. Les règles de décision étaient écrites avant les essais, et les écarts au protocole sont documentés.
-L'étude d'évaluation et l'agent sont terminés (ADR-005). L'API et le site web sont à venir.
+L'étude d'évaluation, l'agent (ADR-005) et l'API du service IA (T-21) sont terminés. Le site web est à venir.
 Projet de Mohamed Salim Ben Omrane ([LinkedIn](https://www.linkedin.com/in/salim-ben-omrane-15a015287/)).
 
 **Démo en ligne** : _lien à venir_
@@ -40,6 +40,17 @@ La présentation se lit hors ligne : elle n'appelle ni AWS, ni modèle, ni base 
 viennent de `dashboard/data/` et sont régénérées par `uv run python -m aiact.evaluation.dashboard_export`.
 
 Tests : `cd ai-system && uv run ruff check . && uv run pytest`.
+
+## Lancer l'API du service IA (mode simulé, sans AWS)
+
+```bash
+cd ai-system
+uv run uvicorn aiact.api.app:create_app --factory --port 8000
+```
+
+Flux SSE sur `POST /v1/questions` (clé `X-Service-Key: simulated-dev-key` en mode simulé). Contrat :
+`contracts/ai-system.openapi.json` ; image de production : `ai-system/docker/Dockerfile` (sans PyTorch).
+Rapport : `docs/T-21-rapport-api.md`.
 
 ## Organisation du dépôt
 

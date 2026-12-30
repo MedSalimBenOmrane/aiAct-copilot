@@ -35,7 +35,13 @@ OFF_TOPIC_WORDS = ("recette", "météo", "football", "bourse", "horoscope")
 COSTS = {"analysis": 0.0002, "rerank": 0.002, "answer": 0.003, "fallback": 0.004, "embed": 0.0}
 WORST_CASE_USD = COSTS["analysis"] + 3 * COSTS["rerank"] + 2 * (COSTS["answer"] + COSTS["fallback"])
 _WORD = re.compile(r"\w+", re.UNICODE)
-_PASSAGE = re.compile(r"^\[(\d+)\] (.+)$", re.M)
+_PASSAGE = re.compile(r"^\[(\d+)\] (.+?)(?=\n\n\[\d+\] |\Z)", re.M | re.S)
+
+
+def _body(passage: str) -> str:
+    """Corps du passage, sans la ligne d'en-tête (« Règlement … › Article 5 — … »)."""
+    lines = passage.strip().split("\n")
+    return " ".join(lines[1:] if len(lines) > 1 and "›" in lines[0] else lines)
 
 
 def load_corpus(path: Path = CORPUS_PATH) -> list[Chunk]:
@@ -182,9 +188,9 @@ class SimulatedServices:
             return refusal
         first_attempt = "Si les extraits ne contiennent pas la réponse" in system
         cite = "99" if "[[remplace]]" in user and first_attempt else passages[0][0]
-        lead = " ".join(passages[0][1].split()[:25]).rstrip(".;:,")
+        lead = " ".join(_body(passages[0][1]).split()[:25]).rstrip(".;:,")
         out = f"D'après le passage cité, {lead} [{cite}]."
         if len(passages) > 1:
-            more = " ".join(passages[1][1].split()[:20]).rstrip(".;:,")
+            more = " ".join(_body(passages[1][1]).split()[:20]).rstrip(".;:,")
             out += f" Le texte précise aussi : {more} [{passages[1][0]}]."
         return out

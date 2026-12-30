@@ -1,6 +1,6 @@
 # T-21 — API du service IA (plan, 2026-12-30)
 
-**Statut : plan validé le 2026-12-30, avec les réponses et corrections de l'utilisateur (section 13, qui prime sur le reste du plan). Étapes 1 à 7 enchaînées sans accord intermédiaire ; arrêt seulement sur les cas de la section 13.**
+**Statut : validé le 2026-12-30 (section 13 : réponses et corrections de l'utilisateur, qui priment), puis exécuté le même jour. Critère G2 : section 14. Rapport : `docs/T-21-rapport-api.md`.**
 
 - Base : l'agent de l'ADR-005 (T-18 clos), au-dessus de la solution 2 de l'ADR-004 :
   - Cohere Embed v4, recherche dense, fenêtre de 19 000 tokens ;
@@ -211,6 +211,29 @@ Déroulement : étapes 1 à 7 enchaînées (TDD, un commit et un push par étape
 - la vérification g échoue ;
 - le budget risque d'être dépassé ;
 - une dépendance à ajouter ne passe pas la checklist.
+
+## 14. Vérification G2 (critère du 2026-12-30)
+
+Écrit par l'utilisateur le 2026-12-30, **après** avoir vu les 2 inversions de la vérification g
+(g004 et g055 : passages voisins à scores égaux, rangs 141 et 223, hors fenêtre). Le critère g
+(ordre des 400 passages) était trop strict ; ce qui compte, ce sont les passages envoyés au
+reranker.
+
+1. Route simple : la fenêtre envoyée au reranker est identique (mêmes passages, même ordre) pour
+   les 80 questions de dev.
+2. Route par règlement : pour chaque question passée par cette route dans la mesure Priority,
+   avec les mêmes requêtes d'analyse (`dev_priority_answers.json`) et la même fusion RRF, les deux
+   fenêtres par règlement sont identiques.
+
+Décision fixée à l'avance :
+- tout est identique : pgvector est branché ;
+- même ensemble mais ordre différent : accepté seulement si les scores sont à égalité (écart
+  inférieur à 1e-6), et les cas sont notés ;
+- un passage entre dans une fenêtre ou en sort : solution de secours (vecteurs chargés depuis
+  pgvector, classement en mémoire avec `dense_rank`).
+
+Résultat : 118 fenêtres sur 118 identiques. pgvector est branché (classement dans pgvector,
+conformément à T-14). Commande : `uv run python -m aiact.evaluation.t21_check --g2`.
 
 ## 12. Questions (recommandation, puis alternative)
 

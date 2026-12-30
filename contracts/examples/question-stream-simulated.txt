@@ -1,0 +1,104 @@
+id: 1
+event: notice
+data: {"text": "L'article 120 n'existe pas dans l'AI Act."}
+
+id: 2
+event: text
+data: {"text": "D'après le passage cité, Les pratiques en matière d'IA suivantes sont interdites: a) la mise sur le marché, la mise en service "}
+
+id: 3
+event: text
+data: {"text": "ou "}
+
+id: 4
+event: text
+data: {"text": "l'"}
+
+id: 5
+event: text
+data: {"text": "utilisation "}
+
+id: 6
+event: text
+data: {"text": "d'"}
+
+id: 7
+event: text
+data: {"text": "un "}
+
+id: 8
+event: text
+data: {"text": "système "}
+
+id: 9
+event: text
+data: {"text": "d'IA "}
+
+id: 10
+event: text
+data: {"text": "qui a "}
+
+id: 11
+event: text
+data: {"text": "[1]. "}
+
+id: 12
+event: text
+data: {"text": "Le "}
+
+id: 13
+event: text
+data: {"text": "texte "}
+
+id: 14
+event: text
+data: {"text": "précise aussi : "}
+
+id: 15
+event: text
+data: {"text": "cette "}
+
+id: 16
+event: text
+data: {"text": "production "}
+
+id: 17
+event: text
+data: {"text": "ou "}
+
+id: 18
+event: text
+data: {"text": "manipulation; "}
+
+id: 19
+event: text
+data: {"text": "b ter) "}
+
+id: 20
+event: text
+data: {"text": "la mise "}
+
+id: 21
+event: text
+data: {"text": "sur "}
+
+id: 22
+event: text
+data: {"text": "le marché, "}
+
+id: 23
+event: text
+data: {"text": "la mise "}
+
+id: 24
+event: text
+data: {"text": " en service ou l'utilisation d'un système d'IA [2]."}
+
+id: 25
+event: sources
+data: {"sources": [{"n": 1, "chunk_id": "AIA:art5(1)#1", "act": "AIA", "unit": "AIA:art5(1)", "article": "AIA:art5", "title": "Article 5 — Pratiques interdites en matière d'IA", "excerpt": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\nLes pratiques en matière d'IA suivantes sont interdites: a) la mise sur le marché, la mise en service ou l'utilisation d'un système d'IA qui a recours à des techniques subliminales, au-dessous du seuil de conscience d'une personne, ou à des techniques délibérément manipulatrices ou trompeuses, avec pour objectif ou effet d'altérer substantiellement le comportement d'une personne ou d'un groupe de personnes en portant considérablement atteinte à leur capacité à prendre une décision éclairée, amenant ainsi la personne à prendre une décision qu'elle n'aurait pas prise autrement, d'une manière qui cause ou est raisonnablement susceptible de causer un préjudice important à cette personne, à une autre personne ou à un groupe de personnes; b) la mise sur le marché, la mise en service ou l'utilisation d'un système d'IA qui exploite les éventuelles vulnérabilités dues à l'âge, au handicap ou à la situation sociale ou économique spécifique d'une personne physique ou d'un groupe de personnes donné avec pour objectif ou effet d'altérer substantiellement le comportement de cette personne ou d'un membre de ce groupe d'une manière qui cause ou est raisonnablement susceptible de causer un préjudice important à cette personne ou à un tiers; b bis) la mise sur le marché, la mise en service ou l'utilisation d'un système d'IA qui génère ou manipule des images, des vidéos, des contenus audio ou tout…"}, {"n": 2, "chunk_id": "AIA:art5(1)#2", "act": "AIA", "unit": "AIA:art5(1)", "article": "AIA:art5", "title": "Article 5 — Pratiques interdites en matière d'IA", "excerpt": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\ncette production ou manipulation; b ter) la mise sur le marché, la mise en service ou l'utilisation d'un système d'IA qui génère ou manipule tout matériel ou spectacle au sens de l'article 2, points c) et e), de la directive 2011/93/UE, sauf lorsqu'une défense «sans droit» s'applique en vertu du droit national; c) la mise sur le marché, la mise en service ou l'utilisation de systèmes d'IA pour l'évaluation ou la classification de personnes physiques ou de groupes de personnes au cours d'une période donnée en fonction de leur comportement social ou de caractéristiques personnelles ou de personnalité connues, déduites ou prédites, la note sociale conduisant à l'une ou l'autre des situations suivantes, ou aux deux: i) le traitement préjudiciable ou défavorable de certaines personnes physiques ou de groupes de personnes dans des contextes sociaux dissociés du contexte dans lequel les données ont été générées ou collectées à l'origine; ii) le traitement préjudiciable ou défavorable de certaines personnes ou de groupes de personnes, qui est injustifié ou disproportionné par rapport à leur comportement social ou à la gravité de celui-ci; d) la mise sur le marché, la mise en service à cette fin spécifique ou l'utilisation d'un système d'IA pour mener des évaluations des risques des personnes physiques visant à évaluer ou à prédire le risque qu'une personne physique commette une infracti…"}]}
+
+id: 26
+event: done
+data: {"request_id": "demo-0001-abcd", "route": "simple", "attempts": 1, "model": "gemma", "service_tier": "simulated", "fallbacks": [], "replaced": false, "first_display_s": 0.008, "complete_s": 0.077, "corpus": {"version": "540e47e8843a13b71dc688d35f62feed486aaaaf92029fc96c16fbccc388c561", "sources": [{"act": "AIA", "celex": "02024R1689-20260727", "role": "consolidated", "date": "2026-07-27"}, {"act": "AIA", "celex": "32024R1689", "role": "original", "date": null}, {"act": "RGPD", "celex": "02016R0679-20160504", "role": "consolidated", "date": "2016-05-04"}, {"act": "RGPD", "celex": "32016R0679", "role": "original", "date": null}]}}
+
