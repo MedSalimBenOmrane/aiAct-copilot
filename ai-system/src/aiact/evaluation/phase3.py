@@ -32,6 +32,7 @@ import yaml
 
 from aiact.config import AI_SYSTEM_ROOT
 from aiact.domain.models import Chunk
+from aiact.domain.prompting import build_user_prompt, format_passages  # noqa: F401
 from aiact.evaluation.answers import (
     citation_metrics,
     has_classification,
@@ -53,14 +54,6 @@ def load_protocol() -> dict[str, Any]:
 def context_passages(ranked_ids: Sequence[str], cmap: Mapping[str, Chunk], budget: int) -> list:
     """Premiers passages entiers, dans l'ordre du reranker, dans le budget de tokens."""
     return token_window([cmap[i] for i in ranked_ids], budget, len(ranked_ids))
-
-
-def format_passages(passages: Sequence[Chunk]) -> str:
-    return "\n\n".join(f"[{i}] {p.text}" for i, p in enumerate(passages, start=1))
-
-
-def build_user_prompt(template: str, question: str, passages: Sequence[Chunk]) -> str:
-    return template.replace("{passages}", format_passages(passages)).replace("{question}", question)
 
 
 def protocol_hash(proto: Mapping[str, Any]) -> str:
