@@ -35,7 +35,9 @@ class ConfirmationUsedError(PermissionError):
 
 
 def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Empreinte du contenu en fins de ligne LF : identique dans une copie Windows (CRLF) et
+    dans le dépôt Git (LF, `.gitattributes`)."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def freeze_confirmation(source: Path, target: Path) -> dict[str, Any]:

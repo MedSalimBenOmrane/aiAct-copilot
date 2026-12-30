@@ -80,3 +80,23 @@ def test_confirm_v2_shares_the_usage_log_of_v1() -> None:
     # confirm-v2 contient les 40 questions de confirm-v1 : un seul usage pour les deux
     assert c.CONFIRM_V2_PATH.name == "confirm_v2.yaml"
     assert c.load_confirmation.__kwdefaults__["usage_log"] == c.CONFIRM_USAGE_LOG
+
+
+def test_hash_ignores_line_endings(tmp_path: Path) -> None:
+    from aiact.evaluation.confirmation import _sha256
+
+    lf, crlf = tmp_path / "lf.yaml", tmp_path / "crlf.yaml"
+    lf.write_bytes(b"a: 1\nb: 2\n")
+    crlf.write_bytes(b"a: 1\r\nb: 2\r\n")
+    assert _sha256(lf) == _sha256(crlf)  # Git stocke en LF, Windows extrait en CRLF
+
+
+def test_real_frozen_sets_match_their_manifest() -> None:
+    import json
+
+    from aiact.evaluation import confirmation as c
+    from aiact.evaluation.gold import manifest_path
+
+    for path in (c.CONFIRM_V1_PATH, c.CONFIRM_V2_PATH):
+        manifest = json.loads(manifest_path(path).read_text(encoding="utf-8"))
+        assert c._sha256(path) == manifest["file_sha256"], path.name

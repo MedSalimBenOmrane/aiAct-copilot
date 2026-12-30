@@ -13,5 +13,6 @@
     "en": 12
   },
   "gold_hash": "dcb9e3f243350ae93677fab77ae2d17cff49909230976865d3592929ac14830a",
-  "file_sha256": "9754cecac3b6295da2b3f36682d46dc0de3ec3e7150f51270f07aefd4a7a6c32"
+  "file_sha256": "1a10f68f1cab6cd105d3afd26bb3d53a5269377d2f872b886ce0d55c0396147d",
+  "note": "empreinte en fins de ligne LF (corrigée le jour du gel, avant tout usage ; contenu inchangé)"
 }
