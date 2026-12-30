@@ -6,6 +6,10 @@ Nœuds : start (recherche simple et analyse en parallèle, article cité par le 
 
 Toutes les dépendances sont injectées (recherche, reranker, LLM) : aucun appel réseau ici.
 Traces par nœud sans aucun texte (question, passages, réponse). LangSmith est désactivé.
+
+T-21 : l'état d'un appel (horloge, texte affiché, temps du flux, événements, annulation) vit
+dans un `RunContext` propre à l'appel, donc plusieurs questions peuvent tourner en même temps
+sur le même agent. Une erreur de budget ou une annulation n'est jamais transformée en repli.
 """
 
 import os
@@ -32,6 +36,7 @@ disable_langsmith()
 from langgraph.graph import END, START, StateGraph  # noqa: E402
 
 from aiact.adapters.agent.parallel import Background, parallel_map  # noqa: E402
+from aiact.adapters.reranking.bedrock import BudgetExceededError  # noqa: E402
 from aiact.domain.agent import (  # noqa: E402
     Verdict,
     classification_requested,
@@ -51,10 +56,36 @@ from aiact.domain.citations import find_cited, passages_for, resolve_cited  # no
 from aiact.domain.models import Chunk  # noqa: E402
 from aiact.domain.prompting import build_user_prompt  # noqa: E402
 from aiact.domain.retrieval_ops import compose_ranked, fill, rrf_fuse  # noqa: E402
-from aiact.domain.streaming import StreamFilter  # noqa: E402
+from aiact.domain.streaming import CORRECTED, StreamFilter  # noqa: E402
 
 RRF_K = 60
 FUSION_DEPTH = 400
+
+
+class RunCancelled(Exception):
+    """Le client a fermé la page : la question s'arrête, rien n'est enregistré comme réponse."""
+
+
+# Jamais transformées en repli (ordre dense, Nova, analyse en erreur) : elles arrêtent la question.
+NO_FALLBACK: tuple[type[BaseException], ...] = (BudgetExceededError, RunCancelled)
+
+Emit = Callable[[str, dict[str, Any]], None]
+
+
+@dataclass
+class RunContext:
+    """État propre à un appel de `Agent.run` (jamais partagé entre deux questions)."""
+
+    t0: float
+    emit: Emit
+    cancelled: Callable[[], bool]
+    first: float | None = None
+    shown: list[str] = field(default_factory=list)
+    times: list[tuple[float, str]] = field(default_factory=list)
+
+    def check(self) -> None:
+        if self.cancelled():
+            raise RunCancelled
 
 
 @dataclass(frozen=True)
@@ -142,6 +173,7 @@ class State(TypedDict, total=False):
     fallbacks: list[str]
     flags: list[str]
     filter: StreamFilter
+    ctx: RunContext
 
 
 # Champs autorisés dans les traces (jamais de texte).
@@ -180,6 +212,7 @@ class Agent:
     # -- traces sans texte
     def _traced(self, name: str, fn: Callable[[State], dict[str, Any]]) -> Callable:
         def node(state: State) -> dict[str, Any]:
+            state["ctx"].check()  # annulation entre deux nœuds
             start = self.deps.clock()
             update = fn(state)
             event: dict[str, Any] = {
@@ -203,6 +236,8 @@ class Agent:
     ) -> list[tuple[str, float]]:
         try:
             return self.deps.rerank(question, ids)
+        except NO_FALLBACK:
+            raise
         except Exception:
             fallbacks.append("rerank_dense")
             return [(i, -k * 1e-6) for k, i in enumerate(ids)]
@@ -215,7 +250,9 @@ class Agent:
         base = d.dense(d.embed_query(q))
         ranked = self._rerank(q, d.window(base), fallbacks)
         top = None if fallbacks else (ranked[0][1] if ranked else None)
-        status, raw = job.result(state["t0"] + d.settings.analysis_timeout_s - d.clock())
+        status, raw = job.result(
+            state["t0"] + d.settings.analysis_timeout_s - d.clock(), reraise=NO_FALLBACK
+        )
         analysis = failed_analysis()
         if status == "ok":
             analysis = parse_analysis(raw or "")
@@ -287,7 +324,7 @@ class Agent:
             hold_words=s.hold_words,
         )
         if state["notice"]:
-            self._show(state["notice"] + "\n\n")  # avis du code, avant la réponse
+            self._notice(state["ctx"], state["notice"])  # avis du code, avant la réponse
         return {
             "context": context,
             "fallbacks": fallbacks,
@@ -316,13 +353,15 @@ class Agent:
     ) -> tuple[str, str, str, list[str]]:
         """(texte, modèle, prompt réellement utilisé, replis)."""
         d = self.deps
+        ctx = state["ctx"]
         fallbacks = list(state["fallbacks"])
         sink = state["filter"].feed if stream else (lambda t: "")
 
         def on_text(delta: str) -> None:
+            ctx.check()  # page fermée : la lecture du flux s'arrête, la génération aussi
             if stream:
-                self._times.append((d.clock() - self._t0, delta))
-            self._show(sink(delta))
+                ctx.times.append((d.clock() - ctx.t0, delta))
+            self._show(ctx, sink(delta))
 
         try:
             return (
@@ -331,8 +370,11 @@ class Agent:
                 system,
                 fallbacks,
             )
+        except NO_FALLBACK:
+            raise
         except Exception:
             fallbacks.append("llm_nova")
+            ctx.check()
             text = d.fallback_answer(fallback_system, self._user(state, question))
             return text, "nova", fallback_system, fallbacks
 
@@ -412,34 +454,67 @@ class Agent:
         )
         return {"answer": text, "flags": [*state["flags"], *flags]}
 
-    # -- affichage
-    def _show(self, text: str) -> None:
+    # -- affichage (texte reconstruit à l'identique à partir des événements)
+    def _show(self, ctx: RunContext, text: str, kind: str = "text") -> None:
         if not text:
             return
-        if self._first is None:
-            self._first = self.deps.clock() - self._t0
-        self._shown.append(text)
+        if ctx.first is None:
+            ctx.first = self.deps.clock() - ctx.t0
+        ctx.shown.append(text)
         self.deps.display(text)
+        if kind == "text":
+            ctx.emit("text", {"text": text})
 
-    # -- exécution (un appel à la fois par instance)
-    def run(self, question: str) -> AgentResult:
+    def _notice(self, ctx: RunContext, notice: str) -> None:
+        ctx.emit("notice", {"text": notice})
+        self._show(ctx, notice + "\n\n", kind="notice")
+
+    @staticmethod
+    def _refusal_reason(final: Mapping[str, Any]) -> str:
+        if final.get("off_topic_refused"):
+            return "off_topic"
+        if "leak_no_queries" in final.get("flags", []):
+            return "prompt_leak"
+        return "insufficient_passages"
+
+    # -- exécution (plusieurs appels simultanés possibles : tout l'état est dans le contexte)
+    def run(
+        self,
+        question: str,
+        *,
+        on_event: Emit | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> AgentResult:
         d = self.deps
-        self._t0, self._first, self._shown = d.clock(), None, []
-        self._times: list[tuple[float, str]] = []
-        final = self.graph.invoke({"question": question, "t0": self._t0}, config={"callbacks": []})
+        ctx = RunContext(
+            t0=d.clock(),
+            emit=on_event or (lambda kind, data: None),
+            cancelled=cancelled or (lambda: False),
+        )
+        ctx.check()
+        final = self.graph.invoke(
+            {"question": question, "t0": ctx.t0, "ctx": ctx}, config={"callbacks": []}
+        )
         answer = final["answer"]
         flt = final.get("filter")
         replaced = False
         if flt is None:  # refus avant la recherche
             if final.get("notice"):
-                self._show(final["notice"] + "\n\n")
-            self._show(answer)
+                self._notice(ctx, final["notice"])
+            self._show(ctx, answer)
         else:
             rest, replaced = flt.finish(answer)
-            self._show(rest)
+            if replaced:
+                ctx.emit("replaced", {})
+                self._show(ctx, CORRECTED, kind="replaced")
+                self._show(ctx, rest[len(CORRECTED) :])
+            else:
+                self._show(ctx, rest)
+        if answer == d.prompts.refusal:
+            ctx.emit("refusal", {"reason": self._refusal_reason(final)})
         return AgentResult(
             answer=answer,
-            display="".join(self._shown),
+            display="".join(ctx.shown),
             notice=final.get("notice"),
             context=final.get("context", []),
             route=final["route"],
@@ -452,12 +527,12 @@ class Agent:
             model=final.get("model", "none"),
             fallbacks=final["fallbacks"],
             flags=final.get("flags", []),
-            first_display_s=self._first,
-            complete_s=d.clock() - self._t0,
+            first_display_s=ctx.first,
+            complete_s=d.clock() - ctx.t0,
             replaced=replaced,
             show_classification=bool(final.get("show_classification")),
-            first_token_s=self._times[0][0] if self._times else None,
-            stream_times=list(self._times),
+            first_token_s=ctx.times[0][0] if ctx.times else None,
+            stream_times=list(ctx.times),
         )
 
 

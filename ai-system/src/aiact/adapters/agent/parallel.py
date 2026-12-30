@@ -25,11 +25,16 @@ class Background:
         self._pool = ThreadPoolExecutor(max_workers=1)
         self._future = self._pool.submit(fn)
 
-    def result(self, timeout: float) -> tuple[str, Any]:
+    def result(
+        self, timeout: float, reraise: tuple[type[BaseException], ...] = ()
+    ) -> tuple[str, Any]:
+        """`reraise` : erreurs qui ne deviennent jamais un statut (ex. erreur de budget, T-21)."""
         try:
             return "ok", self._future.result(timeout=max(0.0, timeout))
         except FutureTimeout:
             return "timeout", None
+        except reraise:
+            raise
         except Exception as exc:
             return "error", type(exc).__name__
         finally:
