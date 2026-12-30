@@ -1337,13 +1337,78 @@ def run_step_confirm(config: dict[str, Any], proto: dict[str, Any]) -> dict[str,
     return result
 
 
+# ------------------------------------------------------------------ ADR-004 : premier mot
+def measure_first_token(
+    config: dict[str, Any], proto: dict[str, Any], n: int = 20
+) -> dict[str, Any]:
+    """Solution 2 sans cache (embedding Cohere, recherche, Cohere Rerank, 12 000 tokens) puis
+    Gemma prompt A en streaming : temps jusqu'au premier texte et jusqu'à la réponse complète,
+    sur `n` questions de dev tirées au sort (graine 2026)."""
+    import random
+
+    from aiact.adapters.reranking.bedrock import BEDROCK_RERANKERS, BedrockReranker, make_client
+    from aiact.domain.models import ScoredChunk
+    from aiact.evaluation.gold import GOLD_V1_PATH, load_gold, select_split
+    from aiact.evaluation.phase3 import build_user_prompt
+
+    sb = _StepB(config, proto)
+    run = sb.run
+    ans = _Answerer(config, run.ledger)
+    gemma = ans.llm._llm  # sans cache
+    emb, matrix = run._embedder("cohere-embed-v4"), run.matrix("cohere-embed-v4")
+    region = proto["region"]
+    cloud = config.get("cloud", {})
+    client = make_client(region)
+    dev = select_split(load_gold(GOLD_V1_PATH), "dev")
+    sample = random.Random(2026).sample(dev, n)
+    rows = []
+    for q in sample:
+        start = time.perf_counter()
+        ids = dense_rank(matrix, emb._encode([q.question], "query")[0], run.ids, DEPTH)
+        rr = BedrockReranker(
+            BEDROCK_RERANKERS["cohere-rerank-3.5"], client, region=region, count=run.count,
+            ledger=run.ledger,
+            calibration=float(cloud.get("cost_calibration", {}).get("cohere-rerank-3.5", 1.0)),
+            margin=float(cloud.get("cost_safety_margin", 1.0)),
+        )  # fmt: skip
+        win = sb._window(ids)
+        out = rr.rerank(q.question, [ScoredChunk(run.cmap[i], 0.0) for i in win], len(win))
+        ctx = _fill([s.chunk.id for s in out], run.cmap, 12000, 10**6)
+        pre = time.perf_counter() - start
+        user = build_user_prompt(ans.p3["user_template"], q.question, [run.cmap[i] for i in ctx])
+        gemma.generate_stream(ans.system, user)
+        rows.append(
+            {
+                "id": q.id,
+                "type": q.type,
+                "pre_llm": pre,
+                "first_token": pre + gemma.last_first_token,
+                "total": pre + gemma.last_latency,
+                "gemma_first_token": gemma.last_first_token,
+                "stop": gemma.last_stop_reason,
+                "retries": gemma.last_stream_retries,
+            }
+        )
+    result = {
+        "n": n,
+        "first_token": _latency([r["first_token"] for r in rows]),
+        "total": _latency([r["total"] for r in rows]),
+        "pre_llm": _latency([r["pre_llm"] for r in rows]),
+        "gemma_first_token": _latency([r["gemma_first_token"] for r in rows]),
+        "rows": rows,
+        "cost_usd_phase_total": run.ledger.total(),
+    }
+    _write("first_token.json", result)
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
     from aiact.config import load_config
 
     parser = argparse.ArgumentParser(description="Phase 4 (T-28) : améliorer la recherche")
-    parser.add_argument("step", choices=["A", "B", "C", "D", "confirm"])
+    parser.add_argument("step", choices=["A", "B", "C", "D", "confirm", "ttft"])
     args = parser.parse_args(argv)
     run = {
         "A": run_step_a,
@@ -1351,6 +1416,7 @@ def main(argv: list[str] | None = None) -> int:
         "C": run_step_c,
         "D": run_step_d,
         "confirm": run_step_confirm,
+        "ttft": measure_first_token,
     }[args.step]
     result = run(load_config(), load_protocol())
     print(json.dumps(result.get("decision", result), ensure_ascii=False))

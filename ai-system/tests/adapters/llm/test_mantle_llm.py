@@ -105,3 +105,52 @@ def test_other_http_errors_raise_and_budget_blocks(tmp_path: Path) -> None:
     with pytest.raises(BudgetExceededError):
         _llm(t, CostLedger(tmp_path / "l.jsonl", limit_usd=1e-7)).generate("s", "p")
     assert t.calls == []
+
+
+# ------------------------------------------------------------------ streaming
+def _sse(*events: dict) -> list[bytes]:
+    return [b"data: " + json.dumps(e).encode() + b"\n" for e in events] + [b"data: [DONE]\n"]
+
+
+def test_stream_measures_first_token_and_cost(tmp_path: Path) -> None:
+    from aiact.adapters.llm.mantle import parse_sse
+
+    lines = _sse(
+        {"choices": [{"delta": {"role": "assistant"}}]},
+        {"choices": [{"delta": {"content": ""}}]},
+        {"choices": [{"delta": {"content": "Bonjour"}}]},
+        {"choices": [{"delta": {"content": " [1]."}, "finish_reason": "stop"}]},
+        {"choices": [], "usage": {"prompt_tokens": 100, "completion_tokens": 5}},
+    )
+    events = list(parse_sse(iter(lines)))
+    assert [e.get("content") for e in events if e.get("content")] == ["Bonjour", " [1]."]
+
+    ticks = iter([0.0, 0.7, 1.5])
+    ledger = CostLedger(tmp_path / "l.jsonl", limit_usd=1.0)
+    llm = _llm(None, ledger)
+    llm.stream_transport = lambda url, body: iter(lines)
+    llm.clock = lambda: next(ticks)
+    gen = llm.generate_stream("sys", "prompt")
+    assert gen.text == "Bonjour [1]."
+    assert llm.last_first_token == pytest.approx(0.7)
+    assert llm.last_latency == pytest.approx(1.5)
+    assert llm.last_stop_reason == "stop"
+    assert ledger.total() == pytest.approx((100 * 0.168 + 5 * 0.48) / 1e6)
+
+
+def test_stream_retries_dropped_connection_before_first_token(tmp_path: Path) -> None:
+    import http.client
+
+    lines = _sse({"choices": [{"delta": {"content": "Oui."}, "finish_reason": "stop"}]})
+    calls = {"n": 0}
+
+    def flaky(url: str, body: bytes):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise http.client.RemoteDisconnected("fermé")
+        return iter(lines)
+
+    llm = _llm(None, CostLedger(tmp_path / "l.jsonl", limit_usd=1.0))
+    llm.stream_transport = flaky
+    assert llm.generate_stream("s", "p").text == "Oui."
+    assert llm.last_stream_retries == 1

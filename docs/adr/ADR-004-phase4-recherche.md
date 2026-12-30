@@ -1,6 +1,7 @@
 # ADR-004 : amélioration de la recherche (phase 4)
 
-- Statut : **brouillon**, proposé le 2026-12-30, en attente de l'accord de l'utilisateur
+- Statut : **brouillon** ; décision produit de l'utilisateur le 2026-12-30 (solution 2), en attente
+  de la mesure du temps jusqu'au premier mot (condition d'acceptation)
 - Ticket : T-28
 - Date : 2026-12-30
 - Rapport : `ai-system/eval/reports/phase4_report.md`
@@ -30,26 +31,42 @@ l'utilisateur, ajoutant un quatrième finaliste et la règle de D, a été commi
 
 ## Décision
 
-**On garde la chaîne actuelle, sans changement :**
-- Qwen3-Embedding-0.6B en recherche dense, fenêtre de 19 000 tokens ;
+**Décision produit de l'utilisateur (2026-12-30) : la base devient la solution 2.**
+- Cohere Embed v4 (`eu.cohere.embed-v4:0`), une seule recherche dense, fenêtre de 19 000 tokens ;
 - Cohere Rerank 3.5 ;
-- contexte de 4 000 tokens ;
-- Gemma 4 31B avec le prompt A.
+- contexte de 12 000 tokens ;
+- Gemma 4 31B, prompt A.
 
-- Elle est la seule à respecter la latence totale : 3,6 s en médiane et 7,3 s au p95, pour une limite de 5 s et de 12 s.
-- Les trois autres finalistes ont un meilleur rappel, sans baisse significative du score sans juge :
+**Ce que disait la règle verrouillée.** La règle de l'étape D (amendement n° 1, fixée avant
+D) désignait la **référence** (Qwen3, 4 000 tokens). Les trois autres finalistes étaient
+éliminés par la limite de 5 s de latence totale en médiane ; la solution 2 était à 5,53 s.
 
-  | Finaliste | Rappel au LLM | Articles perdus retrouvés | Latence médiane | Autre garde-fou |
-  |---|---|---|---|---|
-  | Cohere, 12 000 | +0,072 | 13 sur 38 | 5,5 s | — |
-  | Cohere, routage + reformulation, 4 000 | +0,039 | 13 sur 38 | 5,9 s | — |
-  | Cohere, routage + reformulation, 12 000 | +0,124 | 21 sur 38 | 6,7 s | refus corrects manqués : 9 sur 13 |
+**Ce qui change, et quand.** L'utilisateur juge cette limite arbitraire et la remplace
+**après avoir vu les résultats de dev** :
+- premier mot affiché en 3 s au plus en médiane (réponse en streaming) ;
+- réponse complète en 12 s au plus au p95.
 
-- Le gagnant étant la référence, le jeu de confirmation (40 questions) n'a pas été utilisé. Il reste disponible une fois.
+Ce changement de critère après coup est un écart à la méthode. Il est écrit ici tel quel.
+
+Résultats de la solution 2 sur dev, face à la référence :
+- rappel au LLM 0,852 contre 0,780 (+0,072 [+0,025 ; +0,127], p Holm 0,12) ;
+- 49 questions complètes contre 40 ; 13 des 38 articles perdus retrouvés ;
+- score sans juge 0,776 contre 0,754 (+0,022, non significatif) ;
+- tous les garde-fous respectés (refus corrects 0,92) ;
+- réponse complète : 5,53 s en médiane, 10,08 s au p95.
+
+**Conditions.**
+- Acceptation : temps jusqu'au premier mot mesuré en streaming sur 20 questions de dev, 3 s au plus en médiane. **Mesure pas encore faite** (voir plus bas).
+- Le gain reste **à confirmer** sur les 40 questions de confirmation, jamais utilisées.
+- La **référence reste le repli**. L'index Qwen3 n'est pas supprimé.
+
+**Mesure du premier mot : interrompue.** Le 2026-12-30, les appels vers Bedrock ont échoué
+(certificat TLS présenté par un pare-feu Fortinet FortiGate, à la place de celui d'AWS). La
+vérification SSL n'a pas été désactivée. Les mesures déjà faites n'ont pas été gardées.
 
 ## Conséquences
 
-- La production ne change pas : PyTorch et le GPU restent nécessaires pour Qwen3 sur la machine finale.
+- Si l'ADR est acceptée, la production passe à Cohere Embed v4 : la recherche n'a plus besoin de PyTorch ni du GPU. Qwen3 reste utile pour le repli.
 - Résultats utiles pour la suite, qui ne sont pas des décisions :
   - le budget de contexte (12 000) et le routage par règlement avec reformulation améliorent nettement le rappel, en particulier sur les questions croisées (0,47 → 0,87) ;
   - leur coût est en latence : contexte trois fois plus long, ou un appel de plus à Gemma ;
