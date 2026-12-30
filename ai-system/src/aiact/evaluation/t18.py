@@ -20,6 +20,7 @@ from typing import Any
 
 import numpy as np
 
+from aiact.adapters.agent.setup import tier_settings
 from aiact.config import AI_SYSTEM_ROOT, load_config
 
 PROTOCOL_PATH = AI_SYSTEM_ROOT / "config" / "t18_agent.yaml"
@@ -216,15 +217,6 @@ def load_amendment3() -> dict[str, Any] | None:
     return amend3
 
 
-def tier_settings(amend3: Mapping[str, Any] | None) -> tuple[str, dict[str, float]]:
-    """Niveau de service de Gemma (avenant n° 3) ; "default" sans avenant."""
-    if not amend3:
-        return "default", {}
-    rule = amend3["rule"]
-    premiums = {k: float(v) for k, v in (rule.get("tier_premiums") or {}).items()}
-    return str(rule.get("gemma_service_tier", "default")), premiums
-
-
 def call_record(kind: str, stats: Mapping[str, Any], q_start: float) -> dict[str, Any]:
     """Mesures d'un appel à Gemma (jamais de texte), heure d'envoi relative à la question."""
     rec = {"kind": kind, **{k: v for k, v in stats.items() if k != "sent_at"}}
@@ -367,30 +359,11 @@ class Services:
         return self.nova.generate(system, user).text
 
     def agent(self, traces: list[dict[str, Any]]) -> Any:
-        from aiact.adapters.agent.langgraph_graph import (
-            AgentDeps,
-            AgentPrompts,
-            AgentSettings,
-            build_agent,
-        )
+        from aiact.adapters.agent.langgraph_graph import AgentDeps, build_agent
+        from aiact.adapters.agent.setup import agent_prompts, agent_settings
 
-        a = self.proto["agent"]
-        settings = AgentSettings(
-            threshold=float(a["off_topic"]["threshold_s"]),
-            analysis_timeout_s=float(a["start"]["analysis"]["timeout_s"]),
-            budget_tokens=int(self.proto["baseline"]["context_budget_tokens"]),
-            cited_budget_tokens=int(a["cited_article"]["budget_tokens"]),
-            classification_words=tuple(a["classification_words"]),
-            leak_words=int(self.amend["rule"]["leak_words"]),
-            hold_words=int(self.amend["rule"]["hold_words"]),
-        )
-        prompts = AgentPrompts(
-            self.system_a,
-            self.system_b,
-            self.p3["user_template"],
-            self.p3["refusal_sentence"],
-            anti_leak=self.anti_leak,
-        )
+        settings = agent_settings(self.proto, self.amend)
+        prompts = agent_prompts(self.p3, self.amend)
         deps = AgentDeps(
             chunks=self.run.chunks,
             embed_query=self.embed_query,

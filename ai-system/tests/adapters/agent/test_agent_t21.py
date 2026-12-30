@@ -174,3 +174,43 @@ def test_default_display_callback_still_works() -> None:
     r = agent.run("Fournisseur ?")
     assert "".join(shown) == r.display
     time.sleep(0)
+
+
+# ------------------------------------------------------------------ contexte de la requête
+def test_node_traces_are_per_call_and_request_context_reaches_every_thread() -> None:
+    """Chaque appel garde ses traces ; une variable de contexte (registre de la question,
+    T-21) est visible dans l'analyse, le reranking et la réponse, même en parallèle."""
+    import contextvars
+
+    current = contextvars.ContextVar("current", default=None)
+    seen: dict[str, set] = {"ALPHA": set(), "BETA": set()}
+
+    class CtxFake(InterleavedFake):
+        def analyze(self, question):
+            seen[current.get()].add("analysis")
+            return super().analyze(question)
+
+        def rerank(self, question, ids):
+            seen[current.get()].add("rerank")
+            return super().rerank(question, ids)
+
+        def answer(self, system, user, on_text):
+            seen[current.get()].add("answer")
+            return super().answer(system, user, on_text)
+
+    agent = make(CtxFake(threading.Barrier(2)))
+    results = {}
+
+    def ask(tag):
+        current.set(tag)
+        results[tag] = agent.run(f"{tag} ?")
+
+    threads = [threading.Thread(target=ask, args=(t,)) for t in ("ALPHA", "BETA")]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=10)
+    assert seen == {t: {"analysis", "rerank", "answer"} for t in seen}
+    for r in results.values():
+        nodes = [e["node"] for e in r.node_traces]
+        assert nodes[0] == "start" and nodes.count("start") == 1 and "answer" in nodes

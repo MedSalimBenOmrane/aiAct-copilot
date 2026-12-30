@@ -82,6 +82,7 @@ class RunContext:
     first: float | None = None
     shown: list[str] = field(default_factory=list)
     times: list[tuple[float, str]] = field(default_factory=list)
+    traces: list[dict[str, Any]] = field(default_factory=list)
 
     def check(self) -> None:
         if self.cancelled():
@@ -147,6 +148,7 @@ class AgentResult:
     show_classification: bool = False
     first_token_s: float | None = None  # premier texte reçu du LLM (avant le filtre)
     stream_times: list[tuple[float, str]] = field(default_factory=list)
+    node_traces: list[dict[str, Any]] = field(default_factory=list)  # traces de cet appel (T-21)
 
 
 class State(TypedDict, total=False):
@@ -225,6 +227,7 @@ class Agent:
             if "verdict" in update:
                 event["refusal_kind"] = update["verdict"].kind
                 event["problems"] = list(update["verdict"].problems)
+            state["ctx"].traces.append(event)
             self.deps.trace(event)
             return update
 
@@ -533,6 +536,7 @@ class Agent:
             show_classification=bool(final.get("show_classification")),
             first_token_s=ctx.times[0][0] if ctx.times else None,
             stream_times=list(ctx.times),
+            node_traces=list(ctx.traces),
         )
 
 

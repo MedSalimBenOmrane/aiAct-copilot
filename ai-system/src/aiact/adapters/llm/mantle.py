@@ -177,6 +177,7 @@ class MantleLLM(BedrockLLM):
             first = None
             last = None
             tier = None
+            stream: Any = None
             try:
                 stream = self.stream_transport(mantle_url(self.spec.region), payload)
                 for event in parse_sse(stream):
@@ -202,6 +203,16 @@ class MantleLLM(BedrockLLM):
                 if first is not None or self.last_stream_retries >= MAX_STREAM_RETRIES:
                     raise
                 self.last_stream_retries += 1
+            except BaseException:
+                # rappel interrompu (page fermée, budget ; T-21) : la connexion est fermée tout
+                # de suite, rien n'est relancé, et les tokens déjà produits sont comptés
+                if hasattr(stream, "close"):
+                    stream.close()
+                if self.ledger is not None:
+                    self.ledger.record(
+                        self.spec.name, self.cost(worst_in, self.count("".join(parts))), 0
+                    )
+                raise
         self.last_latency = self.clock() - start
         self.last_first_token = first if first is not None else self.last_latency
         text = "".join(parts).strip()

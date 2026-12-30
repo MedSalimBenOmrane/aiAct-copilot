@@ -246,3 +246,37 @@ def test_stream_stats_with_simulated_clock(tmp_path: Path) -> None:
     assert stats["tier_returned"] == "priority" and stats["tier_mismatch"] is False
     assert json.loads(json.dumps(stats)) == stats  # nombres et niveaux seulement, jamais de texte
     assert not any(isinstance(v, str) and len(v) > 12 for v in stats.values())
+
+
+def test_stream_interrupted_by_callback_closes_and_counts_tokens(tmp_path: Path) -> None:
+    """T-21 : page fermée pendant le flux -> le flux est fermé, rien n'est relancé, et les
+    tokens déjà produits sont comptés (entrée estimée + sortie reçue)."""
+
+    class Stop(Exception):
+        pass
+
+    closed = []
+    lines = _sse(*[{"choices": [{"delta": {"content": f"mot{i} "}}]} for i in range(50)])
+
+    def transport(url, body):
+        try:
+            yield from lines
+        finally:
+            closed.append(True)
+
+    ledger = CostLedger(tmp_path / "l.jsonl", limit_usd=1.0)
+    llm = _llm(None, ledger)
+    calls = []
+    llm.stream_transport = lambda url, body: calls.append(1) or transport(url, body)
+    seen = []
+
+    def on_text(t):
+        seen.append(t)
+        if len(seen) == 3:
+            raise Stop
+
+    with pytest.raises(Stop):
+        llm.generate_stream("sys", "prompt", on_text=on_text)
+    assert closed == [True] and calls == [1]
+    assert ledger.total() > 0  # entrée + 3 morceaux de sortie
+    assert ledger.total() < llm.cost(10_000, llm.max_tokens)

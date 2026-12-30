@@ -303,22 +303,10 @@ def score_answer(
 
 
 def build_llm(entry: Mapping[str, Any], *, ledger: Any, count: Any, **settings: Any) -> Any:
-    """LLM Bedrock d'une entrée du catalogue : bedrock-runtime (Converse) ou bedrock-mantle."""
-    from aiact.adapters.llm.bedrock import BedrockLLM, LLMSpec, make_client
-    from aiact.adapters.llm.mantle import MantleLLM, make_transport
+    """LLM Bedrock d'une entrée du catalogue (adapters/agent/setup.py, partagé avec l'API)."""
+    from aiact.adapters.agent.setup import build_llm as build
 
-    spec = LLMSpec(
-        entry["name"],
-        entry["model_id"],
-        entry["region"],
-        float(entry["input_per_mtok"]),
-        float(entry["output_per_mtok"]),
-    )
-    if entry.get("endpoint") == "mantle":
-        return MantleLLM(
-            spec, make_transport(entry["region"]), count=count, ledger=ledger, **settings
-        )
-    return BedrockLLM(spec, make_client(entry["region"]), count=count, ledger=ledger, **settings)
+    return build(entry, ledger=ledger, count=count, **settings)
 
 
 def _cached(llm: Any, cache: Any, entry: Mapping[str, Any], settings: Mapping[str, Any]) -> Any:
