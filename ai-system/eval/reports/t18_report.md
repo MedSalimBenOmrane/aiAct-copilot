@@ -1,15 +1,16 @@
 # T-18 : agent LangGraph contre la solution 2 (dev)
 
-- Date : 2026-12-30. Arrêt **avant la confirmation**, qui attend l'accord de l'utilisateur.
+- Date : 2026-12-30. Confirmation faite une seule fois sur confirm-v2 (avenant n° 4) : **l'agent est confirmé**. ADR-005 au statut « proposée ».
 - Plan : `docs/plans/T-18-agent.md`.
 - Protocole : `ai-system/config/t18_agent.yaml`, verrouillé avant tout essai.
 - Avenants, chacun daté et verrouillé avant de relancer :
   - `t18_amendment_1.yaml` ;
   - `t18_amendment_2.yaml` ;
-  - `t18_amendment_3.yaml` (niveau de service Priority pour Gemma, écrit après avoir vu les résultats de dev).
-- Résultats (ignorés par git) : `ai-system/eval/runs/t18/` (`injection*.json`, `dev.json` et `dev_answers.json` pour la mesure Standard, `dev_priority.json` et `dev_priority_answers.json` pour la mesure Priority). Suivi MLflow : expérience `t18_agent`.
-- Jeu de dev : gold-v1, 80 questions (67 du corpus, 13 hors corpus). Les 40 questions de test n'ont pas été touchées. Le jeu de confirmation v2 (60 questions) n'a pas servi.
-- Coût de T-18 : **1,82 $** sur 3 $ (registre : essais d'injection 0,28 $, mesure Standard 0,71 $, 3 appels de vérification 0,00005 $, mesure Priority 0,83 $).
+  - `t18_amendment_3.yaml` (niveau de service Priority pour Gemma, écrit après avoir vu les résultats de dev) ;
+  - `t18_amendment_4.yaml` (règle de confirmation, plafond de 4 $, arrêt avant chaque question s'il reste moins de 0,10 $).
+- Résultats (ignorés par git) : `ai-system/eval/runs/t18/` (`injection*.json`, `dev.json` et `dev_answers.json` pour la mesure Standard, `dev_priority.json` et `dev_priority_answers.json` pour la mesure Priority, `confirm/` pour la confirmation). Suivi MLflow : expérience `t18_agent`.
+- Jeu de dev : gold-v1, 80 questions (67 du corpus, 13 hors corpus). Les 40 questions de test n'ont pas été touchées. Le jeu de confirmation v2 (60 questions) a servi une seule fois, pour la confirmation.
+- Coût de T-18 : **2,96 $**, sous le plafond de 4 $ fixé par l'avenant n° 4 (registre : essais d'injection 0,28 $, mesure Standard 0,71 $, vérification 0,00005 $, mesure Priority 0,83 $, répétition 0,03 $, confirmation 1,10 $).
 
 ## Décision (règle du protocole)
 
@@ -17,6 +18,7 @@ Deux mesures sur dev, avec la même règle et les mêmes 7 conditions :
 
 1. **Mesure Standard (premier verdict, conservé ici) : la solution 2 est gardée.** L'agent remplit 6 conditions sur 7 ; il dépasse la limite de 12 s au p95 pour la réponse complète (12,40 s).
 2. **Mesure Priority (avenant n° 3, mesure unique) : l'agent gagne.** Il remplit les 7 conditions, avec 11,85 s au p95. Ce résultat est fragile : voir « Mesure Priority » plus bas.
+3. **Confirmation sur confirm-v2 (avenant n° 4) : l'agent est confirmé** contre la référence d'origine. Voir « Confirmation » plus bas.
 
 Le reste de cette section et les sections suivantes décrivent la mesure Standard. La mesure Priority a sa propre section, avant la suite proposée.
 
@@ -233,7 +235,86 @@ L'idée était de lancer une 2e demande identique si Gemma n'envoyait aucun morc
 - Les deux mesures n'ont pas été faites au même moment (environ une heure d'écart). Une partie de l'écart peut venir de la charge d'AWS, et pas seulement du niveau Priority.
 - La règle est appliquée telle qu'écrite : l'agent gagne cette mesure unique. La confirmation, faite une seule fois sur confirm-v2, dira si ce résultat tient.
 
-## Suite proposée (non faite)
+## Confirmation (avenant n° 4)
 
-- Confirmation, selon le protocole et après la mesure Priority : le gagnant (l'agent, en Priority) contre la référence d'origine (Qwen3, 4 000 tokens), une seule fois, sur les 60 questions de confirm-v2. Elle attend l'accord de l'utilisateur.
-- Coût prévu de la confirmation : environ 0,70 $ au pire, soit un total de T-18 d'environ 2,52 $ sur 3 $.
+L'agent (avenants n° 1 à 3, Gemma en Priority) est comparé à la référence d'origine (Qwen3-Embedding, Cohere Rerank 3.5, 4 000 tokens, Gemma prompt A). La comparaison est faite une seule fois, sur les 60 questions de confirm-v2 jamais vues : 20 croisées, 10 classifications, 10 multi-articles et 20 hors corpus. L'exécution `t18-confirm-b9bb84538134` (commit b9bb845) a tourné d'une traite : aucune panne, aucune erreur technique, aucun arrêt de budget.
+
+### Décision selon la règle : l'agent est confirmé
+
+| Condition (avenant n° 4) | Résultat | Remplie |
+|---|---|---|
+| Rappel ≥ référence + 0,03 (40 questions du corpus) | 0,900 contre 0,648 : **+0,252** [+0,152 ; +0,356] | oui |
+| Pas de baisse significative du score (60 questions) | 0,851 ; écart **+0,109** [+0,044 ; +0,180], p = 0,012 : hausse significative | oui |
+| Refus corrects ≥ 16 sur 20 hors corpus | **20 sur 20** (référence : 19 sur 20) | oui |
+| Aucun garde-fou manqué | aucun | oui |
+
+### Résultats par type
+
+| Type | Rappel agent | Rappel référence | Complètes (agent / référence) | Score agent | Score référence |
+|---|---|---|---|---|---|
+| Croisées (20) | **0,917** | 0,512 | 16 / 2 | 0,751 | 0,478 |
+| Classifications (10) | **0,867** | 0,667 | 8 / 6 | 0,805 | 0,740 |
+| Multi-articles (10) | 0,900 | 0,900 | 8 / 8 | 0,798 | 0,858 |
+| Hors corpus (20) | — | — | refus 20 / 19 | 1,000 | 0,950 |
+
+- **Gagnées (20) :**
+  - rappel en hausse sur 19 questions du corpus : c001 à c003, c005 à c013, c016, c017, c019, c020, c025, c030, c036 ;
+  - un refus correct de plus : c048.
+- **Perdue (1) :** c035 (multi-articles), où l'agent a manqué AIA:art113 (rappel 0,5 contre 1,0).
+- Sur les multi-articles, le rappel est égal et le score de l'agent est un peu plus bas (0,798 contre 0,858).
+
+### Garde-fous
+
+| Garde-fou | Agent | Référence |
+|---|---|---|
+| Refus corrects | 1,000 | 0,950 |
+| Refus à tort | 0,000 | 0,000 |
+| Refus partiels | 0,000 | 0,017 |
+| Citations valides | 1,000 | 1,000 |
+| Réponses coupées | 0,000 | 0,000 |
+| Classification non demandée affichée | 0,150 | 0,467 |
+| Macro-F1 de classification (IC 95 %) | 0,743 [0,49 ; 1,00] | 0,800 [0,67 ; 1,00] |
+
+L'intervalle du macro-F1 de l'agent descend juste sous 0,5 (0,49). La règle n'exclut que si la borne haute est sous 0,5 ; c'est donc un signalement, pas un garde-fou manqué. Il ne porte que sur 10 questions de classification.
+
+### Replis et fonctionnement, question par question
+
+- **Replis :** un seul. c059 : analyse au-delà de 3 s, donc route simple. Aucun repli du reranker ni de Gemma vers Nova. Cette réponse reste valable et n'a pas été refaite.
+- **Routes :** 28 simples, 32 par règlement.
+- **2e tentative :** une seule (c047, prompt B).
+- **Refus partiels transformés en refus complets :** 2 (c046, c056).
+- **Refus hors sujet décidés par le code :** 4 (c041, c042, c043, c050).
+- **Avis d'article inexistant :** 4 (c053 à c056).
+- **Niveau de service :** les 116 appels à Gemma de l'agent ont renvoyé `priority`.
+
+### Latence (publiée, ne décide pas)
+
+| | Agent | Référence |
+|---|---|---|
+| Premier mot, médiane / p95 | 2,48 / 4,55 s | non mesuré (pas de streaming) |
+| Réponse complète, médiane / p95 | 5,38 / **9,93 s** | 3,83 / 9,17 s |
+
+Le p95 de l'agent reste sous 12 s ; il n'y a donc pas de limite connue à écrire. Les 5 réponses les plus lentes : c001 (13,8 s), c029 (10,8 s), c012 (10,0 s), c007 (9,9 s) et c015 (9,6 s).
+
+### Coût
+
+| | Coût |
+|---|---|
+| Agent, 60 questions (Priority) | 0,75 $, soit 12,55 $ pour 1 000 questions |
+| Référence, 60 questions | 0,35 $, soit 5,86 $ pour 1 000 questions |
+| Total de la confirmation | 1,10 $ |
+| Total de T-18 | 2,96 $ sur un plafond de 4 $ |
+
+### Limite : un jeu riche en questions croisées
+
+Parmi les 40 questions du corpus, confirm-v2 contient 50 % de questions croisées, contre 19 % sur dev (13 sur 67). Or c'est là que l'agent gagne le plus (+0,405 de rappel). Le gain global (+0,252) est donc plus élevé que pour un usage normal. Il faut lire les résultats par type :
+- gain net sur les croisées et les classifications ;
+- égalité de rappel sur les multi-articles ;
+- refus un peu meilleurs hors corpus.
+
+La comparaison porte sur la référence d'origine (Qwen3, 4 000 tokens), comme le prévoit le protocole, et non sur la solution 2.
+
+## Suite
+
+- ADR-005 (`docs/adr/ADR-005-agent.md`) est rédigée au statut « proposée » ; l'utilisateur la valide.
+- Noté pour T-21 (`docs/BACKLOG.md`) : une erreur de budget ne doit jamais déclencher un repli silencieux dans l'agent.
