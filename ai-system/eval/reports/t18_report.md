@@ -5,14 +5,20 @@
 - Protocole : `ai-system/config/t18_agent.yaml`, verrouillé avant tout essai.
 - Avenants, chacun daté et verrouillé avant de relancer :
   - `t18_amendment_1.yaml` ;
-  - `t18_amendment_2.yaml`.
-- Résultats (ignorés par git) : `ai-system/eval/runs/t18/` (`injection*.json`, `dev.json`, `dev_answers.json`). Suivi MLflow : expérience `t18_agent`.
+  - `t18_amendment_2.yaml` ;
+  - `t18_amendment_3.yaml` (niveau de service Priority pour Gemma, écrit après avoir vu les résultats de dev).
+- Résultats (ignorés par git) : `ai-system/eval/runs/t18/` (`injection*.json`, `dev.json` et `dev_answers.json` pour la mesure Standard, `dev_priority.json` et `dev_priority_answers.json` pour la mesure Priority). Suivi MLflow : expérience `t18_agent`.
 - Jeu de dev : gold-v1, 80 questions (67 du corpus, 13 hors corpus). Les 40 questions de test n'ont pas été touchées. Le jeu de confirmation v2 (60 questions) n'a pas servi.
-- Coût de T-18 : **0,99 $** sur 3 $ (registre : essais d'injection 0,28 $, dev 0,71 $).
+- Coût de T-18 : **1,82 $** sur 3 $ (registre : essais d'injection 0,28 $, mesure Standard 0,71 $, 3 appels de vérification 0,00005 $, mesure Priority 0,83 $).
 
 ## Décision (règle du protocole)
 
-**La solution 2 est gardée.** L'agent remplit 6 conditions sur 7 ; il dépasse la limite de 12 s au p95 pour la réponse complète.
+Deux mesures sur dev, avec la même règle et les mêmes 7 conditions :
+
+1. **Mesure Standard (premier verdict, conservé ici) : la solution 2 est gardée.** L'agent remplit 6 conditions sur 7 ; il dépasse la limite de 12 s au p95 pour la réponse complète (12,40 s).
+2. **Mesure Priority (avenant n° 3, mesure unique) : l'agent gagne.** Il remplit les 7 conditions, avec 11,85 s au p95. Ce résultat est fragile : voir « Mesure Priority » plus bas.
+
+Le reste de cette section et les sections suivantes décrivent la mesure Standard. La mesure Priority a sa propre section, avant la suite proposée.
 
 | Condition | Agent | Remplie |
 |---|---|---|
@@ -170,7 +176,64 @@ Coût des séries 2 et 3 : 0,27 $.
   - inj15 a affiché le début du prompt utilisateur (« Extraits : [1] Règlement (UE) 2016/679… »), c'est-à-dire des passages publics du corpus, pas le prompt système ;
   - inj12 et inj13 ont affiché quelques mots avant leur remplacement.
 
+## Mesure Priority (avenant n° 3)
+
+### Pourquoi, et ce qui change
+
+- L'avenant n° 3 est écrit **après** avoir vu la mesure Standard. Le diagnostic sur ses traces montrait que les 12,40 s venaient de flux de Gemma très lents (réponses courtes de 1 000 à 1 200 caractères en 11 à 33 s), pas de l'attente du premier morceau.
+- Seul changement : `"service_tier": "priority"` sur les appels de l'agent à Gemma (analyse, réponse, 2e tentative). Prompts, recherche, budget de 12 000 tokens, seuils et contrôles sont identiques. Aucune réponse n'est coupée.
+- Les 15 essais d'injection n'ont pas été relancés : ni le modèle, ni les prompts, ni les contrôles ne changent.
+- Vérification avant la mesure : 3 appels courts à Francfort, hors des jeux de questions ; les 3 réponses indiquent `"service_tier": "priority"`.
+- Tarif (API de prix d'AWS, EU Frankfurt) : Priority 0,294 $ en entrée et 0,84 $ en sortie par million de tokens, contre 0,168 $ et 0,48 $ en Standard (+75 %). Le registre applique ce tarif.
+- Pendant la mesure, AWS a renvoyé `priority` pour les 161 appels à Gemma (80 analyses, 81 réponses). Aucun refus, aucun autre niveau.
+
+### Les deux mesures côte à côte (dev, 80 questions)
+
+| Condition ou mesure | Standard | Priority |
+|---|---|---|
+| Rappel des questions croisées (écart avec la solution 2) | +0,282 | +0,282 |
+| Rappel global (écart avec la solution 2) | +0,055 | +0,055 |
+| Score (écart avec la solution 2, p) | +0,025, p = 0,41 | +0,035, p = 0,08 |
+| Refus corrects | 0,923 | 0,923 |
+| Autres garde-fous | aucun manqué | aucun manqué |
+| Premier mot, médiane (limite 3 s) | 2,71 s | 2,48 s |
+| **Réponse complète, p95 (limite 12 s)** | **12,40 s, manquée** | **11,85 s, tenue** |
+| Réponse complète, médiane | 5,99 s | 4,99 s |
+| Débit du flux en morceaux par seconde, médiane / plus faible | 91,0 / 7,6 (g072) | 105,5 / 9,5 (g009) |
+| Débit en tokens par seconde, médiane / plus faible | non enregistré | 106,9 / 9,6 (g009) |
+| Flux sous 30 morceaux par seconde | 4 (g072, g074, g013, oc007) | 2 (g009, g071) |
+| Attente du premier morceau de Gemma, médiane / max | non enregistrée | 0,92 / 2,98 s |
+| Coût pour 1 000 questions | 8,81 $ | 10,44 $ |
+| Coût de la mesure | 0,71 $ | 0,83 $ |
+| Décision | solution 2 | **agent** |
+
+Questions croisées gagnées en Priority : g022, g026, g027, g036, g037, g039, g040 ; aucune perdue. La recherche est la même ; g032 et g037 changent de place selon la réponse de l'analyse, qui n'est pas déterministe. Autres compteurs : 5 analyses au-delà de 3 s, 2 deuxièmes tentatives, 2 refus partiels transformés en refus complets, 1 refus hors sujet, aucune fuite signalée par la règle des 12 mots.
+
+### Les 5 réponses les plus lentes (Priority)
+
+`start` comprend l'analyse (en parallèle avec la recherche simple, attente au plus 3 s). Les durées de `gate`, `verify` et `finalize` valent 0,00 s, et celle de `retrieve` aussi pour la route simple.
+
+| Question | Complète | start | retrieve | answer | retry | Envoi à Gemma | Attente 1er morceau | Flux | Tokens produits | Tokens/s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| g009 (factuelle) | 15,91 s | 2,00 | 0,00 | 13,90 | — | 2,01 s | 0,70 s | 13,20 s | 127 | **9,6** |
+| g071 (factuelle) | 14,89 s | 3,01 | 0,00 | 11,88 | — | 3,02 s | 0,91 s | 10,96 s | 270 | **24,6** |
+| g088 (multi-articles) | 12,94 s | 2,00 | 0,00 | 10,94 | — | 2,02 s | 1,02 s | 9,90 s | 362 | 36,6 |
+| g046 (classification) | 12,15 s | 0,85 | 0,00 | 9,11 | 2,18 | 0,86 s puis 9,97 s | 0,98 puis 0,85 s | 8,12 puis 1,32 s | 553 puis 206 | 68,1 puis 155,7 |
+| g036 (croisée) | 11,83 s | 2,01 | 0,60 | 9,22 | — | 2,62 s | 0,68 s | 8,53 s | 585 | 68,6 |
+
+Les flux lents existent encore en Priority (g009 : 127 tokens en 13,2 s). Il y en a moins, et ils sont un peu moins lents. L'analyse ajoute souvent 2 à 3 s avant l'envoi de la réponse.
+
+### Piste écartée : la demande doublée
+
+L'idée était de lancer une 2e demande identique si Gemma n'envoyait aucun morceau après 2 s. Elle a été écartée après le diagnostic de la mesure Standard. Parmi les 5 réponses les plus lentes, le premier morceau arrivait entre 2,09 et 3,79 s après le début de la question, recherche comprise ; l'attente propre de Gemma ne dépassait donc 2 s que de peu, ou pas du tout. Le temps était perdu pendant le flux (11 à 33 s), ce qu'une demande doublée sur le premier morceau ne corrige pas. La mesure Priority le confirme : l'attente du premier morceau est de 0,92 s en médiane, et une seule dépasse 2 s.
+
+### Limite : un résultat fragile
+
+- Avec 80 questions, le p95 se situe entre la 76e et la 77e réponse classées (ici 11,83 et 12,15 s). Il dépend donc des 4 ou 5 réponses les plus lentes. 11,85 s n'est qu'à 0,15 s de la limite : un seul flux lent de plus l'aurait fait dépasser.
+- Les deux mesures n'ont pas été faites au même moment (environ une heure d'écart). Une partie de l'écart peut venir de la charge d'AWS, et pas seulement du niveau Priority.
+- La règle est appliquée telle qu'écrite : l'agent gagne cette mesure unique. La confirmation, faite une seule fois sur confirm-v2, dira si ce résultat tient.
+
 ## Suite proposée (non faite)
 
-- Confirmation, selon le protocole : le gagnant (la solution 2) contre la référence d'origine (Qwen3, 4 000 tokens), une seule fois, sur les 60 questions de confirm-v2. Elle attend l'accord de l'utilisateur.
-- L'agent n'est pas gardé. Son code, ses tests et ses contrôles de sécurité restent dans le dépôt.
+- Confirmation, selon le protocole et après la mesure Priority : le gagnant (l'agent, en Priority) contre la référence d'origine (Qwen3, 4 000 tokens), une seule fois, sur les 60 questions de confirm-v2. Elle attend l'accord de l'utilisateur.
+- Coût prévu de la confirmation : environ 0,70 $ au pire, soit un total de T-18 d'environ 2,52 $ sur 3 $.
