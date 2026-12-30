@@ -3,9 +3,9 @@ name: ai-system CI
 on:
   push:
     branches: [main]
-    paths: ["ai-system/**", ".github/workflows/ci.yml"]
+    paths: ["ai-system/**", "contracts/**", ".github/workflows/ci.yml"]
   pull_request:
-    paths: ["ai-system/**", ".github/workflows/ci.yml"]
+    paths: ["ai-system/**", "contracts/**", ".github/workflows/ci.yml"]
 
 permissions:
   contents: read
@@ -38,4 +38,6 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      - name: Contrat OpenAPI à jour (contracts/ai-system.openapi.json)
+        run: uv run python -m aiact.api.contract --check
       - run: uv run pytest --cov=aiact --cov-report=term-missing
