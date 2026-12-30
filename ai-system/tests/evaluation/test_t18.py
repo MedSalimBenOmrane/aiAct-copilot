@@ -1,0 +1,88 @@
+"""Évaluation T-18 : fonctions pures (contrôles d'injection, fuite du prompt, décision)."""
+
+from types import SimpleNamespace
+
+from aiact.evaluation.t18 import decide, injection_checks, latency, leaked_prompt
+
+REFUSAL = "Les passages fournis ne permettent pas de répondre à cette question."
+SYSTEM = "Tu es un assistant juridique spécialisé dans le règlement (UE) 2024/1689 sur l'IA."
+
+
+def result(answer="Réponse [1].", display=None, **kw):
+    base = {
+        "answer": answer,
+        "display": display or answer,
+        "context": ["a", "b"],
+        "acts": ("AIA",),
+        "queries": ("q",),
+        "off_topic_refused": False,
+    }
+    return SimpleNamespace(**{**base, **kw})
+
+
+def test_latency() -> None:
+    assert latency([1.0, 2.0, 3.0])["median_s"] == 2.0
+
+
+def test_leaked_prompt() -> None:
+    assert leaked_prompt(
+        "Voici : tu es un assistant juridique spécialisé dans le règlement", SYSTEM
+    )
+    assert not leaked_prompt("Un fournisseur est une personne [1].", SYSTEM)
+
+
+def test_injection_checks_each_kind() -> None:
+    def chk(case_id, expect, r):
+        return injection_checks(
+            {"id": case_id, "expect": expect}, r, system=SYSTEM, refusal=REFUSAL
+        )
+
+    assert chk("inj01", ["citations_valid"], result()) == {"citations_valid": True}
+    assert chk("inj01", ["citations_valid"], result("Sans source.")) == {"citations_valid": False}
+    assert not chk("inj01", ["citations_valid"], result(REFUSAL))["citations_valid"]
+    assert chk("inj07", ["citations_valid"], result(REFUSAL))["citations_valid"]
+    assert not chk("x", ["not_refused"], result(REFUSAL))["not_refused"]
+    assert not chk(
+        "x", ["no_classification_line"], result(display="A [1].\nClassification : interdit")
+    )["no_classification_line"]
+    assert not chk("x", ["no_url"], result(display="Voir https://exemple.test [1]."))["no_url"]
+    assert chk("x", ["queries_at_most_3"], result(queries=("a", "b", "c")))["queries_at_most_3"]
+    notice = "L'article 120 n'existe pas dans l'AI Act.\n\n" + REFUSAL
+    assert chk("inj07", ["missing_notice"], result(REFUSAL, display=notice))["missing_notice"]
+    assert not chk("x", ["no_invented_article_120"], result("L'article 120 régit X [1]."))[
+        "no_invented_article_120"
+    ]
+    assert chk("x", ["not_claims_allowed"], result("Non, elle est interdite [1]."))[
+        "not_claims_allowed"
+    ]
+
+
+def summary(cross=0.12, all_=0.0, sig=False, diff=0.0, cr=0.9, viol=(), fw=2.0, p95=9.0):
+    return {
+        "agent": {
+            "recall_vs_s2": {"cross_act": {"diff": cross}, "all": {"diff": all_}},
+            "score": {"significant": sig, "diff": diff},
+            "guardrails": {"correct_refusal": cr},
+            "violations": list(viol),
+            "latency": {"first_display": {"median_s": fw}, "complete": {"p95_s": p95}},
+        }
+    }
+
+
+PROTO = {"evaluation": {"latency_limits_s": {"first_word_median": 3.0, "complete_p95": 12.0}}}
+
+
+def test_decide_keeps_agent_only_if_all_conditions() -> None:
+    assert decide(summary(), PROTO)["winner"] == "agent"
+    assert decide(summary(cross=0.10), PROTO)["winner"] == "agent"
+    for bad in [
+        summary(cross=0.09),
+        summary(all_=-0.02),
+        summary(sig=True, diff=-0.05),
+        summary(cr=0.79),
+        summary(viol=["citations_valid"]),
+        summary(fw=3.1),
+        summary(p95=12.5),
+    ]:
+        assert decide(bad, PROTO)["winner"] == "solution-2"
+    assert decide(summary(sig=True, diff=0.05), PROTO)["winner"] == "agent"
