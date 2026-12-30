@@ -1,0 +1,184 @@
+# Phase 4 (T-28) : améliorer la recherche. Plan validé le 2026-12-30 :
+# docs/plans/T-28-phase4-recherche.md.
+#
+# STATUT : écrit, verrouillé (phase4_retrieval.lock.json) et commité AVANT le moindre appel
+# payant de la phase et avant tout essai. Jamais modifié ensuite. Phases 1 à 3 non refaites :
+# chaque ajout est comparé à la référence actuelle, un facteur à la fois.
+#
+# Règles générales uniquement : aucune règle n'est tirée d'une question de dev, aucun article
+# n'est codé en dur. Le split test (40 questions) n'est pas utilisé. Le jeu de confirmation
+# (eval/gold/confirm_v1.yaml, 40 questions figées) ne sert qu'une fois, à l'étape D.
+phase: phase4_retrieval
+split: dev                 # 80 questions (67 du corpus) ; pas le test
+confirmation_set: eval/gold/confirm_v1.yaml   # étape D seulement, chargé une fois
+region: eu-central-1       # tous les appels payants restent à Francfort (traitement UE)
+tokenizer: o200k_base
+
+reference:                 # pipeline actuel (phases 1 à 3), figé
+  chunking: paragraph_header
+  chunk_tokens: 384
+  embedding: qwen3-0.6b
+  method: dense
+  window: {rerank_tokens: 19000, rerank_max: 200}
+  reranker: cohere-rerank-3.5
+  context_budget_tokens: 4000
+  llm: gemma-4-31b
+  prompt: A_libre          # texte dans phase3_generation.yaml (verrouillé)
+
+metrics:                   # comptage au niveau de l'article, considérants exclus, 67 questions
+  primary: article_recall  # articles attendus présents / articles attendus, moyenne par question
+  secondary: complete_questions   # questions dont tous les articles attendus sont présents
+  by_type: [factual, definition, multi_article, cross_act, classification]
+  lost_articles: >-
+    nombre des 38 articles perdus par la référence (constat du plan) qui sont retrouvés
+  where:
+    A: dans la fenêtre de 19 000 tokens avant le reranker ; à 30 000 tokens à titre indicatif
+    B: dans le contexte remis au LLM (après reranker et budget de 4 000 tokens)
+    C: dans le contexte remis au LLM (budget du candidat, ajouts compris)
+  latency: >-
+    temps avant le LLM (requête -> contexte prêt) mesuré au premier calcul, sans cache, depuis
+    cette machine, médiane et p95 ; à l'étape D, latence de bout en bout (question -> réponse
+    complète, LLM compris)
+
+stats:
+  bootstrap: {paired: true, ci: 0.95, n_resamples: 10000, seed: 2026}
+  test: wilcoxon apparié bilatéral par question
+  alpha: 0.05
+  correction: holm         # sur les candidats d'une même étape, chacun contre la référence
+
+adoption:                  # appliquée telle quelle à chaque étape
+  rule: >-
+    un ajout est adopté seulement si son gain de rappel des articles face à la référence de
+    l'étape est significatif après Holm ET d'au moins +0,03 ; parmi les adoptés, le meilleur
+    rappel ; à +0,03 sans significativité : non adopté, mais peut être le deuxième finaliste
+    de D ; aucun adopté : la référence de l'étape reste
+  min_gain: 0.03
+  tiebreak: [plus simple, sans GPU ni PyTorch]
+
+step_A:                    # trouver les passages ; mesure avant le reranker
+  reference: qwen3-0.6b
+  candidates:
+    - {name: qwen3-0.6b, embedder: qwen3-0.6b, local: true}   # cache des phases 1 et 2
+    - name: cohere-embed-v4
+      embedder: bedrock
+      model_id: eu.cohere.embed-v4:0            # profil d'inférence UE
+      input_types: {documents: search_document, query: search_query}
+      dimensions: 1536                          # valeur par défaut du modèle
+      price_per_mtok: 0.12
+    - name: titan-embed-v2
+      embedder: bedrock
+      model_id: amazon.titan-embed-text-v2:0
+      dimensions: 1024
+      normalize: true
+      price_per_mtok: 0.20
+    - name: rrf-two-best-embeddings
+      method: >-
+        Reciprocal Rank Fusion (rrf_k = 60, rang seul, profondeur 200 par classement) des deux
+        meilleurs embeddings ci-dessus au rappel à 19 000 tokens
+    - name: union-dense-bm25
+      method: >-
+        union de la référence dense et de BM25 (adaptateur de la phase 1) : rangs pris
+        alternativement (dense 1, BM25 1, dense 2, ...), doublons retirés, jusqu'à 19 000 tokens
+  cloud_tie_rule: >-
+    un embedding cloud non adopté par la règle gagne quand même si la borne basse de l'IC 95 %
+    de son écart de rappel avec Qwen3 est au-dessus de -0,03 (il supprime PyTorch en production) ;
+    s'il y en a deux, celui qui a le meilleur rappel
+  rerank: >-
+    reranking Cohere 3.5 payé pour le gagnant seul (si ce n'est pas la référence), pour donner le
+    rappel au LLM avec le budget de 4 000 tokens ; la référence vient du cache de la phase 2c
+
+step_B:                    # mieux demander, avec le gagnant de A ; mesure au LLM, budget 4 000
+  reference: gagnant de A, fenêtre et reranking inchangés
+  query_llm: gemma-4-31b   # un seul appel par question, température 0, réponse JSON, en cache
+  query_prompt:
+    system: |-
+      Tu prépares une recherche documentaire dans deux textes : le règlement (UE) 2024/1689 sur l'intelligence artificielle (AI Act) et le règlement (UE) 2016/679 (RGPD).
+      Lis la question et réponds uniquement par un objet JSON, sans autre texte :
+      {"acts": [...], "queries": [...]}
+      - "acts" : le ou les règlements dont la réponse a besoin, parmi "AIA" et "RGPD" (un ou deux).
+      - "queries" : 2 ou 3 requêtes de recherche courtes, en français, rédigées avec le vocabulaire juridique de ces règlements, qui couvrent chacune une partie différente de la question.
+      N'invente aucun numéro d'article.
+    user: "Question : {question}"
+    max_tokens: 300
+  candidates:
+    - name: balanced-window
+      method: >-
+        fenêtre de 19 000 tokens partagée à parts égales : 9 500 tokens des meilleurs passages
+        de l'AI Act, 9 500 du RGPD (la part non utilisée par un règlement revient à l'autre),
+        puis un seul reranking ; aucune détection du règlement
+    - name: gemma-routing
+      method: >-
+        Gemma donne les règlements visés ; fenêtre de 19 000 tokens par règlement visé, un
+        reranking par règlement avec la question d'origine ; budget de 4 000 tokens partagé à
+        parts égales entre les règlements visés (la part non utilisée revient à l'autre, par
+        score du reranker)
+      gemma_errors: >-
+        mesurées sur les 67 questions : règlement attendu oublié, règlement ajouté à tort, par
+        rapport aux règlements des unités attendues du gold
+    - name: reformulation
+      method: >-
+        recherche avec la question d'origine et chaque requête de Gemma, classements fusionnés
+        par RRF (rrf_k = 60) jusqu'à 19 000 tokens, un seul reranking avec la question d'origine
+    - name: balanced-window+reformulation
+      method: fenêtre équilibrée construite sur la fusion RRF des requêtes, un seul reranking
+    - name: gemma-routing+reformulation
+      method: routage de Gemma, fenêtre par règlement sur la fusion RRF des requêtes
+
+step_C:                    # composer le contexte, avec le gagnant de B
+  reference: gagnant de B, budget 4 000
+  budgets: [4000, 8000, 12000]
+  budget_rule: >-
+    on retient le plus petit budget dont le rappel est à moins de 0,03 du meilleur budget ;
+    l'étape D tranche sur la qualité des réponses
+  additions_max_tokens: 1000    # les ajouts comptent dans le budget : passages classés
+                                # retirés à partir de la fin pour leur faire place
+  candidates:
+    - name: cross-references
+      method: >-
+        pour chaque passage du contexte, dans l'ordre du reranker : renvois explicites à un
+        article, un paragraphe ou une annexe du même règlement (« article 6, paragraphe 2 »,
+        « paragraphe 3 », « annexe III ») ou du RGPD depuis l'AI Act (« règlement (UE)
+        2016/679 », « article 35 du règlement (UE) 2016/679 ») ; passages de l'unité visée
+        absents du contexte ajoutés dans l'ordre des renvois, jusqu'à 1 000 tokens
+    - name: definitions-and-annex-iii
+      method: >-
+        définitions : terme défini à l'article 3 de l'AI Act ou à l'article 4 du RGPD dont tous
+        les mots pleins (forme réduite, comme pour le taux de copie) figurent dans la question,
+        termes les plus longs d'abord ; annexe III : si le contexte contient l'article 6 ou un
+        passage de l'annexe III, le passage de l'annexe III le mieux classé par le reranker qui
+        n'est pas dans le contexte ; ajouts jusqu'à 1 000 tokens
+      limit: les définitions ne se repèrent que sur les questions en français
+    - name: cross-references+definitions-and-annex-iii
+      method: les deux, dans cet ordre, 1 000 tokens au plus pour l'ensemble
+
+step_D:                    # ARRÊT avant D : accord de l'utilisateur attendu
+  configs: [référence, deux meilleures solutions de A à C]
+  answers: gemma-4-31b, prompt A_libre, température 0 ; dev (80) puis confirmation (40)
+  judge: none              # aucun juge payé : le juge n'a pas été validé
+  score: score sans juge de phase3_fallback.yaml (citations, refus, classification)
+  guardrails:              # ceux de phase3_fallback.yaml, inchangés
+    - {metric: correct_refusal, min: 0.80}     # dev seulement : la confirmation n'a pas
+    - {metric: false_refusal, max: 0.15}       # de question hors corpus
+    - {metric: citations_valid, min: 0.90}
+    - {metric: truncated, max: 0.05}
+    - {metric: classification_macro_f1, exclude_if_ci_high_below: 0.50, flag_if_below: 0.50}
+  latency_max_s: {median: 5.0, p95: 12.0}      # de bout en bout, LLM compris
+  rule: >-
+    une solution n'est retenue que sans baisse significative du score face à la référence
+    (Wilcoxon, Holm), sans garde-fou manqué et dans les limites de latence
+  confirmation_rule: >-
+    le gagnant est confirmé si, sur les 40 questions de confirmation, son rappel des articles
+    dépasse celui de la référence d'au moins 0,03, sans baisse significative du score ni
+    garde-fou manqué ; sinon on garde la référence et on l'écrit
+
+budget_usd: 5.0            # toute la phase ; estimation prudente avant chaque appel ;
+                           # au-delà, arrêt et demande à l'utilisateur
+cost_ledger: eval/runs/phase4/cost_ledger.jsonl
+prices:
+  cohere-embed-v4: {per_mtok: 0.12}
+  titan-embed-v2: {per_mtok: 0.20}
+  cohere-rerank-3.5: {per_1000_queries: 2.0, docs_per_query: 100}
+  gemma-4-31b: {input_per_mtok: 0.168, output_per_mtok: 0.48}
+caches: >-
+  vecteurs (.npy float32 little-endian), classements, réponses de reranking et de Gemma en JSON,
+  clés sans chemin absolu ni nom de machine, sous eval/runs/phase4/
