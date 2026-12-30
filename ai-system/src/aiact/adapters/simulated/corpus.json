@@ -1,0 +1,694 @@
+{
+ "note": "Corpus du mode simulé : extraits publics de 32024R1689 (consolidé) et 32016R0679, mêmes passages que l index paragraph_header (aucune donnée personnelle).",
+ "chunks": [
+  {
+   "id": "AIA:art3(1)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre I › Article 3 — Définitions\n1) «système d'IA», un système automatisé qui est conçu pour fonctionner à différents niveaux d'autonomie et peut faire preuve d'une capacité d'adaptation après son déploiement, et qui, pour des objectifs explicites ou implicites, déduit, à partir des entrées qu'il reçoit, la manière de générer des sorties telles que des prédictions, du contenu, des recommandations ou des décisions qui peuvent influencer les environnements physiques ou virtuels;",
+   "source": "AIA",
+   "n_tokens": 124,
+   "units": [
+    "AIA:art3(1)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art3(10)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre I › Article 3 — Définitions\n10) «mise à disposition sur le marché», la fourniture d'un système d'IA ou d'un modèle d'IA à usage général destiné à être distribué ou utilisé sur le marché de l'Union dans le cadre d'une activité commerciale, à titre onéreux ou gratuit;",
+   "source": "AIA",
+   "n_tokens": 86,
+   "units": [
+    "AIA:art3(10)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art3(3)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre I › Article 3 — Définitions\n3) «fournisseur», une personne physique ou morale, une autorité publique, une agence ou tout autre organisme qui développe ou fait développer un système d'IA ou un modèle d'IA à usage général et le met sur le marché ou met le système d'IA en service sous son propre nom ou sa propre marque, à titre onéreux ou gratuit;",
+   "source": "AIA",
+   "n_tokens": 103,
+   "units": [
+    "AIA:art3(3)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art3(4)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre I › Article 3 — Définitions\n4) «déployeur», une personne physique ou morale, une autorité publique, une agence ou un autre organisme utilisant sous sa propre autorité un système d'IA sauf lorsque ce système est utilisé dans le cadre d'une activité personnelle à caractère non professionnel;",
+   "source": "AIA",
+   "n_tokens": 81,
+   "units": [
+    "AIA:art3(4)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art3(60)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre I › Article 3 — Définitions\n60) «hypertrucage», une image ou un contenu audio ou vidéo généré ou manipulé par l'IA, présentant une ressemblance avec des personnes, des objets, des lieux, des entités ou événements existants et pouvant être perçu à tort par une personne comme authentiques ou véridiques;",
+   "source": "AIA",
+   "n_tokens": 93,
+   "units": [
+    "AIA:art3(60)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art3(9)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre I › Article 3 — Définitions\n9) «mise sur le marché», la première mise à disposition d'un système d'IA ou d'un modèle d'IA à usage général sur le marché de l'Union;",
+   "source": "AIA",
+   "n_tokens": 64,
+   "units": [
+    "AIA:art3(9)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art50(1)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre IV › Article 50 — Obligations de transparence pour les fournisseurs et les déployeurs de certains systèmes d'IA\n1. Les fournisseurs veillent à ce que les systèmes d'IA destinés à interagir directement avec des personnes physiques soient conçus et développés de manière que les personnes physiques concernées soient informées qu'elles interagissent avec un système d'IA, sauf si cela ressort clairement du point de vue d'une personne physique normalement informée et raisonnablement attentive et avisée, compte tenu des circonstances et du contexte d'utilisation. Cette obligation ne s'applique pas aux systèmes d'IA dont la loi autorise l'utilisation à des fins de prévention ou de détection des infractions pénales, d'enquêtes ou de poursuites en la matière, sous réserve de garanties appropriées pour les droits et libertés des tiers, sauf si ces systèmes sont mis à la disposition du public pour permettre le signalement d'une infraction pénale.",
+   "source": "AIA",
+   "n_tokens": 216,
+   "units": [
+    "AIA:art50(1)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art50(2)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre IV › Article 50 — Obligations de transparence pour les fournisseurs et les déployeurs de certains systèmes d'IA\n2. Les fournisseurs de systèmes d'IA, y compris de systèmes d'IA à usage général, qui génèrent des contenus de synthèse de type audio, image, vidéo ou texte, veillent à ce que les sorties des systèmes d'IA soient marquées dans un format lisible par machine et identifiables comme ayant été générées ou manipulées par une IA. Les fournisseurs veillent à ce que leurs solutions techniques soient aussi efficaces, interopérables, solides et fiables que la technologie le permet, compte tenu des spécificités et des limites des différents types de contenus, des coûts de mise en œuvre et de l'état de la technique généralement reconnu, comme cela peut ressortir des normes techniques pertinentes. Cette obligation ne s'applique pas dans la mesure où les systèmes d'IA remplissent une fonction d'assistance pour la mise en forme standard ou ne modifient pas de manière substantielle les données d'entrée fournies par le déployeur ou leur sémantique, ou lorsque leur utilisation est autorisée par la loi à des fins de prévention ou de détection des infractions pénales, d'enquêtes ou de poursuites en la matière.",
+   "source": "AIA",
+   "n_tokens": 285,
+   "units": [
+    "AIA:art50(2)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art50(3)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre IV › Article 50 — Obligations de transparence pour les fournisseurs et les déployeurs de certains systèmes d'IA\n3. Les déployeurs d'un système de reconnaissance des émotions ou d'un système de catégorisation biométrique informent les personnes physiques qui y sont exposées du fonctionnement du système et traitent les données à caractère personnel conformément au règlement (UE) 2016/679, au règlement (UE) 2018/1725 et à la directive (UE) 2016/680, selon le cas. Cette obligation ne s'applique pas aux systèmes d'IA utilisés pour la catégorisation biométrique et la reconnaissance des émotions dont la loi autorise l'utilisation à des fins de prévention ou de détection des infractions pénales ou d'enquêtes en la matière, sous réserve de garanties appropriées pour les droits et libertés des tiers et conformément au droit de l'Union.",
+   "source": "AIA",
+   "n_tokens": 210,
+   "units": [
+    "AIA:art50(3)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art50(4)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre IV › Article 50 — Obligations de transparence pour les fournisseurs et les déployeurs de certains systèmes d'IA\n4. Les déployeurs d'un système d'IA qui génère ou manipule des images ou des contenus audio ou vidéo constituant un hypertrucage indiquent que les contenus ont été générés ou manipulés par une IA. Cette obligation ne s'applique pas lorsque l'utilisation est autorisée par la loi à des fins de prévention ou de détection des infractions pénales, d'enquêtes ou de poursuites en la matière. Lorsque le contenu fait partie d'une œuvre ou d'un programme manifestement artistique, créatif, satirique, fictif ou analogue, les obligations de transparence énoncées au présent paragraphe se limitent à la divulgation de l'existence de tels contenus générés ou manipulés d'une manière appropriée qui n'entrave pas l'affichage ou la jouissance de l'œuvre.\nLes déployeurs d'un système d'IA qui génère ou manipule des textes publiés dans le but d'informer le public sur des questions d'intérêt public indiquent que le texte a été généré ou manipulé par une IA. Cette obligation ne s'applique pas lorsque l'utilisation est autorisée par la loi à des fins de prévention ou de détection des infractions pénales, d'enquêtes ou de poursuites en la matière, ou lorsque le contenu généré par l'IA a fait l'objet d'un processus d'examen humain ou de contrôle éditorial et lorsqu'une personne physique ou morale assume la responsabilité éditoriale de la publication du contenu.",
+   "source": "AIA",
+   "n_tokens": 359,
+   "units": [
+    "AIA:art50(4)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art50(5)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre IV › Article 50 — Obligations de transparence pour les fournisseurs et les déployeurs de certains systèmes d'IA\n5. Les informations visées aux paragraphes 1 à 4 sont fournies aux personnes physiques concernées de manière claire et reconnaissable au plus tard au moment de la première interaction ou de la première exposition. Les informations sont conformes aux exigences applicables en matière d'accessibilité.",
+   "source": "AIA",
+   "n_tokens": 104,
+   "units": [
+    "AIA:art50(5)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art50(6)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre IV › Article 50 — Obligations de transparence pour les fournisseurs et les déployeurs de certains systèmes d'IA\n6. Les paragraphes 1 à 4 n'ont pas d'incidence sur les exigences et obligations énoncées au chapitre III et sont sans préjudice des autres obligations de transparence prévues par le droit de l'Union ou le droit national pour les déployeurs de systèmes d'IA.",
+   "source": "AIA",
+   "n_tokens": 107,
+   "units": [
+    "AIA:art50(6)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art50(7)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre IV › Article 50 — Obligations de transparence pour les fournisseurs et les déployeurs de certains systèmes d'IA\n7. La Commission encourage et facilite l'élaboration de codes de bonne pratique au niveau de l'Union afin de faciliter la mise en œuvre effective des obligations relatives à la détection, au marquage et à l'étiquetage des contenus générés ou manipulés par une IA. La Commission, tenant dûment compte de l'avis du Comité IA, vérifie si l'application de ces codes de bonne pratique est suffisante pour garantir le respect des obligations énoncées aux paragraphes 2 et 4 du présent article, conformément à la procédure établie à l'article 56, paragraphe 6. Si elle estime que le code de bonne pratique n'est pas approprié, la Commission peut adopter un acte d'exécution précisant des règles communes pour la mise en œuvre de ces obligations conformément à la procédure d'examen prévue à l'article 98, paragraphe 2.",
+   "source": "AIA",
+   "n_tokens": 229,
+   "units": [
+    "AIA:art50(7)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art5(1)#0",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n1.",
+   "source": "AIA",
+   "n_tokens": 37,
+   "units": [
+    "AIA:art5(1)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 6
+   }
+  },
+  {
+   "id": "AIA:art5(1)#1",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\nLes pratiques en matière d'IA suivantes sont interdites: a) la mise sur le marché, la mise en service ou l'utilisation d'un système d'IA qui a recours à des techniques subliminales, au-dessous du seuil de conscience d'une personne, ou à des techniques délibérément manipulatrices ou trompeuses, avec pour objectif ou effet d'altérer substantiellement le comportement d'une personne ou d'un groupe de personnes en portant considérablement atteinte à leur capacité à prendre une décision éclairée, amenant ainsi la personne à prendre une décision qu'elle n'aurait pas prise autrement, d'une manière qui cause ou est raisonnablement susceptible de causer un préjudice important à cette personne, à une autre personne ou à un groupe de personnes; b) la mise sur le marché, la mise en service ou l'utilisation d'un système d'IA qui exploite les éventuelles vulnérabilités dues à l'âge, au handicap ou à la situation sociale ou économique spécifique d'une personne physique ou d'un groupe de personnes donné avec pour objectif ou effet d'altérer substantiellement le comportement de cette personne ou d'un membre de ce groupe d'une manière qui cause ou est raisonnablement susceptible de causer un préjudice important à cette personne ou à un tiers; b bis) la mise sur le marché, la mise en service ou l'utilisation d'un système d'IA qui génère ou manipule des images, des vidéos, des contenus audio ou tout autre matériel similaire réalistes représentant les parties intimes d'une personne identifiable, ou une personne identifiable se livrant à des activités sexuellement explicites, sans le consentement libre, spécifique, éclairé, univoque et explicite de cette personne pour",
+   "source": "AIA",
+   "n_tokens": 384,
+   "units": [
+    "AIA:art5(1)"
+   ],
+   "metadata": {
+    "piece": 1,
+    "pieces": 6
+   }
+  },
+  {
+   "id": "AIA:art5(1)#2",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\ncette production ou manipulation; b ter) la mise sur le marché, la mise en service ou l'utilisation d'un système d'IA qui génère ou manipule tout matériel ou spectacle au sens de l'article 2, points c) et e), de la directive 2011/93/UE, sauf lorsqu'une défense «sans droit» s'applique en vertu du droit national; c) la mise sur le marché, la mise en service ou l'utilisation de systèmes d'IA pour l'évaluation ou la classification de personnes physiques ou de groupes de personnes au cours d'une période donnée en fonction de leur comportement social ou de caractéristiques personnelles ou de personnalité connues, déduites ou prédites, la note sociale conduisant à l'une ou l'autre des situations suivantes, ou aux deux: i) le traitement préjudiciable ou défavorable de certaines personnes physiques ou de groupes de personnes dans des contextes sociaux dissociés du contexte dans lequel les données ont été générées ou collectées à l'origine; ii) le traitement préjudiciable ou défavorable de certaines personnes ou de groupes de personnes, qui est injustifié ou disproportionné par rapport à leur comportement social ou à la gravité de celui-ci; d) la mise sur le marché, la mise en service à cette fin spécifique ou l'utilisation d'un système d'IA pour mener des évaluations des risques des personnes physiques visant à évaluer ou à prédire le risque qu'une personne physique commette une infraction pénale, uniquement sur la base du profilage d'une personne physique ou de l'évaluation de ses traits de personnalité ou caractéristiques; cette interdiction ne s'applique pas aux systèmes d'IA utilisés pour étayer",
+   "source": "AIA",
+   "n_tokens": 384,
+   "units": [
+    "AIA:art5(1)"
+   ],
+   "metadata": {
+    "piece": 2,
+    "pieces": 6
+   }
+  },
+  {
+   "id": "AIA:art5(1)#3",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\nl'évaluation humaine de l'implication d'une personne dans une activité criminelle, qui est déjà fondée sur des faits objectifs et vérifiables, directement liés à une activité criminelle; e) la mise sur le marché, la mise en service à cette fin spécifique ou l'utilisation de systèmes d'IA qui créent ou développent des bases de données de reconnaissance faciale par le moissonnage non ciblé d'images faciales provenant de l'internet ou de la vidéosurveillance; f) la mise sur le marché, la mise en service à cette fin spécifique ou l'utilisation de systèmes d'IA pour inférer les émotions d'une personne physique sur le lieu de travail et dans les établissements d'enseignement, sauf lorsque l'utilisation du système d'IA est destinée à être mise en place ou mise sur le marché pour des raisons médicales ou de sécurité; g) la mise sur le marché, la mise en service à cette fin spécifique ou l'utilisation de systèmes de catégorisation biométrique qui catégorisent individuellement les personnes physiques sur la base de leurs données biométriques afin d'arriver à des déductions ou des inférences concernant leur race, leurs opinions politiques, leur affiliation à une organisation syndicale, leurs convictions religieuses ou philosophiques, leur vie sexuelle ou leur orientation sexuelle; cette interdiction ne couvre pas l'étiquetage ou le filtrage d'ensembles de données biométriques acquis légalement, tels que des images, fondés sur des données biométriques ou la catégorisation de données biométriques dans le domaine répressif; h) l'utilisation de systèmes d'identification biométrique à distance en temps réel dans des espaces",
+   "source": "AIA",
+   "n_tokens": 384,
+   "units": [
+    "AIA:art5(1)"
+   ],
+   "metadata": {
+    "piece": 3,
+    "pieces": 6
+   }
+  },
+  {
+   "id": "AIA:art5(1)#4",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\naccessibles au public à des fins répressives, sauf si et dans la mesure où cette utilisation est strictement nécessaire eu égard à l'un des objectifs suivants: i) la recherche ciblée de victimes spécifiques d'enlèvement, de la traite ou de l'exploitation sexuelle d'êtres humains, ainsi que la recherche de personnes disparues; ii) la prévention d'une menace spécifique, substantielle et imminente pour la vie ou la sécurité physique de personnes physiques ou d'une menace réelle et actuelle ou réelle et prévisible d'attaque terroriste; iii) la localisation ou l'identification d'une personne soupçonnée d'avoir commis une infraction pénale, aux fins de mener une enquête pénale, d'engager des poursuites ou d'exécuter une sanction pénale pour des infractions visées à l'annexe II et punissables dans l'État membre concerné d'une peine ou d'une mesure de sûreté privatives de liberté d'une durée maximale d'au moins quatre ans.",
+   "source": "AIA",
+   "n_tokens": 240,
+   "units": [
+    "AIA:art5(1)"
+   ],
+   "metadata": {
+    "piece": 4,
+    "pieces": 6
+   }
+  },
+  {
+   "id": "AIA:art5(1)#5",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\nLe premier alinéa, point h), est sans préjudice de l'article 9 du règlement (UE) 2016/679 pour le traitement des données biométriques à des fins autres que répressives.",
+   "source": "AIA",
+   "n_tokens": 80,
+   "units": [
+    "AIA:art5(1)"
+   ],
+   "metadata": {
+    "piece": 5,
+    "pieces": 6
+   }
+  },
+  {
+   "id": "AIA:art5(1a)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n1 bis. Aux fins du paragraphe 1, premier alinéa, points b bis) et b ter):\na) la mise sur le marché ou la mise en service d'un système d'IA qui génère ou manipule le matériel ou les spectacles visés au paragraphe 1, premier alinéa, point b bis) ou b ter), n'est interdite que lorsque:\ni) cette production ou manipulation constitue la destination du système d'IA; ou\nii) la conception, l'entraînement, l'architecture, les capacités ou les fonctionnalités destinées aux utilisateurs du système font de cette production ou manipulation un résultat raisonnablement prévisible et reproductible, sans nécessiter de modification technique importante, et le système ne dispose pas de mesures de sécurité techniques raisonnables et adéquates et d'autres garanties pour empêcher de manière fiable cette production ou manipulation, compte tenu d'une mauvaise utilisation raisonnablement prévisible, ni pour corriger une mauvaise utilisation observée ou signalée;\nb) l'utilisation d'un système d'IA qui génère ou manipule le matériel ou les spectacles visés au paragraphe 1, premier alinéa, points b bis) et b ter), n'est interdite que lorsque le déployeur utilise le système dans le but de générer ou de manipuler ce matériel ou ces spectacles;",
+   "source": "AIA",
+   "n_tokens": 309,
+   "units": [
+    "AIA:art5(1a)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art5(1b)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n1 ter. Aux fins du paragraphe 1, premier alinéa, point b bis), un système d'IA qui manipule du matériel d'une manière qui n'accroît pas la visibilité des parties intimes représentées ni ne modifie la nature des activités sexuellement explicites représentées ne constitue pas une manipulation.",
+   "source": "AIA",
+   "n_tokens": 103,
+   "units": [
+    "AIA:art5(1b)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art5(2)#0",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n2. L'utilisation de systèmes d'identification biométriques à distance en temps réel dans des espaces accessibles au public à des fins répressives en vue de la réalisation de l'un des objectifs énumérés au paragraphe 1, premier alinéa, point h), n'est déployée aux fins énoncées audit point, que pour confirmer l'identité de la personne spécifiquement ciblée et tient compte des éléments suivants:\na) la nature de la situation donnant lieu à un éventuel recours au système, en particulier la gravité, la probabilité et l'ampleur du préjudice qui serait causé si le système n'était pas utilisé;\nb) les conséquences de l'utilisation du système sur les droits et libertés de toutes les personnes concernées, notamment la gravité, la probabilité et l'ampleur de ces conséquences. En outre, l'utilisation de systèmes d'identification biométriques à distance en temps réel dans des espaces accessibles au public à des fins répressives en vue de la réalisation de l'un des objectifs énumérés au paragraphe 1, premier alinéa, point h), du présent article respecte les garanties et conditions nécessaires et proportionnées en ce qui concerne cette utilisation, conformément au droit national qui l'autorise, notamment eu égard aux limitations temporelles, géographiques et relatives aux personnes. L'utilisation du système d'identification biométrique à distance en temps réel dans des espaces accessibles au public n'est autorisée que si l'autorité répressive a réalisé une analyse d'impact sur les droits fondamentaux conformément à l'article 27 et a enregistré le système dans la base de données de l'UE prévue par l'article 49.",
+   "source": "AIA",
+   "n_tokens": 384,
+   "units": [
+    "AIA:art5(2)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 2
+   }
+  },
+  {
+   "id": "AIA:art5(2)#1",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\nToutefois, dans des cas d'urgence dûment justifiés, il est possible de commencer à utiliser ces systèmes sans enregistrement dans la base de données de l'UE, à condition que cet enregistrement soit effectué sans retard injustifié.",
+   "source": "AIA",
+   "n_tokens": 83,
+   "units": [
+    "AIA:art5(2)"
+   ],
+   "metadata": {
+    "piece": 1,
+    "pieces": 2
+   }
+  },
+  {
+   "id": "AIA:art5(3)#0",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n3. Aux fins du paragraphe 1, premier alinéa, point h), et du paragraphe 2, chaque utilisation à des fins répressives d'un système d'identification biométrique à distance en temps réel dans des espaces accessibles au public est subordonnée à une autorisation préalable octroyée par une autorité judiciaire ou une autorité administrative indépendante dont la décision est contraignante de l'État membre dans lequel cette utilisation doit avoir lieu, délivrée sur demande motivée et conformément aux règles détaillées du droit national visées au paragraphe 5. Toutefois, dans une situation d'urgence dûment justifiée, il est possible de commencer à utiliser ce système sans autorisation à condition que cette autorisation soit demandée sans retard injustifié, au plus tard dans les 24 heures. Si cette autorisation est rejetée, il est mis fin à l'utilisation avec effet immédiat, et toutes les données, ainsi que les résultats et sorties de cette utilisation, sont immédiatement mis au rebut et supprimés. L'autorité judiciaire compétente ou une autorité administrative indépendante dont la décision est contraignante n'accorde l'autorisation que si elle estime, sur la base d'éléments objectifs ou d'indications claires qui lui sont présentés, que l'utilisation du système d'identification biométrique à distance en temps réel concerné est nécessaire et proportionnée à la réalisation de l'un des objectifs énumérés au paragraphe 1, premier alinéa, point h), tels qu'indiqués dans la demande et, en particulier, que cette utilisation reste limitée au strict nécessaire dans le temps et du point de vue de la portée géographique et personnelle.",
+   "source": "AIA",
+   "n_tokens": 383,
+   "units": [
+    "AIA:art5(3)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 2
+   }
+  },
+  {
+   "id": "AIA:art5(3)#1",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\nLorsqu'elle statue sur la demande, cette autorité tient compte des éléments visés au paragraphe 2. Aucune décision produisant des effets juridiques défavorables à l'égard d'une personne ne peut être prise sur la seule base de la sortie du système d'identification biométrique à distance «en temps réel».",
+   "source": "AIA",
+   "n_tokens": 106,
+   "units": [
+    "AIA:art5(3)"
+   ],
+   "metadata": {
+    "piece": 1,
+    "pieces": 2
+   }
+  },
+  {
+   "id": "AIA:art5(4)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n4. Sans préjudice du paragraphe 3, toute utilisation d'un système d'identification biométrique à distance en temps réel dans des espaces accessibles au public à des fins répressives est notifiée à l'autorité de surveillance du marché concernée et à l'autorité nationale chargée de la protection des données, conformément aux règles nationales visées au paragraphe 5. Cette notification contient, au minimum, les informations visées au paragraphe 6 et n'inclut pas de données opérationnelles sensibles.",
+   "source": "AIA",
+   "n_tokens": 144,
+   "units": [
+    "AIA:art5(4)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art5(5)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n5. Un État membre peut décider de prévoir la possibilité d'autoriser totalement ou partiellement l'utilisation de systèmes d'identification biométriques à distance en temps réel dans des espaces accessibles au public à des fins répressives, dans les limites et les conditions énumérées au paragraphe 1, premier alinéa, point h), et aux paragraphes 2 et 3. Les États membres concernés établissent dans leur droit national les règles détaillées nécessaires à la demande, à la délivrance et à l'exercice des autorisations visées au paragraphe 3, ainsi qu'à la surveillance et à l'établissement de rapports y afférents. Ces règles précisent également pour quels objectifs énumérés au paragraphe 1, premier alinéa, point h), et notamment pour quelles infractions pénales visées au point h), iii), les autorités compétentes peuvent être autorisées à utiliser ces systèmes à des fins répressives. Les États membres notifient ces règles à la Commission au plus tard 30 jours après leur adoption. Les États membres peuvent adopter, conformément au droit de l'Union, des lois plus restrictives sur l'utilisation de systèmes d'identification biométrique à distance.",
+   "source": "AIA",
+   "n_tokens": 284,
+   "units": [
+    "AIA:art5(5)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art5(6)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n6. Les autorités nationales de surveillance du marché et les autorités nationales chargées de la protection des données des États membres qui ont été notifiées de l'utilisation de systèmes d'identification biométriques à distance en temps réel dans des espaces accessibles au public à des fins répressives, conformément au paragraphe 4, soumettent à la Commission des rapports annuels sur cette utilisation. À cette fin, la Commission fournit aux États membres et aux autorités nationales en matière de surveillance du marché et de protection des données un modèle comprenant des informations sur le nombre de décisions prises par les autorités judiciaires compétentes ou par une autorité administrative indépendante dont la décision est contraignante en ce qui concerne les demandes d'autorisation conformément au paragraphe 3, ainsi que sur leur résultat.",
+   "source": "AIA",
+   "n_tokens": 194,
+   "units": [
+    "AIA:art5(6)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art5(7)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n7. La Commission publie des rapports annuels sur l'utilisation de systèmes d'identification biométriques à distance en temps réel dans des espaces accessibles au public à des fins répressives, fondés sur des données agrégées dans les États membres sur la base des rapports annuels visés au paragraphe 6. Ces rapports annuels n'incluent pas de données opérationnelles sensibles sur les activités répressives connexes.",
+   "source": "AIA",
+   "n_tokens": 125,
+   "units": [
+    "AIA:art5(7)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art5(8)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre II › Article 5 — Pratiques interdites en matière d'IA\n8. Le présent article ne porte pas atteinte aux interdictions qui s'appliquent lorsqu'une pratique en matière d'IA enfreint d'autres dispositions du droit de l'Union.",
+   "source": "AIA",
+   "n_tokens": 73,
+   "units": [
+    "AIA:art5(8)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(1)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n1. Un système d'IA mis sur le marché ou mis en service, qu'il soit ou non indépendant des produits visés aux points a) et b), est considéré comme étant à haut risque lorsque les deux conditions suivantes sont remplies:\na) le système d'IA est destiné à être utilisé comme composant de sécurité d'un produit couvert par la législation d'harmonisation de l'Union dont la liste figure à l'annexe I, ou le système d'IA constitue lui-même un tel produit;\nb) le produit dont le composant de sécurité visé au point a) est le système d'IA, ou le système d'IA lui-même en tant que produit, est soumis à une évaluation de conformité par un tiers en vue de la mise sur le marché ou de la mise en service de ce produit conformément à la législation d'harmonisation de l'Union dont la liste figure à l'annexe I.",
+   "source": "AIA",
+   "n_tokens": 237,
+   "units": [
+    "AIA:art6(1)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(1a)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n1 bis. Aux fins du présent règlement, y compris le paragraphe 1 du présent article, les systèmes d'IA qui sont uniquement utilisés pour des aspects non liés à la sécurité en ce qui concerne l'assistance aux utilisateurs, l'optimisation des performances, l'efficacité des services, l'automatisation, la commodité ou le contrôle de la qualité ne sont pas considérés comme des composants de sécurité.",
+   "source": "AIA",
+   "n_tokens": 133,
+   "units": [
+    "AIA:art6(1a)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(1b)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n1 ter. Nonobstant le paragraphe 1 bis, les systèmes d'IA dont la défaillance ou le dysfonctionnement mettrait en danger la santé et la sécurité sont considérés comme des composants de sécurité.",
+   "source": "AIA",
+   "n_tokens": 94,
+   "units": [
+    "AIA:art6(1b)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(1c)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n1 quater. N'est pas considéré comme remplissant la condition énoncée au paragraphe 1, point b), un produit qui doit faire l'objet d'une évaluation de la conformité par un tiers uniquement en raison de risques autres que les risques pour la santé et la sécurité, en particulier les risques liés à la distribution du spectre radioélectrique ou aux interférences électromagnétiques qui n'affectent pas la santé et la sécurité.",
+   "source": "AIA",
+   "n_tokens": 142,
+   "units": [
+    "AIA:art6(1c)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(2)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n2. Outre les systèmes d'IA à haut risque visés au paragraphe 1, les systèmes d'IA visés à l'annexe III sont considérés comme étant à haut risque.",
+   "source": "AIA",
+   "n_tokens": 89,
+   "units": [
+    "AIA:art6(2)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(3)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n3. Par dérogation au paragraphe 2, un système d'IA visé à l'annexe III n'est pas considéré comme étant à haut risque lorsqu'il ne présente pas de risque important de préjudice pour la santé, la sécurité ou les droits fondamentaux des personnes physiques, y compris en n'ayant pas d'incidence significative sur le résultat de la prise de décision.\nLe premier alinéa s'applique lorsqu'une des conditions suivantes est remplie:\na) le système d'IA est destiné à accomplir un tâche procédurale étroite;\nb) le système d'IA est destiné à améliorer le résultat d'une activité humaine préalablement réalisée;\nc) le système d'IA est destiné à détecter les constantes en matière de prise de décision ou les écarts par rapport aux constantes habituelles antérieures et n'est pas destiné à se substituer à l'évaluation humaine préalablement réalisée, ni à influencer celle-ci, sans examen humain approprié; ou\nd) le système d'IA est destiné à exécuter une tâche préparatoire en vue d'une évaluation pertinente aux fins des cas d'utilisation visés à l'annexe III.\nNonobstant le premier alinéa, un système d'IA visé à l'annexe III est toujours considéré comme étant à haut risque lorsqu'il effectue un profilage de personnes physiques.",
+   "source": "AIA",
+   "n_tokens": 331,
+   "units": [
+    "AIA:art6(3)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(4)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n4. Un fournisseur qui considère qu'un système d'IA visé à l'annexe III n'est pas à haut risque documente son évaluation avant que ce système ne soit mis sur le marché ou mis en service. Ce fournisseur est soumis à l'obligation d'enregistrement visée à l'article 49, paragraphe 2. À la demande des autorités nationales compétentes, le fournisseur fournit la documentation de l'évaluation.",
+   "source": "AIA",
+   "n_tokens": 136,
+   "units": [
+    "AIA:art6(4)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(5)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n5. Après consultation du Comité européen de l'intelligence artificielle (ci-après dénommé «Comité IA»), et au plus tard le 2 février 2026, la Commission fournit des lignes directrices précisant la mise en œuvre pratique du présent article, conformément à l'article 96, assorties d'une liste exhaustive d'exemples pratiques de cas d'utilisation de systèmes d'IA qui sont à haut risque et de cas d'utilisation qui ne le sont pas.",
+   "source": "AIA",
+   "n_tokens": 146,
+   "units": [
+    "AIA:art6(5)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(6)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n6. La Commission est habilitée à adopter des actes délégués conformément à l'article 97 pour modifier le paragraphe 3, deuxième alinéa, du présent article en ajoutant de nouvelles conditions à celles qui y sont énoncées, ou en les modifiant, lorsqu'il existe des preuves concrètes et fiables de l'existence de systèmes d'IA qui relèvent du champ d'application de l'annexe III, mais qui ne présentent pas de risque important de préjudice pour la santé, la sécurité ou les droits fondamentaux des personnes physiques.",
+   "source": "AIA",
+   "n_tokens": 166,
+   "units": [
+    "AIA:art6(6)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(7)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n7. La Commission adopte des actes délégués conformément à l'article 97 afin de modifier le paragraphe 3, deuxième alinéa, du présent article en supprimant l'une des conditions qui y est établie, lorsqu'il existe des preuves concrètes et fiables attestant que cela est nécessaire pour maintenir le niveau de protection de la santé, de la sécurité et des droits fondamentaux prévu par le présent règlement.",
+   "source": "AIA",
+   "n_tokens": 136,
+   "units": [
+    "AIA:art6(7)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "AIA:art6(8)",
+   "text": "Règlement (UE) 2024/1689 (AI Act) › Chapitre III › Section 1 › Article 6 — Règles relatives à la classification de systèmes d'IA comme systèmes à haut risque\n8. Toute modification des conditions établies au paragraphe 3, deuxième alinéa, adoptée conformément aux paragraphe 6 et 7 du présent article ne diminue pas le niveau global de protection de la santé, de la sécurité et des droits fondamentaux prévu par le présent règlement et veille à la cohérence avec les actes délégués adoptés conformément à l'article 7, paragraphe 1, et tient compte des évolutions du marché et des technologies.",
+   "source": "AIA",
+   "n_tokens": 148,
+   "units": [
+    "AIA:art6(8)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art22(1)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre III › Section 4 › Article 22 — Décision individuelle automatisée, y compris le profilage\n1. La personne concernée a le droit de ne pas faire l'objet d'une décision fondée exclusivement sur un traitement automatisé, y compris le profilage, produisant des effets juridiques la concernant ou l'affectant de manière significative de façon similaire.",
+   "source": "RGPD",
+   "n_tokens": 95,
+   "units": [
+    "RGPD:art22(1)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art22(2)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre III › Section 4 › Article 22 — Décision individuelle automatisée, y compris le profilage\n2. Le paragraphe 1 ne s'applique pas lorsque la décision:\na) est nécessaire à la conclusion ou à l'exécution d'un contrat entre la personne concernée et un responsable du traitement;\nb) est autorisée par le droit de l'Union ou le droit de l'État membre auquel le responsable du traitement est soumis et qui prévoit également des mesures appropriées pour la sauvegarde des droits et libertés et des intérêts légitimes de la personne concernée; ou\nc) est fondée sur le consentement explicite de la personne concernée.",
+   "source": "RGPD",
+   "n_tokens": 156,
+   "units": [
+    "RGPD:art22(2)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art22(3)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre III › Section 4 › Article 22 — Décision individuelle automatisée, y compris le profilage\n3. Dans les cas visés au paragraphe 2, points a) et c), le responsable du traitement met en œuvre des mesures appropriées pour la sauvegarde des droits et libertés et des intérêts légitimes de la personne concernée, au moins du droit de la personne concernée d'obtenir une intervention humaine de la part du responsable du traitement, d'exprimer son point de vue et de contester la décision.",
+   "source": "RGPD",
+   "n_tokens": 129,
+   "units": [
+    "RGPD:art22(3)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art22(4)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre III › Section 4 › Article 22 — Décision individuelle automatisée, y compris le profilage\n4. Les décisions visées au paragraphe 2 ne peuvent être fondées sur les catégories particulières de données à caractère personnel visées à l'article 9, paragraphe 1, à moins que l'article 9, paragraphe 2, point a) ou g), ne s'applique et que des mesures appropriées pour la sauvegarde des droits et libertés et des intérêts légitimes de la personne concernée ne soient en place.",
+   "source": "RGPD",
+   "n_tokens": 136,
+   "units": [
+    "RGPD:art22(4)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art4(1)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre I › Article 4 — Définitions\n1) «données à caractère personnel», toute information se rapportant à une personne physique identifiée ou identifiable (ci-après dénommée «personne concernée»); est réputée être une «personne physique identifiable» une personne physique qui peut être identifiée, directement ou indirectement, notamment par référence à un identifiant, tel qu'un nom, un numéro d'identification, des données de localisation, un identifiant en ligne, ou à un ou plusieurs éléments spécifiques propres à son identité physique, physiologique, génétique, psychique, économique, culturelle ou sociale;",
+   "source": "RGPD",
+   "n_tokens": 147,
+   "units": [
+    "RGPD:art4(1)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art4(2)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre I › Article 4 — Définitions\n2) «traitement», toute opération ou tout ensemble d'opérations effectuées ou non à l'aide de procédés automatisés et appliquées à des données ou des ensembles de données à caractère personnel, telles que la collecte, l'enregistrement, l'organisation, la structuration, la conservation, l'adaptation ou la modification, l'extraction, la consultation, l'utilisation, la communication par transmission, la diffusion ou toute autre forme de mise à disposition, le rapprochement ou l'interconnexion, la limitation, l'effacement ou la destruction;",
+   "source": "RGPD",
+   "n_tokens": 138,
+   "units": [
+    "RGPD:art4(2)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art4(7)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre I › Article 4 — Définitions\n7) «responsable du traitement», la personne physique ou morale, l'autorité publique, le service ou un autre organisme qui, seul ou conjointement avec d'autres, détermine les finalités et les moyens du traitement; lorsque les finalités et les moyens de ce traitement sont déterminés par le droit de l'Union ou le droit d'un État membre, le responsable du traitement peut être désigné ou les critères spécifiques applicables à sa désignation peuvent être prévus par le droit de l'Union ou par le droit d'un État membre;",
+   "source": "RGPD",
+   "n_tokens": 140,
+   "units": [
+    "RGPD:art4(7)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art4(8)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre I › Article 4 — Définitions\n8) «sous-traitant», la personne physique ou morale, l'autorité publique, le service ou un autre organisme qui traite des données à caractère personnel pour le compte du responsable du traitement;",
+   "source": "RGPD",
+   "n_tokens": 68,
+   "units": [
+    "RGPD:art4(8)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art6(1)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre II › Article 6 — Licéité du traitement\n1. Le traitement n'est licite que si, et dans la mesure où, au moins une des conditions suivantes est remplie:\na) la personne concernée a consenti au traitement de ses données à caractère personnel pour une ou plusieurs finalités spécifiques;\nb) le traitement est nécessaire à l'exécution d'un contrat auquel la personne concernée est partie ou à l'exécution de mesures précontractuelles prises à la demande de celle-ci;\nc) le traitement est nécessaire au respect d'une obligation légale à laquelle le responsable du traitement est soumis;\nd) le traitement est nécessaire à la sauvegarde des intérêts vitaux de la personne concernée ou d'une autre personne physique;\ne) le traitement est nécessaire à l'exécution d'une mission d'intérêt public ou relevant de l'exercice de l'autorité publique dont est investi le responsable du traitement;\nf) le traitement est nécessaire aux fins des intérêts légitimes poursuivis par le responsable du traitement ou par un tiers, à moins que ne prévalent les intérêts ou les libertés et droits fondamentaux de la personne concernée qui exigent une protection des données à caractère personnel, notamment lorsque la personne concernée est un enfant.\nLe point f) du premier alinéa ne s'applique pas au traitement effectué par les autorités publiques dans l'exécution de leurs missions.",
+   "source": "RGPD",
+   "n_tokens": 301,
+   "units": [
+    "RGPD:art6(1)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art6(2)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre II › Article 6 — Licéité du traitement\n2. Les États membres peuvent maintenir ou introduire des dispositions plus spécifiques pour adapter l'application des règles du présent règlement pour ce qui est du traitement dans le but de respecter le paragraphe 1, points c) et e), en déterminant plus précisément les exigences spécifiques applicables au traitement ainsi que d'autres mesures visant à garantir un traitement licite et loyal, y compris dans d'autres situations particulières de traitement comme le prévoit le chapitre IX.",
+   "source": "RGPD",
+   "n_tokens": 121,
+   "units": [
+    "RGPD:art6(2)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art6(3)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre II › Article 6 — Licéité du traitement\n3. Le fondement du traitement visé au paragraphe 1, points c) et e), est défini par:\na) le droit de l'Union; ou\nb) le droit de l'État membre auquel le responsable du traitement est soumis.\nLes finalités du traitement sont définies dans cette base juridique ou, en ce qui concerne le traitement visé au paragraphe 1, point e), sont nécessaires à l'exécution d'une mission d'intérêt public ou relevant de l'exercice de l'autorité publique dont est investi le responsable du traitement. Cette base juridique peut contenir des dispositions spécifiques pour adapter l'application des règles du présent règlement, entre autres: les conditions générales régissant la licéité du traitement par le responsable du traitement; les types de données qui font l'objet du traitement; les personnes concernées; les entités auxquelles les données à caractère personnel peuvent être communiquées et les finalités pour lesquelles elles peuvent l'être; la limitation des finalités; les durées de conservation; et les opérations et procédures de traitement, y compris les mesures visant à garantir un traitement licite et loyal, telles que celles prévues dans d'autres situations particulières de traitement comme le prévoit le chapitre IX. Le droit de l'Union ou le droit des États membres répond à un objectif d'intérêt public et est proportionné à l'objectif légitime poursuivi.",
+   "source": "RGPD",
+   "n_tokens": 311,
+   "units": [
+    "RGPD:art6(3)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  },
+  {
+   "id": "RGPD:art6(4)",
+   "text": "Règlement (UE) 2016/679 (RGPD) › Chapitre II › Article 6 — Licéité du traitement\n4. Lorsque le traitement à une fin autre que celle pour laquelle les données ont été collectées n'est pas fondé sur le consentement de la personne concernée ou sur le droit de l'Union ou le droit d'un État membre qui constitue une mesure nécessaire et proportionnée dans une société démocratique pour garantir les objectifs visés à l'article 23, paragraphe 1, le responsable du traitement, afin de déterminer si le traitement à une autre fin est compatible avec la finalité pour laquelle les données à caractère personnel ont été initialement collectées, tient compte, entre autres:\na) de l'existence éventuelle d'un lien entre les finalités pour lesquelles les données à caractère personnel ont été collectées et les finalités du traitement ultérieur envisagé;\nb) du contexte dans lequel les données à caractère personnel ont été collectées, en particulier en ce qui concerne la relation entre les personnes concernées et le responsable du traitement;\nc) de la nature des données à caractère personnel, en particulier si le traitement porte sur des catégories particulières de données à caractère personnel, en vertu de l'article 9, ou si des données à caractère personnel relatives à des condamnations pénales et à des infractions sont traitées, en vertu de l'article 10;\nd) des conséquences possibles du traitement ultérieur envisagé pour les personnes concernées;\ne) de l'existence de garanties appropriées, qui peuvent comprendre le chiffrement ou la pseudonymisation.",
+   "source": "RGPD",
+   "n_tokens": 329,
+   "units": [
+    "RGPD:art6(4)"
+   ],
+   "metadata": {
+    "piece": 0,
+    "pieces": 1
+   }
+  }
+ ]
+}

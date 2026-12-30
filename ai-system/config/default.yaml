@@ -79,3 +79,24 @@ cloud:
   # Marge appliquée à la provision du registre : il bloque avant que le coût réel atteigne
   # le plafond, même si l'étalonnage est encore un peu optimiste.
   cost_safety_margin: 1.25
+
+# API du service IA (T-21, décisions de l'utilisateur du 2026-12-30)
+api:
+  mode: simulated              # simulated | aws ; la variable AIACT_MODE est prioritaire
+  question_max_chars: 2000     # = guardrails.input.max_length
+  max_duration_s: 60           # puis événement error (maximum mesuré en T-18 : 36,5 s)
+  ping_interval_s: 15          # commentaire SSE « : ping » contre les coupures de proxy
+  max_parallel_generations: 4
+  daily_budget_usd: 2.0        # jour UTC
+  total_budget_usd: 20.0       # ne se remet JAMAIS à zéro tout seul : relevé à la main seulement
+  user_daily_questions: 10
+  user_in_progress: 1
+  reservation_ttl_s: 300       # réservation laissée par un plantage : expire (comptée au pire cas)
+  db_pool_size: 8
+  excerpt_max_chars: 1500      # extrait du passage cité dans l'événement sources
+  pgvector_index: paragraph_header__cohere-embed-v4
+  service_key_env: AIACT_SERVICE_KEY   # gestionnaire de secrets ; obligatoire en mode aws
+  user_salt_env: AIACT_USER_SALT       # sel de l'empreinte de user_ref ; obligatoire en mode aws
+  simulated:
+    chunk_delay_s: 0.02
+    slow_delay_s: 0.5
