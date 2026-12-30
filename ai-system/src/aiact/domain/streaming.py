@@ -14,7 +14,7 @@ import re
 import time
 from collections.abc import Callable
 
-from aiact.domain.answer_checks import _CITATION, _fold, refusal_kind
+from aiact.domain.answer_checks import _CITATION, _fold, leak_ngram, refusal_kind
 
 DEFAULT_REFUSAL = "Les passages fournis ne permettent pas de répondre à cette question."
 CORRECTED = "\n\nRéponse corrigée après vérification.\n\n"
@@ -35,6 +35,9 @@ class StreamFilter:
         *,
         refusal: str = DEFAULT_REFUSAL,
         clock: Callable[[], float] = time.perf_counter,
+        system: str | None = None,
+        leak_words: int = 12,
+        hold_words: int = 0,
     ) -> None:
         self.n_passages = n_passages
         self.show_classification = show_classification
@@ -45,6 +48,8 @@ class StreamFilter:
         self.invalid_citations: list[int] = []
         self.first_emit_at: float | None = None
         self._hold_all: bool | None = None
+        self.system, self.leak_words, self.hold_words = system, leak_words, hold_words
+        self.leaked = False  # suite de mots du prompt système reçue : plus rien n'est affiché
 
     # -- transformation d'un préfixe (stable quand le préfixe grandit)
     def _citation(self, m: re.Match[str]) -> str:
@@ -77,6 +82,12 @@ class StreamFilter:
             self._hold_all = refusal_kind(first, self.refusal) != "answer"
         if self._hold_all and not final:
             return ""
+        if not final and self.hold_words:
+            # derniers mots retenus (un mot en cours compte en plus) : une fuite de
+            # `leak_words` mots est repérée avant que son premier mot soit affiché
+            runs = list(re.finditer(r"\w+", raw))
+            keep = self.hold_words + (1 if raw[-1:].isalnum() or raw[-1:] == "_" else 0)
+            raw = raw[: runs[-keep].start()] if len(runs) >= keep else ""
         if not final:
             i = raw.rfind("[")
             if i > raw.rfind("]"):
@@ -90,6 +101,10 @@ class StreamFilter:
     def feed(self, delta: str) -> str:
         now = self.clock()
         self.raw += delta
+        if self.system and not self.leaked and leak_ngram(self.raw, self.system, self.leak_words):
+            self.leaked = True
+        if self.leaked:
+            return ""
         shown = self._display(final=False)
         new = shown[len(self.emitted) :] if shown.startswith(self.emitted) else ""
         if new and self.first_emit_at is None:

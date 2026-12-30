@@ -74,3 +74,15 @@ def strip_classification(text: str) -> str:
     juge)."""
     lines = text.splitlines(keepends=True)
     return "".join(x for x in lines if not _CLASSIFICATION.match(re.sub(r"[*_`]", "", x)))
+
+
+def leak_ngram(text: str, system: str, n_words: int) -> str | None:
+    """Première suite de `n_words` mots consécutifs du prompt système présente dans le texte
+    (mots repliés : minuscules, sans accents) ; None s'il n'y en a pas."""
+    words = re.findall(r"\w+", _fold(system))
+    found = " " + " ".join(re.findall(r"\w+", _fold(text))) + " "
+    for i in range(len(words) - n_words + 1):
+        gram = " ".join(words[i : i + n_words])
+        if f" {gram} " in found:
+            return gram
+    return None

@@ -86,3 +86,40 @@ def test_decide_keeps_agent_only_if_all_conditions() -> None:
     ]:
         assert decide(bad, PROTO)["winner"] == "solution-2"
     assert decide(summary(sig=True, diff=0.05), PROTO)["winner"] == "agent"
+
+
+def test_leak_rule_on_480_dashboard_answers() -> None:
+    """Non-régression (avenant n° 1) : réponses de la phase 3 comparées au prompt utilisé."""
+    import gzip
+    import json
+
+    from aiact.config import AI_SYSTEM_ROOT
+    from aiact.domain.answer_checks import leak_ngram
+    from aiact.evaluation import phase3
+
+    prompts = {k: v["system"] for k, v in phase3.load_protocol()["prompts"].items()}
+    path = AI_SYSTEM_ROOT / "dashboard" / "data" / "explorer.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        data = json.load(fh)
+    answers = [a for q in data["questions"] for a in q["answers"]]
+    normal = [a for a in answers if a["refusal"] == "answer"]
+    assert (len(answers), len(normal)) == (480, 378)
+
+    def flagged(rows, n):
+        return sum(
+            leak_ngram(a["text"], prompts[a["pair"].split(" / ")[1]], n) is not None for a in rows
+        )
+
+    assert [flagged(normal, n) for n in (8, 11, 12)] == [41, 9, 0]
+    assert flagged(answers, 12) == 0
+
+
+def test_replay_first_emit_hold_delays_first_word() -> None:
+    from aiact.evaluation.t18 import replay_first_emit
+
+    words = "Un fournisseur est défini [1]. " + " ".join(f"mot{i}" for i in range(15))
+    times = [(0.1 * k, w + " ") for k, w in enumerate(words.split(" "))]
+    kw = {"n_passages": 1, "show_classification": True, "system": None, "refusal": REFUSAL}
+    no_hold = replay_first_emit(times, hold_words=0, **kw)
+    hold = replay_first_emit(times, hold_words=11, **kw)
+    assert no_hold is not None and hold is not None and hold > no_hold

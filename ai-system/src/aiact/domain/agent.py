@@ -12,7 +12,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from aiact.domain.analysis import ACTS, QueryAnalysis
-from aiact.domain.answer_checks import _fold, parse_citations, refusal_kind, strip_classification
+from aiact.domain.answer_checks import (
+    _fold,
+    leak_ngram,
+    parse_citations,
+    refusal_kind,
+    strip_classification,
+)
 
 
 def route(analysis: QueryAnalysis) -> str:
@@ -43,8 +49,13 @@ class Verdict:
     problems: list[str] = field(default_factory=list)
 
 
-def verify(text: str, n_passages: int, refusal: str) -> Verdict:
+def verify(
+    text: str, n_passages: int, refusal: str, *, system: str | None = None, leak_words: int = 12
+) -> Verdict:
+    """Fuite du prompt utilisé (avant le contrôle du refus), puis citations."""
     kind = refusal_kind(text, refusal)
+    if system and leak_ngram(text, system, leak_words):
+        return Verdict(False, kind, ["prompt_leak"])
     if kind == "full":
         return Verdict(True, kind)
     cited = parse_citations(text)

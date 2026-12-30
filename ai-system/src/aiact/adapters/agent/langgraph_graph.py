@@ -58,6 +58,7 @@ class AgentPrompts:
     system_b: str
     user_template: str
     refusal: str
+    anti_leak: str = ""  # ajouté au prompt B seulement après une fuite (avenant n° 1)
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,8 @@ class AgentSettings:
     budget_tokens: int
     cited_budget_tokens: int
     classification_words: Sequence[str]
+    leak_words: int = 12
+    hold_words: int = 11
 
 
 @dataclass
@@ -105,6 +108,9 @@ class AgentResult:
     first_display_s: float | None = None
     complete_s: float = 0.0
     replaced: bool = False
+    show_classification: bool = False
+    first_token_s: float | None = None  # premier texte reçu du LLM (avant le filtre)
+    stream_times: list[tuple[float, str]] = field(default_factory=list)
 
 
 class State(TypedDict, total=False):
@@ -125,6 +131,7 @@ class State(TypedDict, total=False):
     text: str
     verdict: Verdict
     model: str
+    system: str
     answer: str
     off_topic_refused: bool
     fallbacks: list[str]
@@ -265,7 +272,15 @@ class Agent:
         else:
             rest = fill([i for i, _ in state["ranked"]], self.cmap, budget, 10**6)
         context = list(cited) + [i for i in rest if i not in cited]
-        flt = StreamFilter(len(context), state["show_classification"], refusal=d.prompts.refusal)
+        s = d.settings
+        flt = StreamFilter(
+            len(context),
+            state["show_classification"],
+            refusal=d.prompts.refusal,
+            system=d.prompts.system_a,
+            leak_words=s.leak_words,
+            hold_words=s.hold_words,
+        )
         if state["notice"]:
             self._show(state["notice"] + "\n\n")  # avis du code, avant la réponse
         return {
@@ -280,27 +295,51 @@ class Agent:
         chunks = [self.cmap[i] for i in state["context"]]
         return build_user_prompt(self.deps.prompts.user_template, state["question"], chunks)
 
-    def _generate(self, state: State, system: str, *, stream: bool) -> tuple[str, str, list[str]]:
+    def _generate(
+        self, state: State, system: str, fallback_system: str, *, stream: bool
+    ) -> tuple[str, str, str, list[str]]:
+        """(texte, modèle, prompt réellement utilisé, replis)."""
         d = self.deps
         fallbacks = list(state["fallbacks"])
         sink = state["filter"].feed if stream else (lambda t: "")
 
         def on_text(delta: str) -> None:
+            if stream:
+                self._times.append((d.clock() - self._t0, delta))
             self._show(sink(delta))
 
         try:
-            return d.answer(system, self._user(state), on_text), "gemma", fallbacks
+            return d.answer(system, self._user(state), on_text), "gemma", system, fallbacks
         except Exception:
             fallbacks.append("llm_nova")
-            return d.fallback_answer(d.prompts.system_b, self._user(state)), "nova", fallbacks
+            text = d.fallback_answer(fallback_system, self._user(state))
+            return text, "nova", fallback_system, fallbacks
 
     def _answer(self, state: State) -> dict[str, Any]:
-        text, model, fallbacks = self._generate(state, self.deps.prompts.system_a, stream=True)
-        return {"text": text, "model": model, "fallbacks": fallbacks, "attempts": 1}
+        p = self.deps.prompts
+        text, model, system, fallbacks = self._generate(state, p.system_a, p.system_b, stream=True)
+        return {
+            "text": text,
+            "model": model,
+            "system": system,
+            "fallbacks": fallbacks,
+            "attempts": 1,
+        }
 
     def _verify(self, state: State) -> dict[str, Any]:
         n = len(state["context"])
-        return {"verdict": verify(state["text"], n, self.deps.prompts.refusal)}
+        d = self.deps
+        flags = list(state["flags"])
+        verdict = verify(
+            state["text"],
+            n,
+            d.prompts.refusal,
+            system=state["system"],
+            leak_words=d.settings.leak_words,
+        )
+        if "prompt_leak" in verdict.problems:
+            flags.append("prompt_leak")
+        return {"verdict": verdict, "flags": flags}
 
     def _after_verify(self, state: State) -> str:
         if state["verdict"].valid:
@@ -309,9 +348,19 @@ class Agent:
         return "retry" if first_was_a else "refuse"
 
     def _retry(self, state: State) -> dict[str, Any]:
-        text, model, fallbacks = self._generate(state, self.deps.prompts.system_b, stream=False)
-        flags = [*state["flags"], "retry_prompt_b"]
-        return {"text": text, "model": model, "fallbacks": fallbacks, "attempts": 2, "flags": flags}
+        p = self.deps.prompts
+        leak = "prompt_leak" in state["verdict"].problems
+        system = p.system_b + "\n" + p.anti_leak if leak and p.anti_leak else p.system_b
+        text, model, used, fallbacks = self._generate(state, system, system, stream=False)
+        flags = [*state["flags"], "retry_prompt_b" + ("_anti_leak" if system != p.system_b else "")]
+        return {
+            "text": text,
+            "model": model,
+            "system": used,
+            "fallbacks": fallbacks,
+            "attempts": 2,
+            "flags": flags,
+        }
 
     def _refuse(self, state: State) -> dict[str, Any]:
         return {"answer": self.deps.prompts.refusal, "attempts": state.get("attempts", 0)}
@@ -339,6 +388,7 @@ class Agent:
     def run(self, question: str) -> AgentResult:
         d = self.deps
         self._t0, self._first, self._shown = d.clock(), None, []
+        self._times: list[tuple[float, str]] = []
         final = self.graph.invoke({"question": question, "t0": self._t0}, config={"callbacks": []})
         answer = final["answer"]
         flt = final.get("filter")
@@ -368,6 +418,9 @@ class Agent:
             first_display_s=self._first,
             complete_s=d.clock() - self._t0,
             replaced=replaced,
+            show_classification=bool(final.get("show_classification")),
+            first_token_s=self._times[0][0] if self._times else None,
+            stream_times=list(self._times),
         )
 
 

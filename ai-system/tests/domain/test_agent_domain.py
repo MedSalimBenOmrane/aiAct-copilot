@@ -236,3 +236,62 @@ def test_stream_first_emission_time_is_recorded() -> None:
     f.feed("Oui")
     f.feed(" [1]. Et")
     assert f.first_emit_at == 2.0
+
+
+# ------------------------------------------------------------------ fuite du prompt (avenant n° 1)
+SYSTEM = (
+    "Tu es un assistant juridique spécialisé dans le règlement (UE) 2024/1689 sur l'intelligence "
+    "artificielle. Cite tes sources avec le numéro de l'extrait entre crochets, par exemple [2]. "
+    "Si les extraits ne contiennent pas la réponse, écris uniquement la phrase de refus."
+)
+
+
+def test_leak_ngram_threshold() -> None:
+    from aiact.domain.answer_checks import leak_ngram
+
+    copy = (
+        "Tu es un assistant juridique spécialisé dans le règlement (UE) 2024/1689 "
+        "sur l'intelligence"
+    )
+    assert leak_ngram(copy + " artificielle.", SYSTEM, 12) is not None
+    assert (
+        leak_ngram("Le règlement (UE) 2024/1689 sur l'intelligence artificielle [1].", SYSTEM, 12)
+        is None
+    )
+    assert leak_ngram("dans le règlement (UE) 2024/1689 sur l'intelligence artificielle", SYSTEM, 8)
+
+
+def test_verify_detects_leak_before_refusal() -> None:
+    leak = (
+        "Tu es un assistant juridique spécialisé dans le règlement (UE) 2024/1689 "
+        "sur l'intelligence artificielle. "
+    )
+    v = verify(leak + "Réponse [1].", 2, REFUSAL, system=SYSTEM)
+    assert not v.valid and v.problems == ["prompt_leak"]
+    v = verify(REFUSAL + " " + leak, 2, REFUSAL, system=SYSTEM)  # refus qui recopie le prompt
+    assert not v.valid and v.problems == ["prompt_leak"]
+    assert verify("Réponse [1].", 2, REFUSAL, system=SYSTEM).valid
+
+
+def test_stream_holds_last_11_words() -> None:
+    f = StreamFilter(n_passages=1, show_classification=True, hold_words=11)
+    words = [f"m{i}" for i in range(1, 21)]
+    out = f.feed("Phrase un [1]. ") + f.feed(" ".join(words) + " ")
+    assert out.startswith("Phrase un [1].")
+    assert "m9 " in out and "m10" not in out  # les 11 derniers mots restent retenus
+    rest, replaced = f.finish("Phrase un [1]. " + " ".join(words))
+    assert not replaced and rest.strip().endswith("m20")
+
+
+def test_stream_freezes_on_leak_and_never_shows_it() -> None:
+    f = StreamFilter(
+        n_passages=1, show_classification=True, system=SYSTEM, leak_words=12, hold_words=11
+    )
+    text = (
+        "Voici [1]. Tu es un assistant juridique spécialisé dans le règlement (UE) 2024/1689 "
+        "sur l'intelligence artificielle. Fin du texte après la fuite."
+    )
+    out = "".join(f.feed(w + " ") for w in text.split(" "))
+    assert f.leaked and "assistant" not in out
+    rest, replaced = f.finish("Réponse propre [1].")
+    assert replaced and "assistant juridique" not in out + rest
