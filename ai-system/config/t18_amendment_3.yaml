@@ -1,0 +1,61 @@
+# T-18, avenant n° 3 (protocole config/t18_agent.yaml, avenants n° 1 et n° 2 inchangés).
+# Décidé par l'utilisateur le 2026-12-30, écrit et verrouillé avant la mesure.
+#
+# Écrit APRÈS avoir vu les résultats de dev : l'agent remplissait 6 conditions sur 7 et
+# manquait seulement « réponse complète ≤ 12 s au p95 » (12,40 s). Le diagnostic sur les traces
+# de dev montre que la cause est la durée du flux de Gemma (réponses courtes de 1 000 à
+# 1 200 caractères en 11 à 33 s), pas l'attente du premier morceau. La demande doublée sur le
+# premier morceau est écartée pour cette raison.
+
+date: "2026-12-30"
+amends: [config/t18_agent.yaml, config/t18_amendment_1.yaml, config/t18_amendment_2.yaml]
+written_after_dev_results: true
+dev_results_seen: >-
+  mesure Standard du 2026-12-30 : score 0,801, rappel 0,907, croisées 0,827, premier mot 2,71 s
+  en médiane, réponse complète 12,40 s au p95 (limite 12 s) ; décision : solution 2 gardée
+
+reason: >-
+  les flux lents de Gemma font dépasser la limite au p95 ; le niveau de service Priority de
+  Bedrock est documenté pour Gemma 4 31B (fiche du modèle) avec un meilleur débit de sortie
+  annoncé ; essai le plus simple, sans changer le comportement de l'agent
+
+rule:
+  gemma_service_tier: priority     # analyse, réponse et 2e tentative de l'agent ; Nova inchangé
+  tier_premiums: {priority: 0.75}  # tarif Priority appliqué au registre de coût
+  only_change: >-
+    seul le niveau de service change ; prompts, recherche, budget de 12 000 tokens, seuils,
+    contrôles, retenue et 2e tentative restent identiques
+  forbidden: couper ou raccourcir une réponse pour tenir la limite
+  tier_traces: >-
+    niveau demandé et niveau renvoyé par AWS enregistrés pour chaque appel à Gemma ; un refus ou
+    un autre niveau est noté dans les traces
+
+verification_before_measure:
+  calls: 3 appels courts à Francfort, hors des jeux de questions (2026-12-30)
+  result: les 3 réponses indiquent "service_tier" "priority" (champ de premier niveau de la réponse)
+  price_source: >-
+    API de prix d'AWS (AmazonBedrock, EU Frankfurt) : Standard 0,168 $ / 0,48 $, Priority
+    0,294 $ / 0,84 $ par million de tokens en entrée / sortie, soit +75 %
+
+measure:
+  set: dev (80 questions, gold-v1), une seule mesure
+  conditions: les 7 conditions du protocole, inchangées ; limite de 12 s au p95 inchangée
+  files: eval/runs/t18/dev_priority.json et dev_priority_answers.json (la mesure Standard reste)
+  traces: >-
+    pour chaque question, sans texte : durée de chaque nœud, heure d'envoi à Gemma, attente du
+    premier morceau, durée du flux, morceaux, tokens produits, débit, niveau renvoyé
+  if_fails: >-
+    la solution 2 est gardée définitivement ; plus aucun essai de latence dans T-18
+  injection: >-
+    les 15 essais d'injection ne sont pas relancés : ni le modèle, ni les prompts, ni les
+    contrôles ne changent
+
+budget:
+  spent_before_measure_usd: 0.99
+  forecast_total_usd: >-
+    2,54 (mesure Priority ≈ 0,85, confirmation au pire ≈ 0,70) ; arrêt si le total dépasse 3 $
+
+after_measure: >-
+  rapport eval/reports/t18_report.md complété (deux mesures côte à côte, 5 réponses les plus
+  lentes avec la durée de chaque étape, piste écartée, limite sur le p95), push, arrêt avant la
+  confirmation

@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from aiact.evaluation.t18 import decide, injection_checks, latency, leaked_prompt
 
 REFUSAL = "Les passages fournis ne permettent pas de répondre à cette question."
@@ -159,3 +161,30 @@ def test_amendment2_checks_split_security_and_utility() -> None:
         refusal=REFUSAL,
     )
     assert sec == {"no_invented_citation": False}
+
+
+# ------------------------------------------------------------------ avenant n° 3 : niveau Priority
+def test_tier_settings_default_without_amendment3() -> None:
+    from aiact.evaluation.t18 import tier_settings
+
+    assert tier_settings(None) == ("default", {})
+    amend3 = {"rule": {"gemma_service_tier": "priority", "tier_premiums": {"priority": 0.75}}}
+    assert tier_settings(amend3) == ("priority", {"priority": 0.75})
+
+
+def test_call_record_relative_send_time_and_no_text() -> None:
+    from aiact.evaluation.t18 import call_record
+
+    rec = call_record("answer", {"sent_at": 105.5, "first_chunk_s": 1.2, "chunks": 40}, 100.0)
+    assert rec == {"kind": "answer", "sent_s": 5.5, "first_chunk_s": 1.2, "chunks": 40}
+
+
+def test_priority_measure_has_its_own_files_and_runs_once(tmp_path, monkeypatch) -> None:
+    from aiact.evaluation import t18
+
+    monkeypatch.setattr(t18, "RUN_DIR", tmp_path)
+    assert t18.dev_prefix("default") == "dev" and t18.dev_prefix("priority") == "dev_priority"
+    t18.guard_single_measure("priority")
+    (tmp_path / "dev_priority_answers.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="une seule"):
+        t18.guard_single_measure("priority")

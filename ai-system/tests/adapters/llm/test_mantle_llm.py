@@ -125,7 +125,7 @@ def test_stream_measures_first_token_and_cost(tmp_path: Path) -> None:
     events = list(parse_sse(iter(lines)))
     assert [e.get("content") for e in events if e.get("content")] == ["Bonjour", " [1]."]
 
-    ticks = iter([0.0, 0.7, 1.5])
+    ticks = iter([0.0, 0.7, 1.0, 1.5])
     ledger = CostLedger(tmp_path / "l.jsonl", limit_usd=1.0)
     llm = _llm(None, ledger)
     llm.stream_transport = lambda url, body: iter(lines)
@@ -180,3 +180,69 @@ def test_stream_passes_each_text_delta_to_callback(tmp_path: Path) -> None:
     seen: list[str] = []
     assert llm.generate_stream("s", "p", on_text=seen.append).text == "Bonjour."
     assert seen == ["Bon", "jour."]
+
+
+# --------------------------------------- T-18 avenant n° 3 : niveau Priority
+def _tier_llm(transport, ledger=None, tier="priority") -> MantleLLM:
+    llm = _llm(transport, ledger)
+    llm.service_tier, llm.tier_premiums = tier, {"priority": 0.75}
+    return llm
+
+
+def test_priority_tier_sent_read_back_and_billed(tmp_path: Path) -> None:
+    ledger = CostLedger(tmp_path / "l.jsonl", limit_usd=1.0)
+    status, raw = ok(usage={"prompt_tokens": 1000, "completion_tokens": 100})
+    body = json.loads(raw) | {"service_tier": "priority"}
+    t = FakeTransport([(status, json.dumps(body).encode())])
+    stats: dict = {}
+    _tier_llm(t, ledger).generate("sys", "q", stats=stats)
+    assert t.calls[0][1]["service_tier"] == "priority"
+    assert stats["tier_requested"] == "priority" and stats["tier_returned"] == "priority"
+    assert ledger.total() == pytest.approx((1000 * 0.168 + 100 * 0.48) * 1.75 / 1e6)
+
+
+def test_default_tier_sends_nothing_and_standard_price(tmp_path: Path) -> None:
+    ledger = CostLedger(tmp_path / "l.jsonl", limit_usd=1.0)
+    t = FakeTransport([ok(usage={"prompt_tokens": 1000, "completion_tokens": 100})])
+    stats: dict = {}
+    _tier_llm(t, ledger, tier="default").generate("sys", "q", stats=stats)
+    assert "service_tier" not in t.calls[0][1] and stats["tier_returned"] is None
+    assert ledger.total() == pytest.approx((1000 * 0.168 + 100 * 0.48) / 1e6)
+
+
+def test_other_tier_returned_is_noted() -> None:
+    status, raw = ok()
+    body = json.loads(raw) | {"service_tier": "default"}
+    stats: dict = {}
+    _tier_llm(FakeTransport([(status, json.dumps(body).encode())])).generate("s", "q", stats=stats)
+    assert stats["tier_mismatch"] is True
+
+
+def test_tier_refusal_is_noted_then_raised() -> None:
+    t = FakeTransport([(400, b'{"error": "Unsupported service_tier value: priority"}')])
+    stats: dict = {}
+    with pytest.raises(MantleHTTPError):
+        _tier_llm(t).generate("s", "q", stats=stats)
+    assert stats["error_status"] == 400 and stats["tier_refused"] is True
+
+
+def test_stream_stats_with_simulated_clock(tmp_path: Path) -> None:
+    lines = _sse(
+        {"choices": [{"delta": {"content": "Un"}}], "service_tier": "priority"},
+        {"choices": [{"delta": {"content": " deux"}}]},
+        {"choices": [{"delta": {"content": " trois"}, "finish_reason": "stop"}]},
+        {"choices": [], "usage": {"prompt_tokens": 100, "completion_tokens": 30}},
+    )
+    ticks = iter([10.0, 11.0, 12.0, 13.0, 13.5])  # envoi, 3 morceaux, fin
+    llm = _tier_llm(None, CostLedger(tmp_path / "l.jsonl", limit_usd=1.0))
+    llm.stream_transport = lambda url, body: iter(lines)
+    llm.clock = lambda: next(ticks)
+    stats: dict = {}
+    llm.generate_stream("sys", "prompt", stats=stats)
+    assert stats["sent_at"] == 10.0 and stats["first_chunk_s"] == pytest.approx(1.0)
+    assert stats["stream_s"] == pytest.approx(2.0) and stats["chunks"] == 3
+    assert stats["output_tokens"] == 30 and stats["tokens_per_s"] == pytest.approx(15.0)
+    assert stats["chunks_per_s"] == pytest.approx(1.5) and stats["latency_s"] == pytest.approx(3.5)
+    assert stats["tier_returned"] == "priority" and stats["tier_mismatch"] is False
+    assert json.loads(json.dumps(stats)) == stats  # nombres et niveaux seulement, jamais de texte
+    assert not any(isinstance(v, str) and len(v) > 12 for v in stats.values())

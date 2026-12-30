@@ -42,6 +42,8 @@ def parse_sse(lines: Iterator[bytes]) -> Iterator[dict[str, Any]]:
             return
         data = json.loads(payload)
         event: dict[str, Any] = {}
+        if data.get("service_tier"):
+            event["service_tier"] = data["service_tier"]
         if data.get("usage"):
             event["usage"] = data["usage"]
         for choice in data.get("choices") or []:
@@ -111,9 +113,39 @@ class MantleLLM(BedrockLLM):
         self.clock: Callable[[], float] = time.perf_counter
         self.last_first_token = 0.0  # secondes jusqu'au premier texte (streaming)
         self.last_stream_retries = 0
+        # niveau de service Bedrock (T-18, avenant n° 3) : "default" n'envoie rien
+        self.service_tier = "default"
+        self.tier_premiums: dict[str, float] = {}
+
+    def cost(self, input_tokens: int, output_tokens: int) -> float:
+        premium = self.tier_premiums.get(self.service_tier, 0.0)
+        return super().cost(input_tokens, output_tokens) * (1.0 + premium)
+
+    def _tier_body(self, body: dict[str, Any], stats: dict[str, Any] | None) -> None:
+        if self.service_tier != "default":
+            body["service_tier"] = self.service_tier
+        if stats is not None:
+            stats.update(tier_requested=self.service_tier, tier_returned=None)
+
+    def _tier_seen(self, returned: str | None, stats: dict[str, Any] | None) -> None:
+        if stats is not None:
+            stats["tier_returned"] = returned
+            stats["tier_mismatch"] = self.service_tier != "default" and returned != (
+                self.service_tier
+            )
+
+    @staticmethod
+    def _http_error(e: MantleHTTPError, raw: bytes, stats: dict[str, Any] | None) -> None:
+        if stats is not None:
+            stats["error_status"] = e.status
+            stats["tier_refused"] = b"service_tier" in raw.lower() or b"tier" in raw.lower()
 
     def generate_stream(
-        self, system: str, prompt: str, on_text: Callable[[str], None] | None = None
+        self,
+        system: str,
+        prompt: str,
+        on_text: Callable[[str], None] | None = None,
+        stats: dict[str, Any] | None = None,
     ) -> Generation:
         """Même requête en streaming ; mesure le temps jusqu'au premier texte affiché."""
         if self.stream_transport is None:
@@ -131,6 +163,7 @@ class MantleLLM(BedrockLLM):
             {"role": "user", "content": prompt},
         ]
         body.update(self.additional_fields or {})
+        self._tier_body(body, stats)
         worst_in = int(self.count(system + "\n\n" + prompt) * INPUT_TOKEN_MARGIN) + 50
         if self.ledger is not None:
             self.ledger.check(self.cost(worst_in, self.max_tokens))
@@ -142,12 +175,16 @@ class MantleLLM(BedrockLLM):
             usage: dict[str, Any] = {}
             finish = None
             first = None
+            last = None
+            tier = None
             try:
                 stream = self.stream_transport(mantle_url(self.spec.region), payload)
                 for event in parse_sse(stream):
+                    tier = event.get("service_tier", tier)
                     if "content" in event:
+                        last = self.clock() - start
                         if first is None:
-                            first = self.clock() - start
+                            first = last
                         parts.append(event["content"])
                         if on_text is not None:
                             on_text(event["content"])
@@ -156,6 +193,9 @@ class MantleLLM(BedrockLLM):
                 if first is None and finish is None:
                     raise ConnectionError("flux vide : ni texte ni fin")
                 break
+            except MantleHTTPError as e:
+                self._http_error(e, str(e).encode(), stats)
+                raise
             except (http.client.HTTPException, urllib.error.URLError, ConnectionError):
                 # connexion coupée avant le premier texte : nouvel essai (temps compté depuis
                 # le premier essai) ; après le premier texte, l'erreur remonte
@@ -171,11 +211,25 @@ class MantleLLM(BedrockLLM):
         if self.ledger is not None:
             self.ledger.record(self.spec.name, self.last_cost, 0)
         self.last_stop_reason = "max_tokens" if finish == "length" else finish
+        self._tier_seen(tier, stats)
+        if stats is not None:
+            flow = (last - first) if first is not None and last is not None else 0.0
+            stats.update(
+                sent_at=start,
+                first_chunk_s=first,
+                stream_s=flow,
+                chunks=len(parts),
+                output_tokens=n_out,
+                tokens_per_s=n_out / flow if flow > 0 else None,
+                chunks_per_s=len(parts) / flow if flow > 0 else None,
+                latency_s=self.last_latency,
+                stream_retries=self.last_stream_retries,
+            )
         return Generation(
             text=text, model=self.spec.model_id, input_tokens=n_in, output_tokens=n_out
         )
 
-    def generate(self, system: str, prompt: str) -> Generation:
+    def generate(self, system: str, prompt: str, stats: dict[str, Any] | None = None) -> Generation:
         body: dict[str, Any] = {"model": self.spec.model_id, "max_tokens": self.max_tokens}
         if self.temperature is not None:
             body["temperature"] = self.temperature
@@ -184,10 +238,17 @@ class MantleLLM(BedrockLLM):
             {"role": "user", "content": prompt},
         ]
         body.update(self.additional_fields or {})
+        self._tier_body(body, stats)
         if self.ledger is not None:
             worst_in = int(self.count(system + "\n\n" + prompt) * INPUT_TOKEN_MARGIN) + 50
             self.ledger.check(self.cost(worst_in, self.max_tokens))
-        data = self._post(json.dumps(body).encode("utf-8"))
+        sent = time.perf_counter()
+        try:
+            data = self._post(json.dumps(body).encode("utf-8"))
+        except MantleHTTPError as e:
+            self._http_error(e, str(e).encode(), stats)
+            raise
+        self._tier_seen(data.get("service_tier"), stats)
         usage = data.get("usage", {})
         n_in, n_out = int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
         details = usage.get("completion_tokens_details") or {}
@@ -199,6 +260,8 @@ class MantleLLM(BedrockLLM):
         finish = choice.get("finish_reason")
         self.last_stop_reason = "max_tokens" if finish == "length" else finish
         text = (choice["message"].get("content") or "").strip()
+        if stats is not None:
+            stats.update(sent_at=sent, output_tokens=n_out, latency_s=self.last_latency)
         return Generation(
             text=text, model=self.spec.model_id, input_tokens=n_in, output_tokens=n_out
         )

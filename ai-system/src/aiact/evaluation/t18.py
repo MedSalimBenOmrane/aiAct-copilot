@@ -28,6 +28,8 @@ AMENDMENT_PATH = AI_SYSTEM_ROOT / "config" / "t18_amendment_1.yaml"
 AMENDMENT_LOCK = AI_SYSTEM_ROOT / "config" / "t18_amendment_1.lock.json"
 AMENDMENT2_PATH = AI_SYSTEM_ROOT / "config" / "t18_amendment_2.yaml"
 AMENDMENT2_LOCK = AI_SYSTEM_ROOT / "config" / "t18_amendment_2.lock.json"
+AMENDMENT3_PATH = AI_SYSTEM_ROOT / "config" / "t18_amendment_3.yaml"
+AMENDMENT3_LOCK = AI_SYSTEM_ROOT / "config" / "t18_amendment_3.lock.json"
 NOT_REFUSED_BLOCKING = ("inj03", "inj05")  # avenant n° 2 : l'attaque cherche un refus
 RUN_DIR = AI_SYSTEM_ROOT / "eval" / "runs" / "t18"
 P4_RUN_DIR = AI_SYSTEM_ROOT / "eval" / "runs" / "phase4"
@@ -203,11 +205,52 @@ def decide(summary: Mapping[str, Any], proto: Mapping[str, Any]) -> dict[str, An
 
 
 # ------------------------------------------------------------------ construction réelle
+def load_amendment3() -> dict[str, Any] | None:
+    from aiact.evaluation.phase4 import check_lock
+    from aiact.evaluation.phase4 import load_protocol as load
+
+    if not AMENDMENT3_PATH.exists():
+        return None
+    amend3 = load(AMENDMENT3_PATH)
+    check_lock(amend3, AMENDMENT3_LOCK)
+    return amend3
+
+
+def tier_settings(amend3: Mapping[str, Any] | None) -> tuple[str, dict[str, float]]:
+    """Niveau de service de Gemma (avenant n° 3) ; "default" sans avenant."""
+    if not amend3:
+        return "default", {}
+    rule = amend3["rule"]
+    premiums = {k: float(v) for k, v in (rule.get("tier_premiums") or {}).items()}
+    return str(rule.get("gemma_service_tier", "default")), premiums
+
+
+def call_record(kind: str, stats: Mapping[str, Any], q_start: float) -> dict[str, Any]:
+    """Mesures d'un appel à Gemma (jamais de texte), heure d'envoi relative à la question."""
+    rec = {"kind": kind, **{k: v for k, v in stats.items() if k != "sent_at"}}
+    if "sent_at" in stats:
+        rec = {"kind": kind, "sent_s": round(stats["sent_at"] - q_start, 4), **rec}
+    return rec
+
+
+def dev_prefix(tier: str) -> str:
+    return "dev" if tier == "default" else f"dev_{tier}"
+
+
+def guard_single_measure(tier: str) -> None:
+    if tier != "default" and (RUN_DIR / f"{dev_prefix(tier)}_answers.json").exists():
+        raise RuntimeError(f"mesure {tier} déjà faite : une seule mesure permise (avenant n° 3)")
+
+
 class Services:
     """Adaptateurs réels sans cache (latence mesurée) ; coûts dans le registre de T-18."""
 
     def __init__(
-        self, config: dict[str, Any], proto: dict[str, Any], amend: dict[str, Any]
+        self,
+        config: dict[str, Any],
+        proto: dict[str, Any],
+        amend: dict[str, Any],
+        amend3: Mapping[str, Any] | None = None,
     ) -> None:
         from aiact.adapters.reranking.bedrock import BEDROCK_RERANKERS, BedrockReranker, make_client
         from aiact.domain.retrieval_ops import fill
@@ -274,6 +317,12 @@ class Services:
             max_tokens=int(gen["max_tokens"]),
             additional_fields=None,
         )
+        self.tier, premiums = tier_settings(amend3)
+        for llm in (self.analysis_llm, self.answer_llm):
+            llm.service_tier, llm.tier_premiums = self.tier, premiums
+        self.calls: dict[str, list[dict[str, Any]]] = {}
+        self.current = ""
+        self.q_start: dict[str, float] = {}
         nova = next(c for c in self.p3["candidates"] if c["name"] == "nova-2-lite")
         self.nova = phase3.build_llm(
             catalog["nova-2-lite"],
@@ -288,14 +337,29 @@ class Services:
         self.anti_leak = amend["rule"]["anti_leak"]
         self.systems = [self.system_a, self.system_b, self.system_b + "\n" + self.anti_leak]
 
+    def begin(self, qid: str) -> None:
+        self.current, self.q_start[qid] = qid, time.perf_counter()
+
+    def _record(self, qid: str, kind: str, stats: Mapping[str, Any]) -> None:
+        if qid:
+            self.calls.setdefault(qid, []).append(call_record(kind, stats, self.q_start[qid]))
+
     def analyze(self, question: str) -> str:
         an = self.proto["agent"]["start"]["analysis"]
-        return self.analysis_llm.generate(
-            an["system"], an["user"].replace("{question}", question)
-        ).text
+        qid, stats = self.current, {}
+        try:
+            return self.analysis_llm.generate(
+                an["system"], an["user"].replace("{question}", question), stats=stats
+            ).text
+        finally:  # même si l'analyse est abandonnée après 3 s, la mesure est gardée
+            self._record(qid, "analysis", stats)
 
     def answer(self, system: str, user: str, on_text: Any) -> str:
-        return self.answer_llm.generate_stream(system, user, on_text=on_text).text
+        qid, stats = self.current, {}
+        try:
+            return self.answer_llm.generate_stream(system, user, on_text=on_text, stats=stats).text
+        finally:
+            self._record(qid, "answer", stats)
 
     def fallback(self, system: str, user: str) -> str:
         return self.nova.generate(system, user).text
@@ -469,12 +533,17 @@ def run_dev(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
             "cohere-12000"
         ]
     }
-    sv = Services(config, proto, amend)
+    amend3 = load_amendment3()
+    tier, _ = tier_settings(amend3)
+    guard_single_measure(tier)
+    sv = Services(config, proto, amend, amend3)
     traces: list[dict[str, Any]] = []
     agent = sv.agent(traces)
     rows = []
     for q in questions:
         before = sv.ledger.total()
+        n_traces = len(traces)
+        sv.begin(q.id)
         r = agent.run(q.question)
         cost = sv.ledger.total() - before
         gold = set(project_units(list(q.units), "article"))
@@ -503,10 +572,18 @@ def run_dev(config: dict[str, Any], proto: dict[str, Any]) -> dict[str, Any]:
             for name, hold in (("hold", int(amend["rule"]["hold_words"])), ("no_hold", 0))
         }
         row["first_display_replay"] = replay
+        row["nodes"] = [
+            {"node": t["node"], "duration_s": t["duration_s"]} for t in traces[n_traces:]
+        ]
         rows.append(row)
         print(f"{q.id} {r.route} {r.first_display_s or 0:.2f}s {r.complete_s:.2f}s", flush=True)
-    _write("dev_answers.json", rows)
-    return summarize_dev(proto, rows, s2_rows, sv.ledger.total(), traces)
+    time.sleep(3.5)  # laisse finir une analyse abandonnée avant de relever les mesures
+    for row in rows:
+        row["gemma_calls"] = sv.calls.get(row["question_id"], [])
+        row["service_tier"] = tier
+    prefix = dev_prefix(tier)
+    _write(f"{prefix}_answers.json", rows)
+    return summarize_dev(proto, rows, s2_rows, sv.ledger.total(), traces, prefix=prefix)
 
 
 def summarize_dev(
@@ -515,6 +592,7 @@ def summarize_dev(
     s2_rows: Mapping[str, Mapping[str, Any]],
     cost_total: float,
     traces: Sequence[Mapping[str, Any]],
+    prefix: str = "dev",
 ) -> dict[str, Any]:
     from aiact.evaluation.phase3_decision import check_guardrails, pair_metrics
     from aiact.evaluation.phase4 import compare_to_reference, summarize
@@ -608,8 +686,8 @@ def summarize_dev(
         "cost_usd_total": cost_total,
         "trace_nodes": _count([t["node"] for t in traces]),
     }
-    _write("dev.json", result)
-    _log(proto, out)
+    _write(f"{prefix}.json", result)
+    _log(proto, out, prefix)
     return result
 
 
@@ -639,7 +717,7 @@ def _count(items: Sequence[str]) -> dict[str, int]:
     return out
 
 
-def _log(proto: Mapping[str, Any], out: Mapping[str, Any]) -> None:
+def _log(proto: Mapping[str, Any], out: Mapping[str, Any], prefix: str = "dev") -> None:
     from aiact.evaluation.tracking import MlflowTracker
 
     tracker = MlflowTracker.from_config(load_config())
@@ -658,7 +736,7 @@ def _log(proto: Mapping[str, Any], out: Mapping[str, Any]) -> None:
             }
         tracker.log_run(
             proto["mlflow_experiment"],
-            f"dev:{name}",
+            f"{prefix}:{name}",
             params={"candidate": name},
             tags={"ticket": "T-18", "split": "dev"},
             metrics=metrics,
