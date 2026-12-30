@@ -13,11 +13,11 @@ pytestmark = pytest.mark.integration
 @pytest.fixture
 def make_store():
     import psycopg
+    from alembic import command
     from alembic.config import Config
 
     from aiact.adapters.storage.quota_pg import PostgresQuotaStore, make_engine
     from aiact.config import AI_SYSTEM_ROOT, database_url, load_config
-    from alembic import command
 
     url = database_url(load_config())
     try:

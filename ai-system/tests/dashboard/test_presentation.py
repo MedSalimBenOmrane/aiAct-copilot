@@ -18,6 +18,30 @@ DATA = DASH / "data"
 REPORTS = ROOT / "eval" / "reports"
 ADR = ROOT.parent / "docs" / "adr"
 VIEWS = sorted((DASH / "views").glob("*.py"))
+# Sorties brutes des campagnes (eval/runs/, ignoré par git : réponses complètes, coûts par
+# appel). Absentes d'un clone neuf, donc de la CI : les tests qui les relisent sautent alors.
+RAW_RUNS = [
+    "phase1_indexation/decision.json",
+    "phase2_reranking/decision.json",
+    "phase2_reranking/checkpoint.jsonl",
+    "phase2c/decide.json",
+    "phase2c/cost_ledger.jsonl",
+    "phase2c/cpu_embedding.json",
+    "phase3/decision_fallback.json",
+    "phase3/results.jsonl",
+    "phase3/kappa.json",
+    "phase3/cost_ledger.jsonl",
+    "phase3/judge_v2/kappa2.json",
+    "phase3/judge_v2/cost_ledger.jsonl",
+    "t14/hnsw_vs_exact.json",
+]
+_MISSING_RUNS = [f for f in RAW_RUNS if not (ROOT / "eval" / "runs" / f).is_file()]
+needs_raw_runs = pytest.mark.skipif(
+    bool(_MISSING_RUNS),
+    reason="sorties brutes eval/runs/ absentes (non versionnées, clone neuf ou CI) : "
+    + ", ".join(_MISSING_RUNS[:3])
+    + ("…" if len(_MISSING_RUNS) > 3 else ""),
+)
 FORBIDDEN = {
     "aiact",
     "mlflow",
@@ -155,6 +179,7 @@ def test_judge_kappas_match_calibration_report(pages):
     assert "validation humaine" not in page.replace("sans validation humaine", "")
 
 
+@needs_raw_runs
 def test_exported_data_is_up_to_date():
     """Les fichiers versionnés sont ce que produit le script (aucun chiffre à la main)."""
     fresh = {
@@ -255,6 +280,7 @@ def test_home_shows_author_status_and_configurations(pages):
     assert any(str(m.value).endswith("sur 1") for m in pages["accueil"].metric)
 
 
+@needs_raw_runs
 def test_configurations_counted_once():
     rows = (
         len(_json("phase1.json")["rows"])
